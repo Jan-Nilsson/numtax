@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Explore — Numtax</title>
+  <title>Visualizations — Numtax</title>
   <meta
     name="description"
-    content="Explore mathematical sets through interactive visual representations in Numtax."
+    content="Visualize sets of integers in Numtax: polar plots, number lines, square spirals, gaps, density and residue classes."
   >
 
   <link rel="icon" href="favicon.ico">
@@ -40,11 +40,35 @@
   <div id="navbar-container"></div>
 
   <main class="main polar-main">
-    <header class="hero">
-      <p class="hero-sub">
-        Explore mathematical sets through different visual representations.
+    <header class="explore-header">
+      <p class="explore-eyebrow">NUMTAX / VISUALIZATIONS</p>
+      <h1>Visualizations</h1>
+
+      <p class="explore-intro">
+        See any property of Numtax as a picture: six views of the same set of
+        integers, from the polar plot to residue classes. Pick a view and a
+        family, or search for a property by name.
       </p>
     </header>
+
+    <section class="explore-search" aria-label="Find a property">
+      <label class="explore-search-label" for="explore-search">Find a property</label>
+
+      <div class="explore-search-field">
+        <input
+          id="explore-search"
+          class="explore-search-input"
+          type="search"
+          placeholder="Try “twin”, “fibonacci”, “palindromic” or “niven”…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="explore-search-status"
+        >
+        <kbd class="explore-search-kbd" aria-hidden="true" title="Press / to search">/</kbd>
+      </div>
+
+      <p id="explore-search-status" class="explore-search-status" role="status" aria-live="polite"></p>
+    </section>
 
     <section id="explore-home" class="explore-home"></section>
     <div class="polar-view-header" id="polar-view-header" hidden></div>

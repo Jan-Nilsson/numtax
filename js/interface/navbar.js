@@ -8,7 +8,7 @@
 
   const links = [
     { href: "index.html", label: "Classify" },
-    { href: "views.html", label: "Explore" },
+    { href: "views.html", label: "Visualizations" },
     { href: "sets.html", label: "Sets" },
     { href: "proofs.html", label: "Proofs" },
     { href: "categories.html", label: "Categories" }

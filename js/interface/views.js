@@ -5,6 +5,7 @@ import {
   MIN_CUSTOM_COUNT
 } from '../registry.js';
 import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
+import { SETS } from '../sets/registry.js';
 import { drawPolar } from './views/polar.js';
 import { drawNumberLine } from './views/number-line.js';
 import { drawSquareSpiral } from './views/square-spiral.js';
@@ -81,11 +82,27 @@ const home = document.getElementById('explore-home');
 const header = document.getElementById('polar-view-header');
 const grid = document.getElementById('polar-grid');
 
+const searchInput = document.getElementById('explore-search');
+const searchStatus = document.getElementById('explore-search-status');
+
 let worker;
 let requestId = 0;
-let selectedCategory = null;
-let selectedView = null;
 let previewRenderFrame = null;
+let searchTimer = null;
+
+/*
+ * Where the visitor is. It is mirrored in the address bar
+ * (?view=…&family=…&q=…), so every screen has its own link and the
+ * browser's Back button steps through the screens.
+ */
+const state = { view: null, family: null, query: '' };
+
+// True once a view has been picked by hand, not implied by a search.
+let viewChosen = false;
+
+const SEARCH_RESULT_LIMIT = 24;
+const FAMILY_KEYS = new Set(FAMILY_ORDER);
+const VIEW_KEYS = new Set(VIEWS.map(view => view.key));
 
 const pending = new Map();
 const cache = new Map();
@@ -244,6 +261,141 @@ async function getMembers(property, scanLimit) {
   return members;
 }
 
+/* ───────────── Finding a property ───────────── */
+
+function normalize(text) {
+  return String(text)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+// Names and keywords of the matching set, so that "niven" finds Harshad numbers.
+const SET_WORDS = new Map(
+  SETS.filter(set => set.key).map(set => [
+    set.key,
+    `${set.name} ${(set.keywords ?? []).join(' ')}`
+  ])
+);
+
+const SEARCH_INDEX = PROPERTIES.map(property => {
+  const family = FAMILY_REGISTRY[property.family];
+
+  return {
+    property,
+    name: normalize(property.label),
+    alias: normalize(`${property.key} ${SET_WORDS.get(property.key) ?? ''}`),
+    text: normalize(
+      `${property.description ?? ''} ${family.label} ${family.subfamilies[property.subfamily]}`
+    )
+  };
+});
+
+/*
+ * Every word of the query must match somewhere. A word that starts a word
+ * of the label ranks first, then a match inside the label, in the aliases
+ * and keywords, and finally in the description or the family names.
+ */
+function searchProperties(query, family) {
+  const tokens = normalize(query).split(' ').filter(Boolean);
+  const results = [];
+
+  SEARCH_INDEX.forEach((entry, order) => {
+    if (family && entry.property.family !== family) return;
+
+    let score = 0;
+
+    for (const token of tokens) {
+      if (entry.name.split(' ').some(word => word.startsWith(token))) {
+        score += 4;
+      } else if (entry.name.includes(token)) {
+        score += 3;
+      } else if (entry.alias.includes(token)) {
+        score += 2;
+      } else if (entry.text.includes(token)) {
+        score += 1;
+      } else {
+        return;
+      }
+    }
+
+    results.push({ property: entry.property, score, order });
+  });
+
+  return results
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map(result => result.property);
+}
+
+/* ───────────── Address bar ───────────── */
+
+function readUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('view');
+  const family = params.get('family');
+
+  state.query = (params.get('q') ?? '').trim();
+  state.family = family && FAMILY_KEYS.has(family) ? family : null;
+  state.view = view && VIEW_KEYS.has(view) ? view : null;
+
+  if (!state.view && (state.family || state.query)) {
+    state.view = VIEWS[0].key;
+  }
+
+  viewChosen = state.view !== null;
+}
+
+function urlForState() {
+  const params = new URLSearchParams();
+
+  if (state.view) params.set('view', state.view);
+  if (state.family) params.set('family', state.family);
+  if (state.query) params.set('q', state.query);
+
+  const search = params.toString();
+
+  return `${window.location.pathname}${search ? `?${search}` : ''}`;
+}
+
+/* ───────────── Rendering cards only when they are near the screen ───────────── */
+
+let visibilityObserver = null;
+const visibilityCallbacks = new WeakMap();
+
+function whenVisible(element, callback) {
+  if (!('IntersectionObserver' in window)) {
+    callback();
+    return;
+  }
+
+  if (!visibilityObserver) {
+    visibilityObserver = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+
+          visibilityObserver.unobserve(entry.target);
+
+          const run = visibilityCallbacks.get(entry.target);
+          visibilityCallbacks.delete(entry.target);
+
+          if (run) run();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+  }
+
+  visibilityCallbacks.set(element, callback);
+  visibilityObserver.observe(element);
+}
+
+function stopObservingVisibility() {
+  if (visibilityObserver) visibilityObserver.disconnect();
+}
+
 function categoryCards(viewKey) {
   return FAMILY_ORDER.map(key => {
     const category = FAMILY_REGISTRY[key];
@@ -350,18 +502,87 @@ function scheduleViewPreviewRender() {
 }
 
 function setScreen(screen) {
-  cancelAllCustomJobs();
-
   home.hidden = screen !== 'home';
   header.hidden = screen === 'home';
   grid.hidden = screen === 'home';
 }
 
-function renderHome() {
-  selectedCategory = null;
-  selectedView = null;
+/*
+ * Moves to another screen. Opening a different view or family adds a
+ * history entry; typing in the search box only rewrites the current one.
+ */
+function go(patch, { focus = false } = {}) {
+  const before = { view: state.view, family: state.family };
 
+  Object.assign(state, patch);
+
+  if (state.query && !state.view) state.view = VIEWS[0].key;
+
+  // Clearing a search that only implied the default view goes back home.
+  if (!state.query && !state.family && !viewChosen) state.view = null;
+
+  const next = urlForState();
+  const current = `${window.location.pathname}${window.location.search}`;
+
+  if (next !== current) {
+    const structural =
+      before.view !== state.view || before.family !== state.family;
+
+    try {
+      window.history[structural ? 'pushState' : 'replaceState'](null, '', next);
+    } catch {
+      /* ignore (e.g. sandboxed previews) */
+    }
+  }
+
+  render({ focus });
+}
+
+function chooseView(viewKey, options) {
+  viewChosen = true;
+  go({ view: viewKey }, options);
+}
+
+function render({ focus = false } = {}) {
+  cancelAllCustomJobs();
+  stopObservingVisibility();
+
+  if (searchInput && searchInput.value.trim() !== state.query) {
+    searchInput.value = state.query;
+  }
+
+  if (!state.view) {
+    renderHome();
+  } else if (state.family || state.query) {
+    renderProperties();
+  } else {
+    renderFamilyPicker();
+  }
+
+  if (focus) {
+    const target = state.view
+      ? header.querySelector('.polar-view-title')
+      : document.querySelector('.explore-header h1');
+
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  }
+}
+
+function setStatus(message) {
+  if (searchStatus) searchStatus.textContent = message;
+}
+
+function setTitle(parts) {
+  document.title = [...parts, 'Numtax'].join(' — ');
+}
+
+function renderHome() {
   setScreen('home');
+  setStatus('');
+  setTitle(['Visualizations']);
 
   home.innerHTML = `
     <section class="explore-section">
@@ -377,33 +598,14 @@ function renderHome() {
 
   home.querySelectorAll('[data-view]').forEach(button => {
     button.addEventListener('click', () => {
-      selectedView = button.dataset.view;
-      renderCategoryPicker();
+      chooseView(button.dataset.view, { focus: true });
     });
   });
 }
 
-function changeView(nextView) {
-  if (nextView === selectedView) return;
+function renderToolbar({ title, subtitle, backLabel, onBack }) {
+  const current = VIEWS.find(view => view.key === state.view);
 
-  selectedView = nextView;
-
-  if (selectedCategory) {
-    const categorySupported = getPropertiesForView(nextView).some(
-      property => property.family === selectedCategory
-    );
-
-    if (categorySupported) {
-      renderPropertyView(selectedCategory);
-    } else {
-      renderCategoryPicker();
-    }
-  } else {
-    renderCategoryPicker();
-  }
-}
-
-function renderToolbar(title, subtitle, backLabel, onBack) {
   header.innerHTML = `
     <div class="polar-view-label">
       ${escapeHtml(subtitle)}
@@ -413,6 +615,11 @@ function renderToolbar(title, subtitle, backLabel, onBack) {
       ${escapeHtml(title)}
     </div>
 
+    <p class="explore-view-description">
+      <strong>${escapeHtml(current.label)}.</strong>
+      ${escapeHtml(current.description)}
+    </p>
+
     <div class="explore-toolbar">
       <div
         class="explore-view-switch"
@@ -421,10 +628,10 @@ function renderToolbar(title, subtitle, backLabel, onBack) {
       >
         ${VIEWS.map(view => `
           <button
-            class="explore-mode-btn ${view.key === selectedView ? 'active' : ''}"
+            class="explore-mode-btn ${view.key === state.view ? 'active' : ''}"
             data-view="${escapeHtml(view.key)}"
             type="button"
-            aria-pressed="${view.key === selectedView}"
+            aria-pressed="${view.key === state.view}"
             title="${escapeHtml(view.description)}"
           >${escapeHtml(view.label)}</button>
         `).join('')}
@@ -441,7 +648,7 @@ function renderToolbar(title, subtitle, backLabel, onBack) {
           ${VIEWS.map(view => `
             <option
               value="${escapeHtml(view.key)}"
-              ${view.key === selectedView ? 'selected' : ''}
+              ${view.key === state.view ? 'selected' : ''}
             >${escapeHtml(view.label)}</option>
           `).join('')}
         </select>
@@ -455,67 +662,118 @@ function renderToolbar(title, subtitle, backLabel, onBack) {
 
   header.querySelectorAll('[data-view]').forEach(button => {
     button.addEventListener('click', () => {
-      changeView(button.dataset.view);
+      if (button.dataset.view !== state.view) chooseView(button.dataset.view);
     });
   });
 
   header.querySelector('[data-mobile-view]').addEventListener(
     'change',
     event => {
-      changeView(event.target.value);
+      if (event.target.value !== state.view) chooseView(event.target.value);
     }
   );
 
   header.querySelector('[data-back]').addEventListener('click', onBack);
 }
 
-function renderCategoryPicker() {
-  selectedCategory = null;
+function renderFamilyPicker() {
+  setScreen('families');
+  setStatus('');
 
-  setScreen('categories');
+  const view = VIEWS.find(item => item.key === state.view);
 
-  const view = VIEWS.find(item => item.key === selectedView);
+  setTitle([view.label, 'Visualizations']);
 
-  renderToolbar(
-    view.label,
-    'Choose a family',
-    '← All views',
-    renderHome
-  );
+  renderToolbar({
+    title: view.label,
+    subtitle: 'Choose a family',
+    backLabel: '← All views',
+    onBack: () => {
+      viewChosen = false;
+      go({ view: null, family: null, query: '' }, { focus: true });
+    }
+  });
 
   grid.className = 'polar-category-grid';
-  grid.innerHTML = categoryCards(selectedView);
+  grid.innerHTML = categoryCards(state.view);
 
   grid.querySelectorAll('[data-category]').forEach(button => {
     button.addEventListener('click', () => {
-      selectedCategory = button.dataset.category;
-      renderPropertyView(selectedCategory);
+      go({ family: button.dataset.category }, { focus: true });
     });
   });
 }
 
-function renderPropertyView(categoryKey) {
-  selectedCategory = categoryKey;
-
+function renderProperties() {
   setScreen('properties');
 
-  const family = FAMILY_REGISTRY[categoryKey];
+  const view = VIEWS.find(item => item.key === state.view);
+  const family = state.family ? FAMILY_REGISTRY[state.family] : null;
+  const matches = searchProperties(state.query, state.family);
 
-  renderToolbar(
-    family.label,
-    'Properties',
-    '← Families',
-    renderCategoryPicker
-  );
+  setTitle([
+    family ? family.label : `“${state.query}”`,
+    view.label,
+    'Visualizations'
+  ]);
+
+  renderToolbar({
+    title: family ? family.label : `“${state.query}”`,
+    subtitle: family
+      ? (state.query ? `Properties matching “${state.query}”` : 'Properties')
+      : 'Search results',
+    backLabel: family ? '← Families' : '← Clear search',
+    onBack: () => {
+      if (family) {
+        go({ family: null, query: '' }, { focus: true });
+      } else {
+        go({ query: '' }, { focus: true });
+      }
+    }
+  });
 
   grid.className = 'polar-grid';
   grid.innerHTML = '';
 
-  const properties = getPropertiesForView(selectedView)
-    .filter(property => property.family === categoryKey);
+  if (!matches.length) {
+    setStatus('No property matches.');
 
-  for (const subfamilyKey of subfamilyOrder(categoryKey)) {
-    const group = properties.filter(
+    const empty = document.createElement('p');
+    empty.className = 'explore-results-note';
+    empty.textContent = family
+      ? `No property of ${family.label} matches “${state.query}”.`
+      : `No property matches “${state.query}”. Try another name, or clear the search to browse by family.`;
+    grid.appendChild(empty);
+
+    return;
+  }
+
+  const shown = family ? matches : matches.slice(0, SEARCH_RESULT_LIMIT);
+  const noun = matches.length === 1 ? 'property' : 'properties';
+
+  if (shown.length < matches.length) {
+    setStatus(`Showing the first ${shown.length} of ${matches.length} matching properties.`);
+  } else {
+    setStatus(`${matches.length} ${noun}.`);
+  }
+
+  if (!family) {
+    const note = document.createElement('p');
+    note.className = 'explore-results-note';
+    note.textContent = shown.length < matches.length
+      ? `Showing the first ${shown.length} of ${matches.length} matching properties. Add a word to narrow the search.`
+      : `${matches.length} ${noun} across all families.`;
+    grid.appendChild(note);
+
+    shown.forEach(property => {
+      grid.appendChild(createPropertyCard(property, state.view));
+    });
+
+    return;
+  }
+
+  for (const subfamilyKey of subfamilyOrder(state.family)) {
+    const group = shown.filter(
       property => property.subfamily === subfamilyKey
     );
 
@@ -527,7 +785,7 @@ function renderPropertyView(categoryKey) {
     grid.appendChild(heading);
 
     group.forEach(property => {
-      grid.appendChild(createPropertyCard(property, selectedView));
+      grid.appendChild(createPropertyCard(property, state.view));
     });
   }
 }
@@ -793,7 +1051,8 @@ function createPropertyCard(property, viewKey) {
     }
   });
 
-  loadDefault();
+  // Only the cards near the screen are calculated, so a long family opens at once.
+  whenVisible(card, loadDefault);
 
   return card;
 }
@@ -813,4 +1072,42 @@ window.addEventListener('resize', scheduleViewPreviewRender, {
   passive: true
 });
 
-renderHome();
+if (searchInput) {
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(() => {
+      const query = searchInput.value.trim();
+
+      if (query !== state.query) go({ query });
+    }, 200);
+  });
+
+  searchInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && searchInput.value) {
+      searchInput.value = '';
+      clearTimeout(searchTimer);
+      go({ query: '' });
+    }
+  });
+
+  // "/" jumps to the search box, as in the Sets page.
+  document.addEventListener('keydown', event => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+
+    const tag = document.activeElement?.tagName;
+
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    event.preventDefault();
+    searchInput.focus();
+  });
+}
+
+window.addEventListener('popstate', () => {
+  readUrl();
+  render();
+});
+
+readUrl();
+render();
