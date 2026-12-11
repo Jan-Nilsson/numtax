@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta name="description" content="Mathematical proofs and cardinality results for Numtax properties.">
+  <meta name="description" content="Proofs, cited theorems and open problems about the cardinality and density of the sets in Numtax.">
   <title>Proofs — Numtax</title>
 
   <link rel="icon" href="favicon.ico">
@@ -37,24 +37,61 @@
       <h1>Proofs</h1>
 
       <p class="proofs-intro">
-        This library focuses on mathematical statements about the cardinality
-        of sets: how many elements they contain, whether they are finite or
-        infinite, and whether two sets have the same cardinality.
-        It does not provide proofs of why an individual integer belongs to
-        a particular set. Number classification and membership are handled
-        separately through mathematical definitions and algorithms.
+        Every entry here is a statement about the <strong>cardinality</strong>
+        of a set of integers: whether it is finite or infinite, exactly how
+        many elements it has, whether two sets have the same cardinality, or
+        how dense it is among the integers. Whether an individual integer
+        belongs to a set is a different question, answered by the
+        definitions and algorithms of the other pages.
       </p>
+
+      <p class="proofs-intro">
+        Each statement is labelled with how settled it is, and no statement
+        is shown as proved unless the proof is actually written out.
+      </p>
+
+      <dl class="proofs-legend" aria-label="Status of a statement">
+        <div><dt><span class="proofs-badge proofs-badge--proved">Proved here</span></dt>
+          <dd>A complete proof is written in this library.</dd></div>
+        <div><dt><span class="proofs-badge proofs-badge--proved-external">Proved in the literature</span></dt>
+          <dd>A known theorem. Its proof is not reproduced; the paper that establishes it is cited.</dd></div>
+        <div><dt><span class="proofs-badge proofs-badge--open">Open</span></dt>
+          <dd>Nobody knows. The entry records what is known, what is expected and the best partial results.</dd></div>
+      </dl>
     </header>
 
 
     <section class="proofs-tools" aria-label="Filter proofs">
-      <label class="proofs-search-label" for="proof-search">Search proofs</label>
-      <input id="proof-search" class="proofs-search" type="search" placeholder="Search by title, set or idea…"
-        autocomplete="off">
+      <label class="proofs-search-label proofs-search-wide" for="proof-search">Search statements</label>
+      <input id="proof-search" class="proofs-search proofs-search-wide" type="search"
+        placeholder="Search by title, set, author or idea…" autocomplete="off">
 
+      <label class="proofs-search-label" for="proof-status">Status</label>
+      <label class="proofs-search-label" for="proof-kind">Statement</label>
       <label class="proofs-search-label" for="proof-category">Category</label>
+
+      <select id="proof-status" class="proofs-select">
+        <option value="all">Any status</option>
+        <option value="proved">Proved here</option>
+        <option value="proved-external">Proved in the literature</option>
+        <option value="open">Open</option>
+      </select>
+
+      <select id="proof-kind" class="proofs-select">
+        <option value="all">Any statement</option>
+        <option value="infinite">Infinitude</option>
+        <option value="finite">Finiteness</option>
+        <option value="count">Exact count</option>
+        <option value="density">Density</option>
+        <option value="inclusion">Inclusion</option>
+        <option value="intersection">Intersection</option>
+        <option value="equinumerous">Equal cardinality</option>
+        <option value="structure">Structure</option>
+      </select>
+
       <select id="proof-category" class="proofs-select">
         <option value="all">All categories</option>
+        <option value="foundations">Foundations</option>
         <option value="primes">Primes</option>
         <option value="factorization">Factorization</option>
         <option value="figurates">Figurates</option>
@@ -66,6 +103,7 @@
 
     <div class="proofs-results-line">
       <p id="proofs-count" class="proofs-count" aria-live="polite">Loading proofs…</p>
+      <p id="proofs-summary" class="proofs-summary"></p>
       <button id="proofs-toggle-all" class="proofs-toggle-all" type="button" hidden>Expand all</button>
     </div>
 

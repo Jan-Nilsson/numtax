@@ -1,11 +1,14 @@
 
-import { PROOFS } from "../proofs/registry.js";
+import { PROOFS, STATUSES, KINDS, REFERENCE_ROLES } from "../proofs/registry.js";
 import { SETS } from "../sets/registry.js";
 
 const list = document.getElementById("proofs-list");
 const count = document.getElementById("proofs-count");
 const searchInput = document.getElementById("proof-search");
 const categorySelect = document.getElementById("proof-category");
+const statusSelect = document.getElementById("proof-status");
+const kindSelect = document.getElementById("proof-kind");
+const summaryLine = document.getElementById("proofs-summary");
 const toggleAll = document.getElementById("proofs-toggle-all");
 
 const KATEX_BASE =
@@ -350,6 +353,51 @@ function renderMath(root) {
   });
 }
 
+function makeReferences(references) {
+  if (!references.length) return null;
+
+  const section = document.createElement("section");
+  section.className = "proofs-references";
+  section.setAttribute("aria-label", "References");
+
+  const title = document.createElement("h3");
+  title.textContent = "References";
+  section.append(title);
+
+  for (const role of Object.keys(REFERENCE_ROLES)) {
+    const group = references.filter((ref) => ref.role === role);
+    if (!group.length) continue;
+
+    const label = document.createElement("p");
+    label.className = "proofs-references-role";
+    label.textContent = REFERENCE_ROLES[role];
+    section.append(label);
+
+    const ul = document.createElement("ul");
+
+    for (const ref of group) {
+      const li = document.createElement("li");
+
+      if (ref.url) {
+        const a = document.createElement("a");
+        a.href = ref.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = ref.cite;
+        li.append(a);
+      } else {
+        li.textContent = ref.cite;
+      }
+
+      ul.append(li);
+    }
+
+    section.append(ul);
+  }
+
+  return section;
+}
+
 function makeCard(proof, markdown, open) {
   const article = document.createElement("details");
   article.className = "proofs-card";
@@ -369,7 +417,7 @@ function makeCard(proof, markdown, open) {
   const meta = document.createElement("div");
   meta.className = "proofs-card-meta";
   meta.textContent =
-    `${proof.categoryLabel} · ${proof.property} · ${proof.result}`;
+    `${proof.categoryLabel} · ${proof.property} · ${KINDS[proof.kind] ?? proof.kind}`;
 
   headingWrap.append(heading, meta);
 
@@ -380,10 +428,12 @@ function makeCard(proof, markdown, open) {
     headingWrap.append(summary);
   }
 
+  const status = STATUSES[proof.status];
+
   const badge = document.createElement("span");
-  badge.className = "proofs-badge";
-  badge.textContent =
-    proof.status === "placeholder" ? "PLACEHOLDER" : "PROOF";
+  badge.className = `proofs-badge proofs-badge--${proof.status}`;
+  badge.textContent = status ? status.label : proof.status;
+  if (status) badge.title = status.description;
 
   header.append(headingWrap, badge);
 
@@ -394,7 +444,19 @@ function makeCard(proof, markdown, open) {
   // Crucial: render the LaTeX after the Markdown HTML exists.
   renderMath(content);
 
-  article.append(header, content);
+  article.append(header);
+
+  if (proof.expected) {
+    const expected = document.createElement("p");
+    expected.className = "proofs-expected";
+    expected.textContent = proof.expected;
+    article.append(expected);
+  }
+
+  article.append(content);
+
+  const references = makeReferences(proof.references ?? []);
+  if (references) article.append(references);
 
   const related = (proof.sets ?? [])
     .map((id) => SETS.find((set) => set.id === id))
@@ -473,26 +535,49 @@ function renderProofList(proofs) {
     .toLocaleLowerCase();
 
   const category = categorySelect.value;
+  const status = statusSelect ? statusSelect.value : "all";
+  const kind = kindSelect ? kindSelect.value : "all";
+
+  syncUrl(query, category, status, kind);
 
   const filtered = proofs.filter((proof) => {
     const matchesCategory =
       category === "all" ||
       proof.category === category;
 
+    const matchesStatus = status === "all" || proof.status === status;
+    const matchesKind = kind === "all" || proof.kind === kind;
+
     const searchable = [
       proof.title,
       proof.categoryLabel,
       proof.property,
-      proof.result,
+      KINDS[proof.kind] ?? "",
+      STATUSES[proof.status]?.label ?? "",
+      proof.expected ?? "",
       proof.summary ?? "",
+      (proof.references ?? []).map((ref) => ref.cite).join(" "),
       proof.markdown,
     ].join(" ").toLocaleLowerCase();
 
-    return matchesCategory && searchable.includes(query);
+    return (
+      matchesCategory && matchesStatus && matchesKind &&
+      searchable.includes(query)
+    );
   });
 
+  const tally = (key) => filtered.filter((p) => p.status === key).length;
+
   count.textContent =
-    `${filtered.length} ${filtered.length === 1 ? "proof" : "proofs"}`;
+    `${filtered.length} ${filtered.length === 1 ? "statement" : "statements"}`;
+
+  if (summaryLine) {
+    summaryLine.textContent = filtered.length
+      ? `${tally("proved")} proved here · ` +
+        `${tally("proved-external")} proved in the literature · ` +
+        `${tally("open")} open`
+      : "";
+  }
 
   list.replaceChildren();
   updateToggleAll();
@@ -529,6 +614,38 @@ function renderProofList(proofs) {
   }
 
   updateToggleAll();
+}
+
+function syncUrl(query, category, status, kind) {
+  const params = new URLSearchParams();
+
+  if (query) params.set("q", query);
+  if (category !== "all") params.set("cat", category);
+  if (status !== "all") params.set("status", status);
+  if (kind !== "all") params.set("kind", kind);
+
+  const search = params.toString();
+  const next = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+
+  try {
+    window.history.replaceState(null, "", next);
+  } catch {
+    /* ignore (e.g. sandboxed previews) */
+  }
+}
+
+function applyUrlState() {
+  const params = new URLSearchParams(window.location.search);
+
+  const setSelect = (select, value) => {
+    if (!select || !value) return;
+    if ([...select.options].some((o) => o.value === value)) select.value = value;
+  };
+
+  if (params.get("q")) searchInput.value = params.get("q");
+  setSelect(categorySelect, params.get("cat"));
+  setSelect(statusSelect, params.get("status"));
+  setSelect(kindSelect, params.get("kind"));
 }
 
 function updateToggleAll() {
@@ -576,9 +693,15 @@ async function initializeProofs() {
     renderProofList(proofs);
   });
 
-  categorySelect.addEventListener("change", () => {
-    renderProofList(proofs);
-  });
+  for (const select of [categorySelect, statusSelect, kindSelect]) {
+    if (select) {
+      select.addEventListener("change", () => {
+        renderProofList(proofs);
+      });
+    }
+  }
+
+  applyUrlState();
 
   if (toggleAll) {
     toggleAll.addEventListener("click", () => {

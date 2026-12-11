@@ -30,7 +30,3 @@ By comparison with an integral, \(\sum_{b\ge 1} b^{-3/2}\le 1+\int_1^\infty t^{-
 ## Remark
 
 The exact asymptotics are \(\frac{\zeta(3/2)}{\zeta(3)}\sqrt{x}\) (Erdős and Szekeres), where \(\zeta(3/2)/\zeta(3)\approx 2.173\), consistent with the bound above.
-
-## References
-
-P. Erdős and G. Szekeres, *Über die Anzahl der Abelschen Gruppen gegebener Ordnung und über ein verwandtes zahlentheoretisches Problem* (1934).

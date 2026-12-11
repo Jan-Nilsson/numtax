@@ -25,7 +25,3 @@ No prime divides \(1\), a contradiction. Therefore \(\mathbb{P}\) is infinite. \
 Every set that contains one prime for each prime (or for each member of an infinite family of primes) is infinite as soon as the map is injective. The proofs that the semiprimes and the sphenic numbers are infinite use exactly this theorem.
 
 This theorem says nothing about density: the primes are infinite but have natural density \(0\) (prime number theorem).
-
-## References
-
-Euclid, *Elements*, Book IX, Proposition 20.

@@ -34,7 +34,7 @@ for (const set of SETS) {
 }
 
 const STATUSES = ["proven", "conjectured", "empirical", "open"];
-const KINDS = ["natural", "upper", "lower"];
+const KINDS = ["natural", "none"];
 
 for (const set of SETS) {
   const density = set.density;
@@ -46,7 +46,10 @@ for (const set of SETS) {
 
   if (!STATUSES.includes(density.status)) fail(`${set.id}: bad density status ${density.status}`);
   if (!KINDS.includes(density.kind)) fail(`${set.id}: bad density kind ${density.kind}`);
-  if (density.value === null && density.approx == null && density.status !== "open") {
+  if (density.kind === "none" && !(density.upperAbove > density.lowerBelow)) {
+    fail(`${set.id}: a density that does not exist needs upperAbove > lowerBelow`);
+  }
+  if (density.kind !== "none" && density.value === null && density.approx == null && density.status !== "open") {
     fail(`${set.id}: density has neither value nor approx`);
   }
   if (density.approx != null && !(density.approx >= 0 && density.approx <= 1)) {

@@ -1,0 +1,13 @@
+# The amicable numbers have density zero
+
+## Statement
+
+The set of amicable numbers has natural density \(0\). The same holds for quasi-amicable ("betrothed") numbers, pairs with \(s^-(m)=n\) and \(s^-(n)=m\), where \(s^-\) sums the nontrivial divisors only.
+
+## Status
+
+The amicable case was proved by Erdős in 1955 and the betrothed case by Pollack in 2011. The proofs are long and use sieve and probabilistic methods; they are quoted here, not reproduced.
+
+## Consequence
+
+Together with the open question of whether there are infinitely many amicable pairs, this means that if they are infinite, they are very sparse. For a quick bound: if \((m,n)\) is amicable with \(m<n\), then \(s(m)>m\), so \(m\) is abundant; this alone only gives an upper density below that of the abundant numbers (\(\approx0.2476\)), and the content of Erdős's theorem is that the true density is \(0\).

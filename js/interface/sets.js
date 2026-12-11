@@ -1,5 +1,5 @@
 import { SETS, CATEGORIES } from "../sets/registry.js";
-import { PROOFS } from "../proofs/registry.js";
+import { PROOFS, STATUSES } from "../proofs/registry.js";
 
 const list = document.getElementById("sets-list");
 const count = document.getElementById("sets-count");
@@ -156,6 +156,10 @@ function createDensity(density, asymptotic) {
 
   const parts = [];
 
+  if (density.kind === "none") {
+    parts.push(createElement("span", "set-density-approx", "no limit exists"));
+  }
+
   if (density.value) {
     parts.push(createMath(density.value, "set-density-value", null, false, "span"));
   }
@@ -170,7 +174,9 @@ function createDensity(density, asymptotic) {
 
   row.append(...parts);
 
-  const kind = density.kind && density.kind !== "natural" ? `${density.kind} density` : "";
+  const kind = density.kind === "none"
+    ? `upper density > ${density.upperAbove}, lower density < ${density.lowerBelow}`
+    : "";
   // Density 0 that follows from sparseness is routine, so it is shown quietly.
   const routineZero = density.status === "proven" && density.approx === 0;
   const status = createElement(
@@ -274,8 +280,10 @@ function createSetCard(set) {
     nav.append(createElement("span", "set-related-label", "Proofs"));
 
     for (const proof of proofs) {
-      const link = createElement("a", "set-related-link", proof.title);
+      const tag = { "proved-external": " (cited)", open: " (open)" }[proof.status] ?? "";
+      const link = createElement("a", "set-related-link", proof.title + tag);
       link.href = `proofs.html#${proof.id}`;
+      link.title = STATUSES[proof.status]?.label ?? "";
       nav.append(link);
     }
 

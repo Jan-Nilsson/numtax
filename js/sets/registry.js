@@ -1009,7 +1009,8 @@ const ENTRIES = [
  *           "conjectured" believed but not proved
  *           "empirical"   only measured on a finite range
  *           "open"        not known
- *   kind    "natural" (the limit), "upper" or "lower" density
+ *   kind    "natural" (the limit), or "none" when the limit is proved not to
+ *           exist; then `upperAbove` / `lowerBelow` bound the two densities
  *   source  short justification or reference
  *
  * `asymptotic` is the leading-order count of members up to x, as LaTeX.
@@ -1045,7 +1046,7 @@ const DENSITY = {
   },
   "semiprime-numbers": zero("Landau's asymptotic count"),
   "sphenic-numbers": zero("Landau's asymptotic count"),
-  "powerful-numbers": zero("Erdős–Szekeres: about c·√x members up to x"),
+  "powerful-numbers": zero("Erdős–Szekeres (1934–35): about c·√x members up to x"),
 
   "triangular-numbers": zero(AT_MOST_SQRT),
   "square-numbers": zero(AT_MOST_SQRT),
@@ -1098,29 +1099,27 @@ const DENSITY = {
   "repdigit-numbers": zero("At most b·log_b x members up to x"),
   "repunit-numbers": zero(AT_MOST_LOG),
   "happy-numbers": {
-    value: null, approx: 0.143, status: "empirical", kind: "natural",
-    source: "Measured in base 10 up to 10⁶; the fraction fluctuates and no limit is proved here",
+    value: null, approx: null, status: "proven", kind: "none",
+    upperAbove: 0.18577, lowerBelow: 0.1138,
+    source: "Gilmer (2013): the upper density exceeds 0.18577 and the lower density is below 0.1138, so no limit exists (base 10)",
   },
   "narcissistic-numbers": zero("Finitely many in each base"),
   "kaprekar-numbers": zero("n(n − 1) ≡ 0 (mod bᵏ − 1) leaves at most 2^ω(bᵏ − 1) solutions per length"),
   "kaprekar-constants": zero("A fixed point is determined by its digit multiset, so few per length"),
   "automorphic-numbers": zero("At most four per number of digits"),
 
-  "perfect-numbers": zero("Hornfeck–Wirsing: at most x^ε members up to x"),
+  "perfect-numbers": zero("Hornfeck–Wirsing (1957): fewer than x^ε perfect numbers up to x"),
   "abundant-numbers": {
     value: null, approx: 0.2476, status: "proven", kind: "natural",
-    source: "Davenport: the density exists; its value is known only numerically",
+    source: "Davenport (1933): the density exists; its value is known only numerically, between 0.24761 and 0.24765 (Kobayashi)",
   },
   "deficient-numbers": {
     value: null, approx: 0.7524, status: "proven", kind: "natural",
     source: "Complement of the abundant and perfect numbers",
   },
-  "multiperfect-numbers": zero("The distribution of σ(n)/n is continuous (Schoenberg–Davenport)"),
-  "amicable-numbers": zero("Erdős (1955)"),
-  "betrothed-numbers": {
-    value: "0", approx: 0, status: "conjectured", kind: "natural",
-    source: "Expected to be sparse like amicable numbers; no proof is known",
-  },
+  "multiperfect-numbers": zero("σ(n)/n has a continuous distribution function (Davenport 1933), so no value is taken with positive density"),
+  "amicable-numbers": zero("Erdős (1955): the amicable numbers have density 0"),
+  "betrothed-numbers": zero("Pollack (2011): quasi-amicable numbers have density 0"),
 };
 
 const ASYMPTOTIC = {

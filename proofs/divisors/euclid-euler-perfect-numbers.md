@@ -35,7 +35,3 @@ contradicting \(\sigma(m)=2^{a+1}c\). Therefore \(c=1\), \(m=2^{a+1}-1\) and \(\
 ## Consequences in Numtax
 
 By the Mersenne exponent result, \(p\) must itself be prime. Even perfect numbers therefore correspond one-to-one with Mersenne primes, so there are infinitely many of them if and only if there are infinitely many Mersenne primes, which is open. Whether an odd perfect number exists is also open.
-
-## References
-
-Euclid, *Elements*, Book IX, Proposition 36. L. Euler, posthumous publication (1849).

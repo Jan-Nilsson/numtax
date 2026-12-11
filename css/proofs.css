@@ -46,7 +46,7 @@
 /* Search and category filter */
 .proofs-tools {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 205px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.55rem 1rem;
   align-items: end;
   margin: 2.25rem 0 1rem;
@@ -62,8 +62,7 @@
   text-transform: uppercase;
 }
 
-.proofs-search-label[for="proof-search"] { grid-column: 1; grid-row: 1; }
-.proofs-search-label[for="proof-category"] { grid-column: 2; grid-row: 1; }
+.proofs-search-wide { grid-column: 1 / -1; }
 
 .proofs-search,
 .proofs-select {
@@ -395,4 +394,101 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
 
 @media (prefers-reduced-motion: reduce) {
   .proofs-card-heading h2::before { transition: none; }
+}
+
+/* Status legend and badges */
+.proofs-legend {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 62ch;
+  margin: 1.2rem 0 0;
+}
+
+.proofs-legend > div {
+  display: grid;
+  grid-template-columns: minmax(10.5rem, auto) minmax(0, 1fr);
+  gap: 0.2rem 0.85rem;
+  align-items: baseline;
+}
+
+.proofs-legend dt,
+.proofs-legend dd { margin: 0; }
+
+.proofs-legend dd {
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+.proofs-badge--proved {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.proofs-badge--proved-external {
+  border-color: var(--border);
+  color: var(--fg);
+}
+
+.proofs-badge--open {
+  border-style: dashed;
+  color: var(--fg-muted);
+}
+
+.proofs-summary {
+  margin: 0;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+}
+
+.proofs-expected {
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  border-bottom: 1px dashed var(--border);
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.68rem;
+}
+
+/* References */
+.proofs-references {
+  margin: 0;
+  padding: 0.85rem 1.1rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.proofs-references h3 {
+  margin: 0 0 0.5rem;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.proofs-references-role {
+  margin: 0.55rem 0 0.15rem;
+  color: var(--accent);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+.proofs-references ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+.proofs-references a { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .proofs-tools { grid-template-columns: 1fr; }
+  .proofs-legend > div { grid-template-columns: 1fr; }
 }
