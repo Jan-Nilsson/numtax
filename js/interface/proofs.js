@@ -1,10 +1,12 @@
 
 import { PROOFS } from "../proofs/registry.js";
+import { SETS } from "../sets/registry.js";
 
 const list = document.getElementById("proofs-list");
 const count = document.getElementById("proofs-count");
 const searchInput = document.getElementById("proof-search");
 const categorySelect = document.getElementById("proof-category");
+const toggleAll = document.getElementById("proofs-toggle-all");
 
 const KATEX_BASE =
   "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/";
@@ -348,15 +350,18 @@ function renderMath(root) {
   });
 }
 
-function makeCard(proof, markdown) {
-  const article = document.createElement("article");
+function makeCard(proof, markdown, open) {
+  const article = document.createElement("details");
   article.className = "proofs-card";
+  article.id = proof.id;
   article.dataset.category = proof.category;
+  article.open = open;
 
-  const header = document.createElement("header");
+  const header = document.createElement("summary");
   header.className = "proofs-card-header";
 
   const headingWrap = document.createElement("div");
+  headingWrap.className = "proofs-card-heading";
 
   const heading = document.createElement("h2");
   heading.textContent = proof.title;
@@ -364,9 +369,16 @@ function makeCard(proof, markdown) {
   const meta = document.createElement("div");
   meta.className = "proofs-card-meta";
   meta.textContent =
-    `${proof.categoryLabel} · Property: ${proof.property} · ${proof.result}`;
+    `${proof.categoryLabel} · ${proof.property} · ${proof.result}`;
 
   headingWrap.append(heading, meta);
+
+  if (proof.summary) {
+    const summary = document.createElement("p");
+    summary.className = "proofs-card-summary";
+    summary.textContent = proof.summary;
+    headingWrap.append(summary);
+  }
 
   const badge = document.createElement("span");
   badge.className = "proofs-badge";
@@ -383,6 +395,31 @@ function makeCard(proof, markdown) {
   renderMath(content);
 
   article.append(header, content);
+
+  const related = (proof.sets ?? [])
+    .map((id) => SETS.find((set) => set.id === id))
+    .filter(Boolean);
+
+  if (related.length) {
+    const nav = document.createElement("nav");
+    nav.className = "proofs-related";
+    nav.setAttribute("aria-label", "Related sets");
+
+    const label = document.createElement("span");
+    label.className = "proofs-related-label";
+    label.textContent = "Sets";
+    nav.append(label);
+
+    for (const set of related) {
+      const link = document.createElement("a");
+      link.className = "proofs-related-link";
+      link.href = `sets.html#${set.id}`;
+      link.textContent = set.name;
+      nav.append(link);
+    }
+
+    article.append(nav);
+  }
 
   return article;
 }
@@ -447,6 +484,7 @@ function renderProofList(proofs) {
       proof.categoryLabel,
       proof.property,
       proof.result,
+      proof.summary ?? "",
       proof.markdown,
     ].join(" ").toLocaleLowerCase();
 
@@ -454,9 +492,10 @@ function renderProofList(proofs) {
   });
 
   count.textContent =
-    `${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`;
+    `${filtered.length} ${filtered.length === 1 ? "proof" : "proofs"}`;
 
   list.replaceChildren();
+  updateToggleAll();
 
   if (!filtered.length) {
     showMessage("No proof entries match your filters.");
@@ -483,8 +522,36 @@ function renderProofList(proofs) {
       continue;
     }
 
-    list.appendChild(makeCard(proof, proof.markdown));
+    // A short list opens by itself; a long one stays collapsed.
+    list.appendChild(
+      makeCard(proof, proof.markdown, filtered.length <= 2)
+    );
   }
+
+  updateToggleAll();
+}
+
+function updateToggleAll() {
+  if (!toggleAll) return;
+
+  const cards = [...list.querySelectorAll("details.proofs-card")];
+  const allOpen = cards.length > 0 && cards.every((card) => card.open);
+
+  toggleAll.hidden = cards.length === 0;
+  toggleAll.textContent = allOpen ? "Collapse all" : "Expand all";
+  toggleAll.dataset.state = allOpen ? "open" : "closed";
+}
+
+function showProofFromHash() {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id) return;
+
+  const card = document.getElementById(id);
+  if (!card || !card.matches("details.proofs-card")) return;
+
+  card.open = true;
+  card.scrollIntoView({ block: "start" });
+  updateToggleAll();
 }
 
 async function initializeProofs() {
@@ -513,7 +580,23 @@ async function initializeProofs() {
     renderProofList(proofs);
   });
 
+  if (toggleAll) {
+    toggleAll.addEventListener("click", () => {
+      const open = toggleAll.dataset.state !== "open";
+
+      for (const card of list.querySelectorAll("details.proofs-card")) {
+        card.open = open;
+      }
+
+      updateToggleAll();
+    });
+  }
+
+  list.addEventListener("toggle", updateToggleAll, true);
+  window.addEventListener("hashchange", showProofFromHash);
+
   renderProofList(proofs);
+  showProofFromHash();
 }
 
 initializeProofs().catch((error) => {

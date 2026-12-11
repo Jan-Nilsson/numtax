@@ -422,6 +422,13 @@
   color: var(--accent);
 }
 
+.set-status--quiet {
+  border-color: transparent;
+  padding-left: 0;
+  color: var(--fg-muted);
+  opacity: 0.8;
+}
+
 .set-status--conjectured,
 .set-status--empirical {
   border-style: dashed;
@@ -495,4 +502,55 @@
   .sets-tools { gap: 0.85rem; }
   .set-card { padding: 0.9rem; }
   .sets-results-line { align-items: flex-start; flex-direction: column; }
+}
+
+/* Legend for the density line */
+
+.sets-legend {
+  margin-top: 2.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 6px);
+  background: var(--bg2);
+}
+
+.sets-legend-title {
+  margin: 0 0 0.5rem;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sets-legend-text {
+  margin: 0 0 0.7rem;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.sets-legend-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 0.9rem;
+  align-items: baseline;
+  margin: 0;
+}
+
+.sets-legend-list dt,
+.sets-legend-list dd { margin: 0; }
+
+.sets-legend-list dd {
+  color: var(--fg-muted);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.sets-legend .set-status { cursor: default; }
+
+@media (max-width: 600px) {
+  .sets-legend-list { grid-template-columns: 1fr; gap: 0.15rem; }
+  .sets-legend-list dd { margin-bottom: 0.45rem; }
 }

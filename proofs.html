@@ -49,7 +49,7 @@
 
     <section class="proofs-tools" aria-label="Filter proofs">
       <label class="proofs-search-label" for="proof-search">Search proofs</label>
-      <input id="proof-search" class="proofs-search" type="search" placeholder="Search by title or category…"
+      <input id="proof-search" class="proofs-search" type="search" placeholder="Search by title, set or idea…"
         autocomplete="off">
 
       <label class="proofs-search-label" for="proof-category">Category</label>
@@ -66,9 +66,7 @@
 
     <div class="proofs-results-line">
       <p id="proofs-count" class="proofs-count" aria-live="polite">Loading proofs…</p>
-      <p class="proofs-placeholder-note">
-        Placeholder content — not mathematical claims about the listed categories.
-      </p>
+      <button id="proofs-toggle-all" class="proofs-toggle-all" type="button" hidden>Expand all</button>
     </div>
 
     <section id="proofs-list" class="proofs-list" aria-label="Proof entries" aria-live="polite">

@@ -102,8 +102,7 @@
   margin: 1.45rem 0 0.8rem;
 }
 
-.proofs-count,
-.proofs-placeholder-note {
+.proofs-count {
   margin: 0;
   color: var(--fg-muted);
   font-size: 0.7rem;
@@ -116,7 +115,21 @@
   text-transform: uppercase;
 }
 
-.proofs-placeholder-note { font-style: italic; }
+.proofs-toggle-all {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.proofs-toggle-all:hover { border-color: var(--accent); color: var(--accent); }
+.proofs-toggle-all[hidden] { display: none; }
+.proofs-toggle-all:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Proof cards use the same restrained borders and surfaces as Numtax tables. */
 .proofs-list {
@@ -307,4 +320,79 @@
   .proofs-select { grid-row: 4; }
   .proofs-card { padding: 0.9rem; }
   .proofs-results-line { align-items: flex-start; flex-direction: column; }
+}
+
+/* Collapsible proof cards */
+details.proofs-card > summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  margin-bottom: 0;
+  padding-right: 0;
+  border-bottom: 0;
+}
+
+details.proofs-card > summary::-webkit-details-marker { display: none; }
+
+details.proofs-card[open] > summary {
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+details.proofs-card > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.proofs-card-heading { min-width: 0; flex: 1 1 18rem; }
+
+.proofs-card-heading h2::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1em;
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+
+details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90deg); }
+
+.proofs-card-summary {
+  margin: 0.45rem 0 0 1.1em;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.proofs-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.65rem;
+  margin-top: 1.2rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.proofs-related-label {
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.proofs-related-link {
+  color: var(--accent);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.68rem;
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.proofs-related-link:hover { border-bottom-style: solid; }
+
+@media (prefers-reduced-motion: reduce) {
+  .proofs-card-heading h2::before { transition: none; }
 }

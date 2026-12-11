@@ -1,4 +1,5 @@
 import { SETS, CATEGORIES } from "../sets/registry.js";
+import { PROOFS } from "../proofs/registry.js";
 
 const list = document.getElementById("sets-list");
 const count = document.getElementById("sets-count");
@@ -37,6 +38,15 @@ const INDEX = SETS.map((set, order) => ({
 }));
 
 const BY_ID = new Map(SETS.map((set) => [set.id, set]));
+
+const PROOFS_BY_SET = new Map();
+
+for (const proof of PROOFS) {
+  for (const id of proof.sets ?? []) {
+    if (!PROOFS_BY_SET.has(id)) PROOFS_BY_SET.set(id, []);
+    PROOFS_BY_SET.get(id).push(proof);
+  }
+}
 
 /*
  * Every token must match somewhere (AND). The score decides the order:
@@ -161,7 +171,13 @@ function createDensity(density, asymptotic) {
   row.append(...parts);
 
   const kind = density.kind && density.kind !== "natural" ? `${density.kind} density` : "";
-  const status = createElement("span", `set-status set-status--${density.status}`, density.status);
+  // Density 0 that follows from sparseness is routine, so it is shown quietly.
+  const routineZero = density.status === "proven" && density.approx === 0;
+  const status = createElement(
+    "span",
+    `set-status set-status--${density.status}${routineZero ? " set-status--quiet" : ""}`,
+    density.status
+  );
 
   status.title = STATUS_TITLES[density.status] ?? "";
   row.append(status);
@@ -247,6 +263,23 @@ function createSetCard(set) {
     }
 
     article.append(related);
+  }
+
+  const proofs = PROOFS_BY_SET.get(set.id) ?? [];
+
+  if (proofs.length) {
+    const nav = createElement("nav", "set-related set-proofs");
+
+    nav.setAttribute("aria-label", `Proofs about ${set.name}`);
+    nav.append(createElement("span", "set-related-label", "Proofs"));
+
+    for (const proof of proofs) {
+      const link = createElement("a", "set-related-link", proof.title);
+      link.href = `proofs.html#${proof.id}`;
+      nav.append(link);
+    }
+
+    article.append(nav);
   }
 
   if (set.keywords.length) {
