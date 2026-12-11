@@ -1,5 +1,9 @@
 
-import { PROPERTY_REGISTRY, CATEGORY_REGISTRY } from '../registry.js';
+import {
+  PROPERTY_REGISTRY,
+  CATEGORY_REGISTRY,
+  MIN_CUSTOM_COUNT
+} from '../registry.js';
 import { drawPolar } from './views/polar.js';
 import { drawNumberLine } from './views/number-line.js';
 import { drawSquareSpiral } from './views/square-spiral.js';
@@ -84,6 +88,7 @@ let previewRenderFrame = null;
 
 const pending = new Map();
 const cache = new Map();
+const customJobs = new Set();
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -149,6 +154,82 @@ function compute(key, scanLimit) {
       reject(error);
     }
   });
+}
+
+/*
+ * Custom ranges can take a few seconds, so each one runs in its own worker.
+ * That worker reports progress and can simply be terminated if the user
+ * cancels, changes the range or resets the card.
+ */
+function computeCustom(key, scanLimit, onProgress) {
+  const customWorker = new Worker(
+    new URL('../workers/views.worker.js', import.meta.url),
+    { type: 'module' }
+  );
+
+  const id = ++requestId;
+  let finish;
+
+  const promise = new Promise((resolve, reject) => {
+    finish = { resolve, reject };
+
+    customWorker.addEventListener('message', ({ data }) => {
+      if (data.requestId !== id) return;
+
+      if (data.progress !== undefined) {
+        onProgress(data.progress);
+        return;
+      }
+
+      customWorker.terminate();
+
+      if (data.error) {
+        reject(new Error(data.error));
+      } else {
+        resolve(data.members);
+      }
+    });
+
+    customWorker.addEventListener('error', error => {
+      customWorker.terminate();
+      console.error('Views worker error:', error);
+      reject(new Error('The calculation worker failed.'));
+    });
+
+    customWorker.postMessage({
+      key,
+      scanLimit,
+      requestId: id,
+      reportProgress: true
+    });
+  });
+
+  const job = {
+    promise,
+    cancel() {
+      customWorker.terminate();
+      finish.reject(new CustomRangeCancelled());
+    }
+  };
+
+  customJobs.add(job);
+
+  const forget = () => customJobs.delete(job);
+  promise.then(forget, forget);
+
+  return job;
+}
+
+// Leaving the card view cancels any custom range that is still running.
+function cancelAllCustomJobs() {
+  for (const job of [...customJobs]) job.cancel();
+}
+
+class CustomRangeCancelled extends Error {
+  constructor() {
+    super('Custom range cancelled');
+    this.name = 'CustomRangeCancelled';
+  }
 }
 
 async function getMembers(property, scanLimit) {
@@ -267,6 +348,8 @@ function scheduleViewPreviewRender() {
 }
 
 function setScreen(screen) {
+  cancelAllCustomJobs();
+
   home.hidden = screen !== 'home';
   header.hidden = screen === 'home';
   grid.hidden = screen === 'home';
@@ -466,6 +549,29 @@ function createPropertyCard(property, viewKey) {
       <div class="polar-loading">Rendering...</div>
     </div>
 
+    <form class="polar-range" novalidate>
+      <label class="polar-range-label" for="range-${escapeHtml(property.key)}">
+        Scan up to
+      </label>
+
+      <input
+        class="polar-range-input"
+        id="range-${escapeHtml(property.key)}"
+        type="number"
+        inputmode="numeric"
+        min="${MIN_CUSTOM_COUNT}"
+        max="${property.maxCount}"
+        step="1"
+        placeholder="max ${property.maxCount.toLocaleString('en-US')}"
+        autocomplete="off"
+      >
+
+      <button class="polar-range-apply" type="submit">Apply</button>
+      <button class="polar-range-reset" type="button" hidden>Reset</button>
+
+      <p class="polar-range-message" role="status" aria-live="polite"></p>
+    </form>
+
     <div class="polar-card-footer"></div>
   `;
 
@@ -473,11 +579,17 @@ function createPropertyCard(property, viewKey) {
   const loading = card.querySelector('.polar-loading');
   const footer = card.querySelector('.polar-card-footer');
   const moreButton = card.querySelector('.polar-exhaustive-btn');
+  const rangeForm = card.querySelector('.polar-range');
+  const rangeInput = card.querySelector('.polar-range-input');
+  const rangeReset = card.querySelector('.polar-range-reset');
+  const rangeMessage = card.querySelector('.polar-range-message');
 
   const state = {
     defaultMembers: [],
     showingMore: false,
-    hasMore: property.defaultCount !== property.exhaustiveCount
+    hasMore: property.defaultCount !== property.exhaustiveCount,
+    customRange: null,
+    customJob: null
   };
 
   function render(members, scanLimit) {
@@ -539,6 +651,121 @@ function createPropertyCard(property, viewKey) {
     moreButton.disabled = !state.hasMore;
     render(state.defaultMembers, property.defaultCount);
   }
+
+  function setRangeMessage(text) {
+    rangeMessage.textContent = text;
+  }
+
+  function validateRange(raw) {
+    const text = String(raw).trim();
+
+    if (!/^\d+$/.test(text)) {
+      return { error: 'Enter a whole number.' };
+    }
+
+    const value = Number(text);
+
+    if (value < MIN_CUSTOM_COUNT) {
+      return { error: `The minimum is ${MIN_CUSTOM_COUNT}.` };
+    }
+
+    if (value > property.maxCount) {
+      return {
+        error: `The maximum for this set is ${property.maxCount.toLocaleString('en-US')}.`
+      };
+    }
+
+    return { value };
+  }
+
+  function stopCustomJob() {
+    if (!state.customJob) return;
+
+    const job = state.customJob;
+    state.customJob = null;
+    job.cancel();
+  }
+
+  function resetToDefault() {
+    stopCustomJob();
+
+    state.customRange = null;
+    state.showingMore = false;
+
+    rangeInput.value = '';
+    rangeReset.hidden = true;
+    setRangeMessage('');
+
+    loading.style.display = 'none';
+    loading.textContent = 'Rendering...';
+
+    moreButton.textContent = '+ More';
+    moreButton.disabled = !state.hasMore;
+
+    render(state.defaultMembers, property.defaultCount);
+  }
+
+  async function applyCustomRange(event) {
+    event.preventDefault();
+
+    const { value, error } = validateRange(rangeInput.value);
+
+    if (error) {
+      setRangeMessage(error);
+      return;
+    }
+
+    stopCustomJob();
+    setRangeMessage('');
+
+    const cached = cache.get(`${property.key}:${value}`);
+
+    let members;
+
+    if (cached) {
+      members = cached;
+    } else {
+      loading.style.display = 'flex';
+      loading.textContent = 'Calculating… 0%';
+      rangeReset.hidden = false;
+      moreButton.disabled = true;
+
+      const job = computeCustom(property.key, value, progress => {
+        loading.textContent = `Calculating… ${Math.floor(progress * 100)}%`;
+      });
+
+      state.customJob = job;
+
+      try {
+        members = await job.promise;
+      } catch (jobError) {
+        if (jobError instanceof CustomRangeCancelled) return;
+
+        state.customJob = null;
+        loading.style.display = 'none';
+        loading.textContent = 'Rendering...';
+        setRangeMessage(`Could not calculate this range: ${jobError.message}`);
+        rangeReset.hidden = state.customRange === null;
+        moreButton.disabled = state.customRange !== null || !state.hasMore;
+        return;
+      }
+
+      state.customJob = null;
+    }
+
+    state.customRange = value;
+    state.showingMore = false;
+
+    rangeReset.hidden = false;
+    moreButton.textContent = '+ More';
+    moreButton.disabled = true;
+
+    loading.textContent = 'Rendering...';
+    render(members, value);
+  }
+
+  rangeForm.addEventListener('submit', applyCustomRange);
+  rangeReset.addEventListener('click', resetToDefault);
 
   moreButton.disabled = !state.hasMore;
 

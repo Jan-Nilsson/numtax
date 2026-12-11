@@ -1,4 +1,8 @@
-const MAX_SAFE = Number.MAX_SAFE_INTEGER;
+import { factorize, isPrimeBigInt } from './factorization-core.js';
+
+// Wilson and Pillai primes are defined by a congruence over every k < p, so an
+// exact check costs p steps. It is only attempted up to this limit.
+const EXACT_SCAN_LIMIT = 10_000_000;
 
 function isSafeIntegerAtLeast(n, minimum = 0) {
   return Number.isSafeInteger(n) && n >= minimum;
@@ -9,31 +13,42 @@ export function isPrime(n) {
   if (n === 2 || n === 3) return true;
   if (n % 2 === 0 || n % 3 === 0) return false;
 
+  // Trial division is exact but takes about sqrt(n) steps; above 2^32 use the
+  // deterministic Miller-Rabin test instead.
+  if (n > 4294967295) return isPrimeBigInt(BigInt(n));
+
   for (let d = 5; d <= n / d; d += 6) {
     if (n % d === 0 || n % (d + 2) === 0) return false;
   }
   return true;
 }
 
-function isSemiprimeValue(n) {
-  if (!isSafeIntegerAtLeast(n, 4)) return false;
-  let remaining = n;
-  let factors = 0;
+// Primality of n + offset, exact even when the sum exceeds MAX_SAFE_INTEGER.
+function isPrimeOffset(n, offset) {
+  const value = n + offset;
+  return Number.isSafeInteger(value)
+    ? isPrime(value)
+    : isPrimeBigInt(BigInt(n) + BigInt(offset));
+}
 
-  for (let p = 2; p <= remaining / p; p++) {
-    while (remaining % p === 0) {
-      remaining /= p;
-      factors++;
-      if (factors > 2) return false;
-    }
+// Exactly two prime factors counted with multiplicity (Number or BigInt >= 4).
+function isSemiprimeValue(value) {
+  const total = factorize(value).reduce((sum, [, exponent]) => sum + exponent, 0);
+  return total === 2;
+}
+
+function assertExactScanAllowed(p, name) {
+  if (p > EXACT_SCAN_LIMIT) {
+    throw new RangeError(
+      `${name} primes are only checked up to ${EXACT_SCAN_LIMIT.toLocaleString('en-US')}: ` +
+      'the exact test needs p steps.'
+    );
   }
-  if (remaining > 1) factors++;
-  return factors === 2;
 }
 
 export function isTwinPrime(n) {
   // Store each pair once: n is the lower member of (n, n + 2).
-  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrime(n + 2);
+  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrimeOffset(n, 2);
 }
 
 export function isPrimeTriplet(n) {
@@ -44,8 +59,8 @@ export function isPrimeTriplet(n) {
   const starts = [n, n - 2, n - 4, n - 6];
   for (const p of starts) {
     if (p < 2) continue;
-    const firstForm = isPrime(p) && isPrime(p + 2) && isPrime(p + 6);
-    const secondForm = isPrime(p) && isPrime(p + 4) && isPrime(p + 6);
+    const firstForm = isPrime(p) && isPrimeOffset(p, 2) && isPrimeOffset(p, 6);
+    const secondForm = isPrime(p) && isPrimeOffset(p, 4) && isPrimeOffset(p, 6);
     if ((firstForm || secondForm) && n >= p && n <= p + 6) {
       const members = firstForm
         ? [p, p + 2, p + 6]
@@ -58,12 +73,16 @@ export function isPrimeTriplet(n) {
 
 export function isChenPrime(n) {
   if (!isPrime(n)) return false;
-  const successor = n + 2;
-  return isPrime(successor) || isSemiprimeValue(successor);
+  return isPrimeOffset(n, 2) || isSemiprimeValue(BigInt(n) + 2n);
 }
 
 export function isSophieGermainPrime(n) {
-  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrime(2 * n + 1);
+  if (!isSafeIntegerAtLeast(n, 2) || !isPrime(n)) return false;
+  // 2n + 1 leaves the safe-integer range for n > about 4.5e15.
+  const successor = 2 * n + 1;
+  return Number.isSafeInteger(successor)
+    ? isPrime(successor)
+    : isPrimeBigInt(2n * BigInt(n) + 1n);
 }
 
 export function isSafePrime(n) {
@@ -72,12 +91,12 @@ export function isSafePrime(n) {
 
 export function isCousinPrime(n) {
   // Store each pair once: n is the lower member of (n, n + 4).
-  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrime(n + 4);
+  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrimeOffset(n, 4);
 }
 
 export function isSexyPrime(n) {
   // Store each pair once: n is the lower member of (n, n + 6).
-  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrime(n + 6);
+  return isSafeIntegerAtLeast(n, 2) && isPrime(n) && isPrimeOffset(n, 6);
 }
 
 function modPowBigInt(base, exponent, modulus) {
@@ -99,6 +118,7 @@ export function isWieferichPrime(n) {
 
 export function isWilsonPrime(n) {
   if (!isSafeIntegerAtLeast(n, 2) || !isPrime(n)) return false;
+  assertExactScanAllowed(n, 'Wilson');
   const p = BigInt(n);
   const modulus = p * p;
   let factorial = 1n;
@@ -138,12 +158,16 @@ export function isFactorialPrime(n) {
 }
 
 export function isPillaiPrime(n) {
+  // p is a Pillai prime when some 0 < k < p satisfies k! = -1 (mod p) and
+  // p is not congruent to 1 (mod k).
   if (!isSafeIntegerAtLeast(n, 2) || !isPrime(n)) return false;
+  assertExactScanAllowed(n, 'Pillai');
+
+  // factorial < n and k < n, so every product stays below 1e14: exact in Number.
   let factorial = 1;
-  const limit = Math.min(n - 1, 10000);
-  for (let k = 1; k <= limit; k++) {
+  for (let k = 1; k < n; k++) {
     factorial = factorial * k % n;
-    if (factorial === n - 1 && k % n !== n - 1) return true;
+    if (factorial === n - 1 && n % k !== 1 % k) return true;
   }
   return false;
 }

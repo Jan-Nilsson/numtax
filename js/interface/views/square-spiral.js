@@ -23,6 +23,8 @@ function spiralCoordinate(n) {
   return [ring, ring - offset + 3 * side];
 }
 
+const MAX_ARC_DOTS = 50000;
+
 export function drawSquareSpiral(canvas, members, scanLimit) {
   const { ctx, width, height, colors } = setupCanvas(canvas);
   const limit = Math.max(1, Number(scanLimit) || 1);
@@ -54,15 +56,31 @@ export function drawSquareSpiral(canvas, members, scanLimit) {
   ctx.lineTo(centerX + .5, height - margin);
   ctx.stroke();
 
-  for (const n of included) {
-    const [x, y] = spiralCoordinate(n);
-    const px = centerX + x * cell;
-    const py = centerY - y * cell;
+  ctx.fillStyle = colors.accent;
 
-    ctx.fillStyle = colors.accent;
-    ctx.beginPath();
-    ctx.arc(px, py, Math.max(.7, dot / 2), 0, Math.PI * 2);
-    ctx.fill();
+  if (included.length > MAX_ARC_DOTS) {
+    // Many members: small squares are much cheaper than one arc each.
+    const size = Math.max(1, Math.min(2, dot));
+
+    for (const n of included) {
+      const [x, y] = spiralCoordinate(n);
+      ctx.fillRect(
+        centerX + x * cell - size / 2,
+        centerY - y * cell - size / 2,
+        size,
+        size
+      );
+    }
+  } else {
+    for (const n of included) {
+      const [x, y] = spiralCoordinate(n);
+      const px = centerX + x * cell;
+      const py = centerY - y * cell;
+
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(.7, dot / 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   ctx.fillStyle = colors.muted;

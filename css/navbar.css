@@ -11,6 +11,12 @@
   min-width: 0;
 }
 
+/* Reserve the navbar height (68px + 1px border) so the page does not
+   jump when navbar.js injects the markup. */
+#navbar-container {
+  min-height: 69px;
+}
+
 .site-nav,
 .site-nav * {
   box-sizing: border-box;
@@ -166,6 +172,10 @@
 /* Mobile and tablet */
 
 @media (max-width: 820px) {
+  #navbar-container {
+    min-height: 63px;
+  }
+
   .site-nav__inner {
     width: calc(100% - 32px);
     min-height: 62px;

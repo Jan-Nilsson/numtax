@@ -22,6 +22,17 @@ const N_100K = 100000;
 const N_150K = 150000;
 const N_250K = 250000;
 const N_2M = 2000000;
+const N_500K = 500000;
+const N_1M = 1000000;
+const N_5M = 5000000;
+const N_10M = 10000000;
+
+/*
+ * Bounds for the custom scan range in the Explore views. Every property has a
+ * maximum (maxCount) chosen so that scanning 1..maxCount takes only a few
+ * seconds; the standard default and exhaustive counts are always inside it.
+ */
+export const MIN_CUSTOM_COUNT = 10;
 
 export const CATEGORY_REGISTRY = {
   primes: {
@@ -62,6 +73,7 @@ function property({
   cost = MEDIUM,
   defaultCount = N_10K,
   exhaustiveCount = N_50K,
+  maxCount = N_10M,
   visualizations = ['polar']
 }) {
   return {
@@ -76,7 +88,8 @@ function property({
     visualizations,
     cost,
     defaultCount,
-    exhaustiveCount
+    exhaustiveCount,
+    maxCount: Math.max(maxCount, exhaustiveCount)
   };
 }
 
@@ -105,7 +118,7 @@ export const PROPERTY_REGISTRY = [
     key: 'isPrimeTriplet', label: 'Prime Triplets', category: 'primes', predicate: primes.isPrimeTriplet,
     formula: '(p,p+2,p+6) \\text{ or } (p,p+4,p+6)',
     description: 'Prime numbers belonging to a prime triplet of one of the two standard forms, including (3,5,7).',
-    cost: MEDIUM, defaultCount: N_250, exhaustiveCount: N_250
+    cost: MEDIUM, defaultCount: N_250, exhaustiveCount: N_250, maxCount: N_5M
   }),
   property({
     key: 'isChenPrime', label: 'Chen Primes', category: 'primes', predicate: primes.isChenPrime,
@@ -147,13 +160,13 @@ export const PROPERTY_REGISTRY = [
     key: 'isPillaiPrime', label: 'Pillai Primes', category: 'primes', predicate: primes.isPillaiPrime,
     formula: 'k! \\equiv -1 \\pmod p,\\quad k \\not\\equiv -1 \\pmod p',
     description: 'Primes satisfying the defining nontrivial factorial congruence.',
-    cost: SLOW, defaultCount: N_500, exhaustiveCount: N_1600
+    cost: SLOW, defaultCount: N_500, exhaustiveCount: N_1600, maxCount: N_75K
   }),
   property({
     key: 'isWilsonPrime', label: 'Wilson Primes', category: 'primes', predicate: primes.isWilsonPrime,
     formula: '(p-1)! \\equiv -1 \\pmod{p^2}',
     description: 'Primes satisfying the Wilson congruence modulo the square of the prime.',
-    cost: SLOW, defaultCount: N_1200, exhaustiveCount: N_1200
+    cost: SLOW, defaultCount: N_1200, exhaustiveCount: N_1200, maxCount: N_30K
   }),
   property({
     key: 'isWagstaffPrime', label: 'Wagstaff Primes', category: 'primes', predicate: primes.isWagstaffPrime,
@@ -173,19 +186,19 @@ export const PROPERTY_REGISTRY = [
     key: 'isSemiPrime', label: 'Semiprimes', category: 'factorization', predicate: factorization.isSemiPrime,
     formula: 'n=pq,\\quad p,q \\in \\mathbb{P}',
     description: 'Integers with exactly two prime factors counted with multiplicity.',
-    cost: MEDIUM, defaultCount: N_10K, exhaustiveCount: N_50K
+    cost: MEDIUM, defaultCount: N_10K, exhaustiveCount: N_50K, maxCount: N_2M
   }),
   property({
     key: 'isSphenic', label: 'Sphenic Numbers', category: 'factorization', predicate: factorization.isSphenicNumber,
     formula: 'n=pqr,\\quad p<q<r \\text{ prime}',
     description: 'Products of exactly three distinct primes.',
-    cost: MEDIUM, defaultCount: N_10K, exhaustiveCount: N_50K
+    cost: MEDIUM, defaultCount: N_10K, exhaustiveCount: N_50K, maxCount: N_2M
   }),
   property({
     key: 'isPowerfulSequence', label: 'Powerful Numbers', category: 'factorization', predicate: factorization.isPowerfulNumber,
     formula: 'p^a \\mid n \\Rightarrow a \\geq 2',
     description: 'Positive integers for which every prime factor occurs with exponent at least two; one is included by convention.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_150K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
 
   // FIGURATES
@@ -297,73 +310,73 @@ export const PROPERTY_REGISTRY = [
     key: 'isFibonacci', label: 'Fibonacci Numbers', category: 'sequences', predicate: sequences.isFibonacci,
     formula: 'F_0=0, F_1=1, F_n=F_{n-1}+F_{n-2}',
     description: 'Values of the Fibonacci recurrence.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isLucas', label: 'Lucas Numbers', category: 'sequences', predicate: sequences.isLucas,
     formula: 'L_0=2, L_1=1, L_n=L_{n-1}+L_{n-2}',
     description: 'Values of the Lucas recurrence.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isPell', label: 'Pell Numbers', category: 'sequences', predicate: sequences.isPell,
     formula: 'P_0=0, P_1=1, P_n=2P_{n-1}+P_{n-2}',
     description: 'Values of the Pell recurrence.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isPellLucas', label: 'Pell-Lucas Numbers', category: 'sequences', predicate: sequences.isPellLucas,
     formula: 'Q_0=Q_1=2, Q_n=2Q_{n-1}+Q_{n-2}',
     description: 'Companion sequence to Pell numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isJacobsthal', label: 'Jacobsthal Numbers', category: 'sequences', predicate: sequences.isJacobsthal,
     formula: 'J_0=0, J_1=1, J_n=J_{n-1}+2J_{n-2}',
     description: 'Values of the Jacobsthal recurrence.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isJacobsthalLucas', label: 'Jacobsthal-Lucas Numbers', category: 'sequences', predicate: sequences.isJacobsthalLucas,
     formula: 'j_0=2, j_1=1, j_n=j_{n-1}+2j_{n-2}',
     description: 'Companion sequence associated with the Jacobsthal numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isTribonacci', label: 'Tribonacci Numbers', category: 'sequences', predicate: sequences.isTribonacci,
     formula: 'T_n=T_{n-1}+T_{n-2}+T_{n-3}',
     description: 'Each term is the sum of the three preceding terms.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isTetranacci', label: 'Tetranacci Numbers', category: 'sequences', predicate: sequences.isTetranacci,
     formula: 'T_n=T_{n-1}+T_{n-2}+T_{n-3}+T_{n-4}',
     description: 'Each term is the sum of the four preceding terms.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isPentavonacci', label: 'Pentavonacci Numbers', category: 'sequences', predicate: sequences.isPentavonacci,
     formula: 'P_n=\\sum_{i=1}^{5}P_{n-i}',
     description: 'Each term is the sum of the five preceding terms.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isCatalan', label: 'Catalan Numbers', category: 'sequences', predicate: sequences.isCatalan,
     formula: 'C_n=\\frac{1}{n+1}\\binom{2n}{n}',
     description: 'Counts many recursively defined combinatorial structures.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_5M
   }),
   property({
     key: 'isBell', label: 'Bell Numbers', category: 'sequences', predicate: sequences.isBell,
     formula: 'B_{n+1}=\\sum_{k=0}^{n}\\binom{n}{k}B_k',
     description: 'Counts set partitions.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isMotzkin', label: 'Motzkin Numbers', category: 'sequences', predicate: sequences.isMotzkin,
     formula: 'M_n=\\frac{(2n+1)M_{n-1}+3(n-1)M_{n-2}}{n+2}',
     description: 'Counts Motzkin paths and related combinatorial objects.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_5M
   }),
   property({
     key: 'isSchroeder', label: 'Large Schröder Numbers', category: 'sequences', predicate: sequences.isSchroeder,
@@ -381,19 +394,19 @@ export const PROPERTY_REGISTRY = [
     key: 'isFubini', label: 'Fubini Numbers', category: 'sequences', predicate: sequences.isFubini,
     formula: 'F_n=\\sum_{k=0}^{n}k!S(n,k)',
     description: 'Counts ordered set partitions (ordered Bell numbers).',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_500K
   }),
   property({
     key: 'isPadovan', label: 'Padovan Numbers', category: 'sequences', predicate: sequences.isPadovan,
     formula: 'P_n=P_{n-2}+P_{n-3}',
     description: 'Values of the Padovan recurrence.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_1M
   }),
   property({
     key: 'isPerrin', label: 'Perrin Numbers', category: 'sequences', predicate: sequences.isPerrin,
     formula: 'R_n=R_{n-2}+R_{n-3}',
     description: 'Values of the Perrin recurrence.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
+    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
     key: 'isFactorial', label: 'Factorial Numbers', category: 'sequences', predicate: sequences.isFactorial,
@@ -467,25 +480,25 @@ export const PROPERTY_REGISTRY = [
     key: 'isHappy', label: 'Happy Numbers', category: 'digits', predicate: digits.isHappy,
     formula: 's_b(n)=\\sum_i d_i^2',
     description: 'Repeatedly replacing n by the sum of the squares of its base-b digits eventually reaches one.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K
+    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K, maxCount: N_1M
   }),
   property({
     key: 'isNarcissistic', label: 'Narcissistic Numbers', category: 'digits', predicate: digits.isNarcissistic,
     formula: 'n=\\sum_{i=1}^{k}d_i^k',
     description: 'Equal to the sum of its base-b digits raised to the number of digits.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K
+    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K, maxCount: N_2M
   }),
   property({
     key: 'isKaprekar', label: 'Kaprekar Numbers', category: 'digits', predicate: digits.isKaprekar,
     formula: 'n^2=A\\,b^k+B,\\quad A+B=n',
     description: 'The square can be split in base b into two parts whose sum is n.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K
+    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K, maxCount: N_500K
   }),
   property({
     key: 'isKaprekarConstant', label: 'Kaprekar Constants', category: 'digits', predicate: digits.isKaprekarConstant,
     formula: 'K_b(n)=n',
     description: 'Fixed points of the digit-descending minus digit-ascending Kaprekar step in base b.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_30K
+    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_30K, maxCount: N_1M
   }),
   property({
     key: 'isAutomorphic', label: 'Automorphic Numbers', category: 'digits', predicate: digits.isAutomorphic,
@@ -511,37 +524,37 @@ export const PROPERTY_REGISTRY = [
     key: 'isPerfect', label: 'Perfect Numbers', category: 'divisors', predicate: divisors.isPerfect,
     formula: 's(n)=n \\iff \\sigma(n)=2n',
     description: 'Equal to the sum of their proper divisors.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K, maxCount: N_5M
   }),
   property({
     key: 'isAbundant', label: 'Abundant Numbers', category: 'divisors', predicate: divisors.isAbundant,
     formula: 's(n)>n',
     description: 'The sum of proper divisors exceeds the number itself.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K, maxCount: N_2M
   }),
   property({
     key: 'isDeficient', label: 'Deficient Numbers', category: 'divisors', predicate: divisors.isDeficient,
     formula: 's(n)<n',
     description: 'The sum of proper divisors is smaller than the number itself; one is included.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K, maxCount: N_2M
   }),
   property({
     key: 'isAmicable', label: 'Amicable Numbers', category: 'divisors', predicate: divisors.isAmicableNumber,
     formula: 's(a)=b,\\quad s(b)=a,\\quad a\\ne b',
     description: 'Members of amicable pairs, where each number is the sum of the other’s proper divisors.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K, maxCount: N_2M
   }),
   property({
     key: 'isBetrothed', label: 'Betrothed Numbers', category: 'divisors', predicate: divisors.isBetrothedNumber,
     formula: 's(a)=b+1,\\quad s(b)=a+1',
     description: 'Members of pairs whose proper-divisor sums equal the partner plus one.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K, maxCount: N_2M
   }),
   property({
     key: 'isMultiperfect', label: 'Multiperfect Numbers (Class ≥ 3)', category: 'divisors', predicate: divisors.isMultiperfectNumber,
     formula: '\\sigma(n)=kn,\\quad k\\in\\mathbb{Z},\\ k\\geq3',
     description: 'Numbers whose divisor sum is an integer multiple of themselves, at least three.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K
+    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_60K, maxCount: N_5M
   })
 ];
 

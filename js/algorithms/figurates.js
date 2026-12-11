@@ -1,3 +1,5 @@
+import { isqrtBigInt } from './factorization-core.js';
+
 function isqrt(n) {
   if (!Number.isSafeInteger(n) || n < 0) return -1;
   let root = Math.floor(Math.sqrt(n));
@@ -12,10 +14,26 @@ function isPerfectSquare(n) {
   return root >= 0 && root * root === n;
 }
 
+/*
+ * Square root of a * n + c when that value is a perfect square, otherwise -1.
+ * The discriminant of most figurate formulas exceeds 2^53 well before n does,
+ * so it is computed with exact Number arithmetic while it is a safe integer
+ * and with BigInt beyond that.
+ */
+function exactDiscriminantRoot(n, a, c) {
+  const value = a * n + c;
+  if (Number.isSafeInteger(value)) {
+    return isPerfectSquare(value) ? isqrt(value) : -1;
+  }
+
+  const exact = BigInt(a) * BigInt(n) + BigInt(c);
+  const root = isqrtBigInt(exact);
+  return root * root === exact ? Number(root) : -1;
+}
+
 export function isTriangular(n) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  const discriminant = 8 * n + 1;
-  return Number.isSafeInteger(discriminant) && isPerfectSquare(discriminant);
+  return exactDiscriminantRoot(n, 8, 1) >= 0;
 }
 
 export function isSquare(n) {
@@ -24,30 +42,26 @@ export function isSquare(n) {
 
 export function isPentagonal(n) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  const discriminant = 24 * n + 1;
-  if (!Number.isSafeInteger(discriminant) || !isPerfectSquare(discriminant)) return false;
-  return (1 + isqrt(discriminant)) % 6 === 0;
+  const root = exactDiscriminantRoot(n, 24, 1);
+  return root >= 0 && (1 + root) % 6 === 0;
 }
 
 export function isHexagonal(n) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  const discriminant = 8 * n + 1;
-  if (!Number.isSafeInteger(discriminant) || !isPerfectSquare(discriminant)) return false;
-  return (1 + isqrt(discriminant)) % 4 === 0;
+  const root = exactDiscriminantRoot(n, 8, 1);
+  return root >= 0 && (1 + root) % 4 === 0;
 }
 
 export function isHeptagonal(n) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  const discriminant = 40 * n + 9;
-  if (!Number.isSafeInteger(discriminant) || !isPerfectSquare(discriminant)) return false;
-  return (3 + isqrt(discriminant)) % 10 === 0;
+  const root = exactDiscriminantRoot(n, 40, 9);
+  return root >= 0 && (3 + root) % 10 === 0;
 }
 
 export function isOctagonal(n) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  const discriminant = 3 * n + 1;
-  if (!Number.isSafeInteger(discriminant) || !isPerfectSquare(discriminant)) return false;
-  return (1 + isqrt(discriminant)) % 3 === 0;
+  const root = exactDiscriminantRoot(n, 3, 1);
+  return root >= 0 && (1 + root) % 3 === 0;
 }
 
 export function isCube(n) {
@@ -63,12 +77,17 @@ export function isCube(n) {
 
 export function isTetrahedralNumber(n) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  for (let k = 1; ; k++) {
-    const value = k * (k + 1) * (k + 2) / 6;
-    if (!Number.isSafeInteger(value)) return false;
-    if (value === n) return true;
-    if (value > n) return false;
+
+  // k(k+1)(k+2)/6 = n has its root close to cbrt(6n); k(k+1)(k+2) can exceed
+  // 2^53, so the candidates are checked with BigInt.
+  const estimate = Math.round(Math.cbrt(6 * n));
+  const target = BigInt(n);
+
+  for (let k = Math.max(1, estimate - 2); k <= estimate + 2; k++) {
+    const candidate = BigInt(k);
+    if (candidate * (candidate + 1n) * (candidate + 2n) / 6n === target) return true;
   }
+  return false;
 }
 
 export function isSquarePyramidal(n) {
@@ -84,20 +103,33 @@ export function isSquarePyramidal(n) {
 
 function isPolygonal(n, sides) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
-  const discriminant = (sides - 4) ** 2 + 8 * (sides - 2) * n;
-  if (!Number.isSafeInteger(discriminant) || !isPerfectSquare(discriminant)) return false;
-  const numerator = sides - 4 + isqrt(discriminant);
+  const root = exactDiscriminantRoot(n, 8 * (sides - 2), (sides - 4) ** 2);
+  if (root < 0) return false;
+  const numerator = sides - 4 + root;
   const denominator = 2 * (sides - 2);
   return numerator % denominator === 0 && numerator / denominator >= 1;
 }
 
 function isCenteredPolygonal(n, sides) {
   if (!Number.isSafeInteger(n) || n < 1) return false;
+
+  let root;
   const numerator = 8 * (n - 1);
-  if (!Number.isSafeInteger(numerator) || numerator % sides !== 0) return false;
-  const discriminant = 1 + numerator / sides;
-  if (!isPerfectSquare(discriminant)) return false;
-  const root = isqrt(discriminant);
+
+  if (Number.isSafeInteger(numerator)) {
+    if (numerator % sides !== 0) return false;
+    const discriminant = 1 + numerator / sides;
+    if (!isPerfectSquare(discriminant)) return false;
+    root = isqrt(discriminant);
+  } else {
+    const exactNumerator = 8n * (BigInt(n) - 1n);
+    if (exactNumerator % BigInt(sides) !== 0n) return false;
+    const discriminant = 1n + exactNumerator / BigInt(sides);
+    const bigRoot = isqrtBigInt(discriminant);
+    if (bigRoot * bigRoot !== discriminant) return false;
+    root = Number(bigRoot);
+  }
+
   return root % 2 === 1 && (1 + root) / 2 >= 1;
 }
 
@@ -123,10 +155,8 @@ export function isCenteredHexagonalNumber(n) {
 
 export function isPronicNumber(n) {
   if (!Number.isSafeInteger(n) || n < 2) return false;
-  const discriminant = 1 + 4 * n;
-  if (!Number.isSafeInteger(discriminant) || !isPerfectSquare(discriminant)) return false;
-  const root = isqrt(discriminant);
-  return root % 2 === 1 && (root - 1) / 2 >= 1;
+  const root = exactDiscriminantRoot(n, 4, 1);
+  return root >= 0 && root % 2 === 1 && (root - 1) / 2 >= 1;
 }
 
 export function isCenteredSquare(n) {

@@ -216,6 +216,77 @@
 
 .polar-count { color: var(--accent); }
 
+/* Custom scan range */
+
+.polar-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .5rem;
+  padding: .45rem .9rem;
+  border-top: 1px solid var(--border);
+}
+
+.polar-range-label {
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .06em;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.polar-range-input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: .68rem;
+  padding: .25em .5em;
+}
+
+.polar-range-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.polar-range-apply,
+.polar-range-reset {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .06em;
+  padding: .25em .6em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+
+.polar-range-apply:hover,
+.polar-range-reset:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.polar-range-message {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .03em;
+  color: #f87171;
+}
+
+.polar-range-message:empty {
+  display: none;
+}
+
 @media (max-width: 600px) {
   .polar-category-grid,
   .polar-grid {

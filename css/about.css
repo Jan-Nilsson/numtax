@@ -17,8 +17,6 @@
 /* Page header */
 
 .about-page > header,
-.about-page .about-header,
-.about-page .about-hero,
 .about-page .page-header {
   display: grid;
   justify-items: start;
@@ -26,9 +24,7 @@
   margin-bottom: 2rem;
 }
 
-.about-page .eyebrow,
-.about-page .about-eyebrow,
-.about-page .about-label {
+.about-page .eyebrow {
   margin: 0;
   color: var(--accent);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
@@ -39,8 +35,7 @@
   text-transform: uppercase;
 }
 
-.about-page h1,
-.about-page .about-title {
+.about-page h1 {
   margin: 0;
   color: var(--fg);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
@@ -52,9 +47,7 @@
 }
 
 .about-page .page-intro,
-.about-page .about-intro,
-.about-page .hero-sub,
-.about-page .about-description {
+.about-page .hero-sub {
   max-width: 66ch;
   margin: 0;
   color: var(--fg-muted);
@@ -64,9 +57,7 @@
   line-height: 1.7;
 }
 
-.about-page .page-status,
-.about-page .about-status,
-.about-page .status-badge {
+.about-page .page-status {
   display: inline-flex;
   align-items: center;
   width: fit-content;
@@ -92,7 +83,6 @@
 }
 
 .about-page section > h2,
-.about-page .about-section-title,
 .about-page .about-cta > h2 {
   margin: 0 0 1rem;
   color: var(--fg-muted);
@@ -105,8 +95,6 @@
 }
 
 .about-page section > p,
-.about-page .about-prose,
-.about-page .about-content,
 .about-page .about-section p,
 .about-page .about-section li {
   color: var(--fg-muted);
@@ -125,19 +113,12 @@
   margin-top: 0;
 }
 
-.about-page .about-prose p,
-.about-page .about-content p {
-  margin: 0.7rem 0 0;
-}
-
 .about-page strong {
   color: var(--fg);
   font-weight: 500;
 }
 
 .about-page section ul,
-.about-page .about-prose ul,
-.about-page .about-content ul,
 .about-page .about-section ul {
   display: grid;
   gap: 0.45rem;
@@ -155,20 +136,14 @@
 
 /* Feature grid */
 
-.about-page .about-grid,
-.about-page .about-features,
-.about-page .about-card-grid {
+.about-page .about-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
 .about-page .about-card,
-.about-page .about-feature,
-.about-page .about-feature-card,
-.about-page .about-grid > a,
-.about-page .about-features > a,
-.about-page .about-card-grid > a {
+.about-page .about-grid > a {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -186,22 +161,13 @@
 }
 
 .about-page .about-card:hover,
-.about-page .about-feature:hover,
-.about-page .about-feature-card:hover,
-.about-page .about-grid > a:hover,
-.about-page .about-features > a:hover,
-.about-page .about-card-grid > a:hover {
+.about-page .about-grid > a:hover {
   border-color: var(--accent);
   background: var(--bg3);
 }
 
 .about-page .about-card h3,
-.about-page .about-feature h3,
-.about-page .about-feature-card h3,
-.about-page .about-card-title,
-.about-page .about-grid h3,
-.about-page .about-features h3,
-.about-page .about-card-grid h3 {
+.about-page .about-grid h3 {
   margin: 0;
   color: var(--fg);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
@@ -212,12 +178,7 @@
 }
 
 .about-page .about-card p,
-.about-page .about-feature p,
-.about-page .about-feature-card p,
-.about-page .about-card-description,
-.about-page .about-grid p,
-.about-page .about-features p,
-.about-page .about-card-grid p {
+.about-page .about-grid p {
   margin: 0;
   color: var(--fg-muted);
   font-family: var(--sans, 'IBM Plex Sans', sans-serif);
@@ -328,8 +289,6 @@
   }
 
   .about-page > header,
-  .about-page .about-header,
-  .about-page .about-hero,
   .about-page .page-header {
     margin-bottom: 2rem;
   }
@@ -339,9 +298,7 @@
     margin-top: 2rem;
   }
 
-  .about-page .about-grid,
-  .about-page .about-features,
-  .about-page .about-card-grid {
+  .about-page .about-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.65rem;
   }
@@ -365,7 +322,6 @@
   }
 }
 
-
 /* =========================================
    ABOUT — typography and link consistency
    ========================================= */
@@ -378,9 +334,7 @@
 .about-page h1,
 .about-page h2,
 .about-page h3,
-.about-page .eyebrow,
-.about-page .page-eyebrow,
-.about-page .section-label {
+.about-page .eyebrow {
   font-family: "IBM Plex Mono", monospace;
   font-weight: 400;
 }

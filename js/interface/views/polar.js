@@ -21,9 +21,11 @@ export function drawPolar(canvas, members, scanLimit) {
     .getPropertyValue('--accent')
     .trim();
 
+  // Thin out the background dots: at most about 500,000 are drawn, however
+  // large the scan range is (identical to the old steps up to 2,000,000).
   const step =
     scanLimit >= 500000
-      ? 4
+      ? Math.max(4, Math.ceil(scanLimit / 500000))
       : scanLimit >= 100000
         ? 2
         : 1;

@@ -303,6 +303,13 @@ document.addEventListener('DOMContentLoaded', () => {
     results.innerHTML =
       '<p class="loading">Calculating…</p>';
 
+    // The predicates run synchronously on this thread, so give the browser
+    // a chance to paint the loading message before the work starts.
+    await new Promise(resolve => {
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+      setTimeout(resolve, 100);
+    });
+
     const rows = await Promise.all(
       PROPERTY_REGISTRY.map(async property => {
         try {

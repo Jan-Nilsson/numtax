@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-28T18:42:22.749Z",
+  "generatedAt": "2026-12-09T19:28:18.454Z",
   "algorithms": [
     {
       "id": "js/algorithms/digits.js",
@@ -21,6 +21,13 @@
       "category": "Factorization",
       "path": "js/algorithms/factorization.js",
       "url": "js/algorithms/factorization.js"
+    },
+    {
+      "id": "js/algorithms/factorization-core.js",
+      "name": "Factorization Core",
+      "category": "Factorization",
+      "path": "js/algorithms/factorization-core.js",
+      "url": "js/algorithms/factorization-core.js"
     },
     {
       "id": "js/algorithms/figurates.js",
