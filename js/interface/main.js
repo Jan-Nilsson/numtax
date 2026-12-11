@@ -1,7 +1,8 @@
 import {
   PROPERTY_REGISTRY,
-  CATEGORY_REGISTRY
+  FAMILY_REGISTRY
 } from '../registry.js';
+import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
 
 function escapeHtml(value) {
   return String(value)
@@ -46,11 +47,11 @@ function buildMatchTags(rows, number) {
   html += '<ul class="match-list">';
 
   for (const row of matches) {
-    const category = CATEGORY_REGISTRY[row.property.category];
+    const family = FAMILY_REGISTRY[row.property.family];
 
     html += `
       <li class="match-tag" tabindex="0" role="button" aria-expanded="false" aria-haspopup="true">
-        <span class="match-category">${escapeHtml(category.label)}</span>
+        <span class="match-category">${escapeHtml(family.label)}</span>
         <span class="match-name">${escapeHtml(row.property.label)}</span>
         ${buildPopover(row.property)}
       </li>`;
@@ -62,48 +63,62 @@ function buildMatchTags(rows, number) {
 function buildFullTable(rows) {
   let html = '';
 
-  for (const [categoryKey, category] of Object.entries(CATEGORY_REGISTRY)) {
-    const categoryRows = rows.filter(
-      row => row.property.category === categoryKey
+  for (const familyKey of FAMILY_ORDER) {
+    const family = FAMILY_REGISTRY[familyKey];
+    const familyRows = rows.filter(
+      row => row.property.family === familyKey
     );
 
-    if (!categoryRows.length) continue;
+    if (!familyRows.length) continue;
 
     html += `
       <tbody>
         <tr class="category-header">
           <td colspan="2">
-            <span class="category-header-name">${escapeHtml(category.label)}</span>
-            <span class="category-header-desc">${escapeHtml(category.description)}</span>
+            <span class="category-header-name">${escapeHtml(family.label)}</span>
+            <span class="category-header-desc">${escapeHtml(family.description)}</span>
           </td>
         </tr>
         <tr class="category-divider"><td colspan="2"></td></tr>`;
 
-    for (const row of categoryRows) {
-      const state =
-        row.result === true
-          ? 'row-yes'
-          : row.result === false
-            ? 'row-no'
-            : 'row-error';
+    for (const subfamilyKey of subfamilyOrder(familyKey)) {
+      const categoryRows = familyRows.filter(
+        row => row.property.subfamily === subfamilyKey
+      );
 
-      const value =
-        row.result === true
-          ? '✓'
-          : row.result === false
-            ? '–'
-            : escapeHtml(row.result);
+      if (!categoryRows.length) continue;
 
       html += `
-        <tr class="${state}">
-          <td>
-            <span class="set-name-wrap" tabindex="0" role="button" aria-expanded="false" aria-haspopup="true">
-              ${escapeHtml(row.property.label)}
-              ${buildPopover(row.property)}
-            </span>
-          </td>
-          <td>${value}</td>
+        <tr class="subfamily-header">
+          <td colspan="2">${escapeHtml(family.subfamilies[subfamilyKey])}</td>
         </tr>`;
+
+      for (const row of categoryRows) {
+        const state =
+          row.result === true
+            ? 'row-yes'
+            : row.result === false
+              ? 'row-no'
+              : 'row-error';
+
+        const value =
+          row.result === true
+            ? '✓'
+            : row.result === false
+              ? '–'
+              : escapeHtml(row.result);
+
+        html += `
+          <tr class="${state}">
+            <td>
+              <span class="set-name-wrap" tabindex="0" role="button" aria-expanded="false" aria-haspopup="true">
+                ${escapeHtml(row.property.label)}
+                ${buildPopover(row.property)}
+              </span>
+            </td>
+            <td>${value}</td>
+          </tr>`;
+      }
     }
 
     html += '</tbody>';

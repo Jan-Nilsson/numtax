@@ -14,6 +14,7 @@ const outputFile = path.join(
 );
 
 const knownCategories = [
+  { label: "Congruences", terms: ["congruence", "congruences"] },
   { label: "Digits", terms: ["digit", "digits"] },
   { label: "Divisors", terms: ["divisor", "divisors"] },
   {
@@ -24,6 +25,7 @@ const knownCategories = [
     label: "Figurate numbers",
     terms: ["figurate", "triangular", "square-number"]
   },
+  { label: "Pseudoprimes", terms: ["pseudoprime", "pseudoprimes"] },
   { label: "Primes", terms: ["prime", "primality"] },
   { label: "Sequences", terms: ["sequence", "sequences", "fibonacci"] }
 ];

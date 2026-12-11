@@ -554,3 +554,77 @@
   .sets-legend-list { grid-template-columns: 1fr; gap: 0.15rem; }
   .sets-legend-list dd { margin-bottom: 0.45rem; }
 }
+
+/* ── Subfamilies and relations ── */
+.sets-chips--sub {
+  margin-top: 0.55rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border);
+}
+.sets-chips--sub[hidden] { display: none; }
+
+.sets-subgroup-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.set-derived {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin: 0.7rem 0 0;
+  font-size: 0.8rem;
+}
+
+.set-relations {
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border);
+}
+
+.set-relation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+}
+
+.set-relation-item,
+.set-relation-expression {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.set-relation-note,
+.set-relation-op {
+  color: var(--fg-muted);
+  font-size: 0.7rem;
+}
+
+.set-relation-map { font-size: 0.8rem; }
+
+.set-relation-proof {
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.set-relation-proof:hover { color: var(--accent); border-color: var(--accent); }

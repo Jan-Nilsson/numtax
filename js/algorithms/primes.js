@@ -172,4 +172,47 @@ export function isPillaiPrime(n) {
   return false;
 }
 
+// Members of a prime quadruplet (p, p+2, p+6, p+8): the tightest admissible pattern of four primes.
+export function isPrimeQuadruplet(n) {
+  if (!isSafeIntegerAtLeast(n, 5) || !isPrime(n)) return false;
+
+  for (const start of [n, n - 2, n - 6, n - 8]) {
+    if (
+      start >= 5 &&
+      isPrime(start) &&
+      isPrimeOffset(start, 2) &&
+      isPrimeOffset(start, 6) &&
+      isPrimeOffset(start, 8)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Isolated primes: neither p - 2 nor p + 2 is prime.
+export function isIsolatedPrime(n) {
+  if (!isSafeIntegerAtLeast(n, 2) || !isPrime(n)) return false;
+  if (n >= 4 && isPrime(n - 2)) return false;
+  return !isPrimeOffset(n, 2);
+}
+
+function parseBigIntInBase(text, base) {
+  let value = 0n;
+  for (const char of text) value = value * BigInt(base) + BigInt(parseInt(char, base));
+  return value;
+}
+
+// Emirps: primes whose digit reversal is a different prime. The reversal of a
+// 16-digit number can exceed 2^53, so it is tested with BigInt.
+export function isEmirp(n, base = 10) {
+  if (!isSafeIntegerAtLeast(n, 2) || !Number.isInteger(base) || base < 2 || base > 36) return false;
+  if (!isPrime(n)) return false;
+
+  const digits = BigInt(n).toString(base);
+  const reversed = [...digits].reverse().join('');
+  if (reversed === digits) return false;
+  return isPrimeBigInt(parseBigIntInBase(reversed, base));
+}
+
 export default { description: 'Prime and primality-related functions' };

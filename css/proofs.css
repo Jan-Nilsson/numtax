@@ -312,10 +312,10 @@
   .proofs-page { padding: 2rem 1rem 4rem; }
   .proofs-tools { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .proofs-search-label[for="proof-search"],
-  .proofs-search-label[for="proof-category"] { grid-column: 1; }
+  .proofs-search-label[for="proof-family"] { grid-column: 1; }
   .proofs-search-label[for="proof-search"] { grid-row: 1; }
   .proofs-search { grid-row: 2; }
-  .proofs-search-label[for="proof-category"] { grid-row: 3; margin-top: 0.35rem; }
+  .proofs-search-label[for="proof-family"] { grid-row: 3; margin-top: 0.35rem; }
   .proofs-select { grid-row: 4; }
   .proofs-card { padding: 0.9rem; }
   .proofs-results-line { align-items: flex-start; flex-direction: column; }

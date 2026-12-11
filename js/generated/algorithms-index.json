@@ -1,6 +1,13 @@
 {
-  "generatedAt": "2026-12-09T19:28:18.454Z",
+  "generatedAt": "2026-12-11T17:48:03.355Z",
   "algorithms": [
+    {
+      "id": "js/algorithms/congruences.js",
+      "name": "Congruences",
+      "category": "Congruences",
+      "path": "js/algorithms/congruences.js",
+      "url": "js/algorithms/congruences.js"
+    },
     {
       "id": "js/algorithms/digits.js",
       "name": "Digits",
@@ -42,6 +49,13 @@
       "category": "Primes",
       "path": "js/algorithms/primes.js",
       "url": "js/algorithms/primes.js"
+    },
+    {
+      "id": "js/algorithms/pseudoprimes.js",
+      "name": "Pseudoprimes",
+      "category": "Pseudoprimes",
+      "path": "js/algorithms/pseudoprimes.js",
+      "url": "js/algorithms/pseudoprimes.js"
     },
     {
       "id": "js/algorithms/sequences.js",

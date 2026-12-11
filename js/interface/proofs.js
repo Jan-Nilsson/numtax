@@ -1,11 +1,11 @@
 
-import { PROOFS, STATUSES, KINDS, REFERENCE_ROLES } from "../proofs/registry.js";
+import { PROOFS, PROOF_FAMILIES, STATUSES, KINDS, REFERENCE_ROLES } from "../proofs/registry.js";
 import { SETS } from "../sets/registry.js";
 
 const list = document.getElementById("proofs-list");
 const count = document.getElementById("proofs-count");
 const searchInput = document.getElementById("proof-search");
-const categorySelect = document.getElementById("proof-category");
+const familySelect = document.getElementById("proof-family");
 const statusSelect = document.getElementById("proof-status");
 const kindSelect = document.getElementById("proof-kind");
 const summaryLine = document.getElementById("proofs-summary");
@@ -402,7 +402,7 @@ function makeCard(proof, markdown, open) {
   const article = document.createElement("details");
   article.className = "proofs-card";
   article.id = proof.id;
-  article.dataset.category = proof.category;
+  article.dataset.family = proof.family;
   article.open = open;
 
   const header = document.createElement("summary");
@@ -417,7 +417,7 @@ function makeCard(proof, markdown, open) {
   const meta = document.createElement("div");
   meta.className = "proofs-card-meta";
   meta.textContent =
-    `${proof.categoryLabel} · ${proof.property} · ${KINDS[proof.kind] ?? proof.kind}`;
+    `${proof.familyLabel} · ${proof.property} · ${KINDS[proof.kind] ?? proof.kind}`;
 
   headingWrap.append(heading, meta);
 
@@ -534,23 +534,23 @@ function renderProofList(proofs) {
     .trim()
     .toLocaleLowerCase();
 
-  const category = categorySelect.value;
+  const family = familySelect.value;
   const status = statusSelect ? statusSelect.value : "all";
   const kind = kindSelect ? kindSelect.value : "all";
 
-  syncUrl(query, category, status, kind);
+  syncUrl(query, family, status, kind);
 
   const filtered = proofs.filter((proof) => {
-    const matchesCategory =
-      category === "all" ||
-      proof.category === category;
+    const matchesFamily =
+      family === "all" ||
+      proof.family === family;
 
     const matchesStatus = status === "all" || proof.status === status;
     const matchesKind = kind === "all" || proof.kind === kind;
 
     const searchable = [
       proof.title,
-      proof.categoryLabel,
+      proof.familyLabel,
       proof.property,
       KINDS[proof.kind] ?? "",
       STATUSES[proof.status]?.label ?? "",
@@ -561,7 +561,7 @@ function renderProofList(proofs) {
     ].join(" ").toLocaleLowerCase();
 
     return (
-      matchesCategory && matchesStatus && matchesKind &&
+      matchesFamily && matchesStatus && matchesKind &&
       searchable.includes(query)
     );
   });
@@ -616,11 +616,11 @@ function renderProofList(proofs) {
   updateToggleAll();
 }
 
-function syncUrl(query, category, status, kind) {
+function syncUrl(query, family, status, kind) {
   const params = new URLSearchParams();
 
   if (query) params.set("q", query);
-  if (category !== "all") params.set("cat", category);
+  if (family !== "all") params.set("family", family);
   if (status !== "all") params.set("status", status);
   if (kind !== "all") params.set("kind", kind);
 
@@ -643,7 +643,8 @@ function applyUrlState() {
   };
 
   if (params.get("q")) searchInput.value = params.get("q");
-  setSelect(categorySelect, params.get("cat"));
+  // "cat" is the name that older links used for the family.
+  setSelect(familySelect, params.get("family") ?? params.get("cat"));
   setSelect(statusSelect, params.get("status"));
   setSelect(kindSelect, params.get("kind"));
 }
@@ -672,7 +673,7 @@ function showProofFromHash() {
 }
 
 async function initializeProofs() {
-  if (!list || !count || !searchInput || !categorySelect) {
+  if (!list || !count || !searchInput || !familySelect) {
     console.error(
       "Numtax Proofs: required HTML elements are missing."
     );
@@ -681,6 +682,25 @@ async function initializeProofs() {
   }
 
   count.textContent = "Loading proofs…";
+
+  // One option per family, with the number of statements in it.
+  const makeOption = (value, text) => {
+    const option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = text;
+
+    return option;
+  };
+
+  familySelect.replaceChildren(
+    makeOption("all", "All families"),
+    ...Object.entries(PROOF_FAMILIES).map(([key, label]) => {
+      const total = PROOFS.filter((proof) => proof.family === key).length;
+
+      return makeOption(key, `${label} (${total})`);
+    })
+  );
 
   // Load KaTeX before rendering the Markdown documents.
   await ensureMathSupport();
@@ -693,7 +713,7 @@ async function initializeProofs() {
     renderProofList(proofs);
   });
 
-  for (const select of [categorySelect, statusSelect, kindSelect]) {
+  for (const select of [familySelect, statusSelect, kindSelect]) {
     if (select) {
       select.addEventListener("change", () => {
         renderProofList(proofs);

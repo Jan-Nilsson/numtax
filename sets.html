@@ -43,7 +43,7 @@
       <p class="sets-intro">
         Every set of integers that Numtax can classify, with its definition, notation,
         first members and the sets it is related to. Search by name, alias, number or
-        idea, or browse by category.
+        idea, or browse by family and subfamily.
       </p>
     </header>
 
@@ -65,12 +65,19 @@
       </div>
 
       <div class="sets-field">
-        <span class="sets-label" id="set-category-label">Category</span>
+        <span class="sets-label" id="set-family-label">Family</span>
         <div
-          id="set-categories"
+          id="set-families"
           class="sets-chips"
           role="group"
-          aria-labelledby="set-category-label"
+          aria-labelledby="set-family-label"
+        ></div>
+        <div
+          id="set-subfamilies"
+          class="sets-chips sets-chips--sub"
+          role="group"
+          aria-label="Subfamily"
+          hidden
         ></div>
       </div>
     </section>

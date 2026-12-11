@@ -1,9 +1,10 @@
 
 import {
   PROPERTY_REGISTRY,
-  CATEGORY_REGISTRY,
+  FAMILY_REGISTRY,
   MIN_CUSTOM_COUNT
 } from '../registry.js';
+import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
 import { drawPolar } from './views/polar.js';
 import { drawNumberLine } from './views/number-line.js';
 import { drawSquareSpiral } from './views/square-spiral.js';
@@ -244,9 +245,10 @@ async function getMembers(property, scanLimit) {
 }
 
 function categoryCards(viewKey) {
-  return Object.entries(CATEGORY_REGISTRY).map(([key, category]) => {
+  return FAMILY_ORDER.map(key => {
+    const category = FAMILY_REGISTRY[key];
     const count = getPropertiesForView(viewKey).filter(
-      property => property.category === key
+      property => property.family === key
     ).length;
 
     if (!count) return '';
@@ -388,7 +390,7 @@ function changeView(nextView) {
 
   if (selectedCategory) {
     const categorySupported = getPropertiesForView(nextView).some(
-      property => property.category === selectedCategory
+      property => property.family === selectedCategory
     );
 
     if (categorySupported) {
@@ -476,7 +478,7 @@ function renderCategoryPicker() {
 
   renderToolbar(
     view.label,
-    'Choose a category',
+    'Choose a family',
     '← All views',
     renderHome
   );
@@ -497,23 +499,37 @@ function renderPropertyView(categoryKey) {
 
   setScreen('properties');
 
-  const category = CATEGORY_REGISTRY[categoryKey];
+  const family = FAMILY_REGISTRY[categoryKey];
 
   renderToolbar(
-    category.label,
+    family.label,
     'Properties',
-    '← Categories',
+    '← Families',
     renderCategoryPicker
   );
 
   grid.className = 'polar-grid';
   grid.innerHTML = '';
 
-  getPropertiesForView(selectedView)
-    .filter(property => property.category === categoryKey)
-    .forEach(property => {
+  const properties = getPropertiesForView(selectedView)
+    .filter(property => property.family === categoryKey);
+
+  for (const subfamilyKey of subfamilyOrder(categoryKey)) {
+    const group = properties.filter(
+      property => property.subfamily === subfamilyKey
+    );
+
+    if (!group.length) continue;
+
+    const heading = document.createElement('h3');
+    heading.className = 'polar-subfamily-heading';
+    heading.textContent = family.subfamilies[subfamilyKey];
+    grid.appendChild(heading);
+
+    group.forEach(property => {
       grid.appendChild(createPropertyCard(property, selectedView));
     });
+  }
 }
 
 function createPropertyCard(property, viewKey) {
@@ -531,7 +547,7 @@ function createPropertyCard(property, viewKey) {
         </div>
 
         <div class="polar-card-category">
-          ${escapeHtml(CATEGORY_REGISTRY[property.category].label)}
+          ${escapeHtml(FAMILY_REGISTRY[property.family].label)} · ${escapeHtml(FAMILY_REGISTRY[property.family].subfamilies[property.subfamily])}
         </div>
       </div>
 

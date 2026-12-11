@@ -1,17 +1,20 @@
-import { SETS, CATEGORIES } from "../sets/registry.js";
+import { SETS, FAMILIES } from "../sets/registry.js";
+import { RELATIONS, PARTITIONS } from "../sets/relations.js";
 import { PROOFS, STATUSES } from "../proofs/registry.js";
 
 const list = document.getElementById("sets-list");
 const count = document.getElementById("sets-count");
 const searchInput = document.getElementById("set-search");
-const chipBar = document.getElementById("set-categories");
+const chipBar = document.getElementById("set-families");
+const subChipBar = document.getElementById("set-subfamilies");
 const clearButton = document.getElementById("sets-clear");
 
 const ALL = "all";
 
 const state = {
   query: "",
-  category: ALL,
+  family: ALL,
+  subfamily: ALL,
 };
 
 /* ───────────── Search index ───────────── */
@@ -32,7 +35,7 @@ const INDEX = SETS.map((set, order) => ({
   order,
   name: normalize(set.name),
   keywords: normalize(set.keywords.join(" | ")),
-  category: normalize(set.categoryLabel),
+  family: normalize(`${set.familyLabel} ${set.subfamilyLabel}`),
   body: normalize([set.definition, set.note ?? ""].join(" ")),
   terms: new Set(set.terms.map(String)),
 }));
@@ -50,7 +53,7 @@ for (const proof of PROOFS) {
 
 /*
  * Every token must match somewhere (AND). The score decides the order:
- * name > keyword/alias > number among the first terms > category > text.
+ * name > keyword/alias > number among the first terms > family > text.
  */
 function scoreEntry(entry, tokens) {
   let total = 0;
@@ -65,7 +68,7 @@ function scoreEntry(entry, tokens) {
       best = 6;
     } else if (entry.terms.has(token)) {
       best = 5;
-    } else if (entry.category.includes(token)) {
+    } else if (entry.family.includes(token)) {
       best = 3;
     } else if (entry.body.includes(token)) {
       best = 2;
@@ -86,7 +89,8 @@ function search() {
   const tokens = tokenize(state.query);
 
   let results = INDEX
-    .filter((entry) => state.category === ALL || entry.set.category === state.category)
+    .filter((entry) => state.family === ALL || entry.set.family === state.family)
+    .filter((entry) => state.subfamily === ALL || entry.set.subfamily === state.subfamily)
     .map((entry) => ({ entry, score: tokens.length ? scoreEntry(entry, tokens) : 1 }))
     .filter((item) => item.score > 0);
 
@@ -207,12 +211,195 @@ function createDensity(density, asymptotic) {
   return block;
 }
 
+/* ───────────── Relations between sets ───────────── */
+
+const PROOF_BY_ID = new Map(PROOFS.map((proof) => [proof.id, proof]));
+const RELATIONS_BY_SET = new Map();
+
+function relationsOf(id) {
+  if (!RELATIONS_BY_SET.has(id)) {
+    RELATIONS_BY_SET.set(id, {
+      containedIn: [],
+      contains: [],
+      equalTo: [],
+      disjointFrom: [],
+      mapsTo: [],
+      imageOf: [],
+      partitions: [],
+    });
+  }
+
+  return RELATIONS_BY_SET.get(id);
+}
+
+for (const relation of RELATIONS) {
+  if (relation.type === "subset") {
+    relationsOf(relation.from).containedIn.push({ id: relation.to, relation });
+    relationsOf(relation.to).contains.push({ id: relation.from, relation });
+  } else if (relation.type === "equal") {
+    relationsOf(relation.set).equalTo.push({ relation });
+  } else if (relation.type === "disjoint") {
+    relationsOf(relation.a).disjointFrom.push({ id: relation.b, relation });
+    relationsOf(relation.b).disjointFrom.push({ id: relation.a, relation });
+  } else if (relation.type === "map") {
+    relationsOf(relation.from).mapsTo.push({ id: relation.to, relation });
+    relationsOf(relation.to).imageOf.push({ id: relation.from, relation });
+  }
+}
+
+for (const partition of PARTITIONS) {
+  for (const id of partition.parts) relationsOf(id).partitions.push(partition);
+  if (BY_ID.has(partition.whole)) relationsOf(partition.whole).partitions.push(partition);
+}
+
+const WHOLE_LABELS = { naturals: "ℕ = {1, 2, 3, …}", naturals0: "ℕ₀ = {0, 1, 2, …}" };
+const OPERATION_SYMBOLS = { intersection: " ∩ ", union: " ∪ ", difference: " ∖ " };
+
+function setLink(id, className = "set-related-link") {
+  const target = BY_ID.get(id);
+  const link = createElement("a", className, target ? target.name : id);
+
+  link.href = `#${id}`;
+  return link;
+}
+
+function proofLink(proofId) {
+  const proof = proofId ? PROOF_BY_ID.get(proofId) : null;
+  if (!proof) return null;
+
+  const link = createElement("a", "set-relation-proof", "proof");
+
+  link.href = `proofs.html#${proof.id}`;
+  link.title = `${proof.title} (${STATUSES[proof.status]?.label ?? proof.status})`;
+  return link;
+}
+
+function listNumbers(values) {
+  return values.join(", ");
+}
+
+function relationRow(label, items) {
+  if (!items.length) return null;
+
+  const row = createElement("p", "set-relation-row");
+
+  row.append(createElement("span", "set-related-label", label));
+  row.append(...items);
+  return row;
+}
+
+function relationItem(node, relation, note) {
+  const item = createElement("span", "set-relation-item");
+
+  item.append(node);
+
+  if (note) item.append(createElement("span", "set-relation-note", note));
+
+  const proof = proofLink(relation.proof);
+  if (proof) item.append(proof);
+
+  return item;
+}
+
+function createDerived(set) {
+  const block = createElement("p", "set-derived");
+
+  block.append(createElement("span", "set-terms-label", "Construction"));
+
+  const parts = set.derived.of.map((part) => {
+    const id = typeof part === "string" ? part : part.set;
+    const shift = typeof part === "string" ? 0 : part.shift;
+    const item = createElement("span", "set-relation-item");
+
+    item.append(setLink(id));
+
+    if (shift) item.append(createElement("span", "set-relation-note", shift > 0 ? `+ ${shift}` : `− ${-shift}`));
+
+    return item;
+  });
+
+  parts.forEach((part, index) => {
+    if (index) block.append(createElement("span", "set-relation-op", " ∩ "));
+    block.append(part);
+  });
+
+  return block;
+}
+
+function createRelations(set) {
+  const relations = relationsOf(set.id);
+  const container = createElement("div", "set-relations");
+
+  const rows = [
+    relationRow("Contained in", relations.containedIn.map(({ id, relation }) =>
+      relationItem(setLink(id), relation,
+        relation.exceptions.length ? `except ${listNumbers(relation.exceptions)}` : ""))),
+
+    relationRow("Contains", relations.contains.map(({ id, relation }) =>
+      relationItem(setLink(id), relation,
+        relation.exceptions.length ? `except ${listNumbers(relation.exceptions)}` : ""))),
+
+    relationRow("Equal to", relations.equalTo.map(({ relation }) => {
+      const node = createElement("span", "set-relation-expression");
+
+      relation.as.of.forEach((id, index) => {
+        if (index) node.append(OPERATION_SYMBOLS[relation.as.op]);
+        node.append(setLink(id));
+      });
+
+      return relationItem(node, relation, "");
+    })),
+
+    relationRow("Disjoint from", relations.disjointFrom.map(({ id, relation }) =>
+      relationItem(setLink(id), relation,
+        relation.overlap.length ? `except ${listNumbers(relation.overlap)}` : ""))),
+
+    relationRow("Maps to", relations.mapsTo.map(({ id, relation }) => {
+      const node = createElement("span", "set-relation-expression");
+
+      node.append(createMath(relation.via.tex, "set-relation-map", null, false, "span"), " → ", setLink(id));
+      return relationItem(node, relation, "");
+    })),
+
+    relationRow("Image of", relations.imageOf.map(({ id, relation }) => {
+      const node = createElement("span", "set-relation-expression");
+
+      node.append(setLink(id), " via ", createMath(relation.via.tex, "set-relation-map", null, false, "span"));
+      return relationItem(node, relation, "");
+    })),
+
+    relationRow("Partition", relations.partitions.map((partition) => {
+      const node = createElement("span", "set-relation-expression");
+      const whole = BY_ID.has(partition.whole)
+        ? setLink(partition.whole)
+        : createElement("span", "set-relation-note", WHOLE_LABELS[partition.whole] ?? partition.whole);
+
+      node.append(whole, " = ");
+
+      partition.parts.forEach((id, index) => {
+        if (index) node.append(" ⊔ ");
+        node.append(setLink(id));
+      });
+
+      if (partition.extra.length) node.append(` ⊔ {${listNumbers(partition.extra)}}`);
+
+      return relationItem(node, partition, "");
+    })),
+  ].filter(Boolean);
+
+  if (!rows.length) return null;
+
+  container.append(...rows);
+  return container;
+}
+
 function createSetCard(set) {
   const article = createElement("article", "set-card");
 
   article.id = set.id;
   article.tabIndex = -1;
-  article.dataset.category = set.category;
+  article.dataset.family = set.family;
+  article.dataset.subfamily = set.subfamily;
 
   const header = createElement("header", "set-card-header");
   const title = createElement("h2", "set-card-title");
@@ -224,7 +411,7 @@ function createSetCard(set) {
   permalink.setAttribute("aria-label", `Link to ${set.name}`);
   title.append(" ", permalink);
 
-  header.append(title, createElement("span", "set-category", set.categoryLabel));
+  header.append(title, createElement("span", "set-category", `${set.familyLabel} · ${set.subfamilyLabel}`));
   article.append(header);
 
   article.append(createElement("p", "set-definition", set.definition));
@@ -237,11 +424,21 @@ function createSetCard(set) {
     article.append(createMath(set.formula, "set-formula", "Generated by"));
   }
 
-  if (set.terms.length) {
+  if (set.derived) {
+    article.append(createDerived(set));
+  }
+
+  {
     const terms = createElement("p", "set-terms");
 
     terms.append(createElement("span", "set-terms-label", "Members"));
-    terms.append(createElement("span", "set-terms-values", set.terms.join(", ") + ", …"));
+    terms.append(
+      createElement(
+        "span",
+        "set-terms-values",
+        set.terms.length ? set.terms.join(", ") + ", …" : "none known"
+      )
+    );
     article.append(terms);
   }
 
@@ -253,11 +450,15 @@ function createSetCard(set) {
     article.append(createElement("p", "set-note", set.note));
   }
 
+  const relations = createRelations(set);
+
+  if (relations) article.append(relations);
+
   if (set.related.length) {
     const related = createElement("nav", "set-related");
 
     related.setAttribute("aria-label", `Sets related to ${set.name}`);
-    related.append(createElement("span", "set-related-label", "Related"));
+    related.append(createElement("span", "set-related-label", "See also"));
 
     for (const id of set.related) {
       const target = BY_ID.get(id);
@@ -305,50 +506,85 @@ function createSetCard(set) {
   return article;
 }
 
-function createGroupHeading(category, total) {
+function createGroupHeading(familyKey, total) {
   const heading = createElement("h2", "sets-group-title");
 
-  heading.append(CATEGORIES[category], createElement("span", "sets-group-count", String(total)));
+  heading.append(FAMILIES[familyKey].label, createElement("span", "sets-group-count", String(total)));
 
   return heading;
+}
+
+function createSubgroupHeading(label, total) {
+  const heading = createElement("h3", "sets-subgroup-title");
+
+  heading.append(label, createElement("span", "sets-group-count", String(total)));
+
+  return heading;
+}
+
+function makeChip(key, label, total) {
+  const button = createElement("button", "sets-chip");
+
+  button.type = "button";
+  button.dataset.key = key;
+  button.append(label, createElement("span", "sets-chip-count", String(total)));
+
+  return button;
 }
 
 function renderChips() {
   const totals = new Map();
 
   for (const set of SETS) {
-    totals.set(set.category, (totals.get(set.category) ?? 0) + 1);
-  }
-
-  const options = [[ALL, "All", SETS.length]];
-
-  for (const [key, label] of Object.entries(CATEGORIES)) {
-    options.push([key, label, totals.get(key) ?? 0]);
+    totals.set(set.family, (totals.get(set.family) ?? 0) + 1);
   }
 
   chipBar.replaceChildren(
-    ...options.map(([key, label, total]) => {
-      const button = createElement("button", "sets-chip");
+    makeChip(ALL, "All", SETS.length),
+    ...Object.entries(FAMILIES).map(([key, family]) => makeChip(key, family.label, totals.get(key) ?? 0))
+  );
+}
 
-      button.type = "button";
-      button.dataset.category = key;
-      button.append(label, createElement("span", "sets-chip-count", String(total)));
+function renderSubChips() {
+  if (state.family === ALL) {
+    subChipBar.hidden = true;
+    subChipBar.replaceChildren();
+    return;
+  }
 
-      return button;
-    })
+  const totals = new Map();
+  let inFamily = 0;
+
+  for (const set of SETS) {
+    if (set.family !== state.family) continue;
+
+    inFamily++;
+    totals.set(set.subfamily, (totals.get(set.subfamily) ?? 0) + 1);
+  }
+
+  subChipBar.hidden = false;
+  subChipBar.replaceChildren(
+    makeChip(ALL, "All " + FAMILIES[state.family].label.toLocaleLowerCase(), inFamily),
+    ...Object.entries(FAMILIES[state.family].subfamilies).map(([key, label]) =>
+      makeChip(key, label, totals.get(key) ?? 0))
   );
 }
 
 function updateChips() {
   for (const button of chipBar.children) {
-    button.setAttribute("aria-pressed", String(button.dataset.category === state.category));
+    button.setAttribute("aria-pressed", String(button.dataset.key === state.family));
+  }
+
+  for (const button of subChipBar.children) {
+    button.setAttribute("aria-pressed", String(button.dataset.key === state.subfamily));
   }
 }
 
 function render() {
   const results = search();
-  const filtering = state.query.trim() !== "" || state.category !== ALL;
+  const filtering = state.query.trim() !== "" || state.family !== ALL;
 
+  renderSubChips();
   updateChips();
   clearButton.hidden = !filtering;
 
@@ -375,19 +611,34 @@ function render() {
   }
 
   const fragment = document.createDocumentFragment();
-  const grouped = state.query.trim() === "" && state.category === ALL;
+  const grouped = state.query.trim() === "" && state.subfamily === ALL;
 
   if (grouped) {
-    let currentCategory = null;
+    let currentFamily = null;
+    let currentSubfamily = null;
 
     for (const set of results) {
-      if (set.category !== currentCategory) {
-        currentCategory = set.category;
+      if (state.family === ALL && set.family !== currentFamily) {
+        currentFamily = set.family;
+        currentSubfamily = null;
 
         fragment.append(
           createGroupHeading(
-            currentCategory,
-            results.filter((item) => item.category === currentCategory).length
+            currentFamily,
+            results.filter((item) => item.family === currentFamily).length
+          )
+        );
+      }
+
+      if (set.subfamily !== currentSubfamily) {
+        currentSubfamily = set.subfamily;
+
+        fragment.append(
+          createSubgroupHeading(
+            set.subfamilyLabel,
+            results.filter(
+              (item) => item.family === set.family && item.subfamily === currentSubfamily
+            ).length
           )
         );
       }
@@ -405,10 +656,16 @@ function render() {
 
 function readUrl() {
   const params = new URLSearchParams(window.location.search);
-  const category = params.get("cat");
+  // "cat" is the name that older links used for the family.
+  const family = params.get("family") ?? params.get("cat");
+  const subfamily = params.get("sub");
 
   state.query = params.get("q") ?? "";
-  state.category = category && category in CATEGORIES ? category : ALL;
+  state.family = family && family in FAMILIES ? family : ALL;
+  state.subfamily =
+    state.family !== ALL && subfamily && subfamily in FAMILIES[state.family].subfamilies
+      ? subfamily
+      : ALL;
   searchInput.value = state.query;
 }
 
@@ -416,7 +673,8 @@ function writeUrl() {
   const params = new URLSearchParams();
 
   if (state.query.trim()) params.set("q", state.query.trim());
-  if (state.category !== ALL) params.set("cat", state.category);
+  if (state.family !== ALL) params.set("family", state.family);
+  if (state.subfamily !== ALL) params.set("sub", state.subfamily);
 
   const query = params.toString();
   const url = window.location.pathname + (query ? `?${query}` : "");
@@ -441,7 +699,8 @@ function showSetFromHash() {
   // A linked set must be visible, so drop any filter that would hide it.
   if (!document.getElementById(id)) {
     state.query = "";
-    state.category = ALL;
+    state.family = ALL;
+    state.subfamily = ALL;
     searchInput.value = "";
     render();
   }
@@ -468,7 +727,8 @@ function showSetFromHash() {
 
 function clearFilters() {
   state.query = "";
-  state.category = ALL;
+  state.family = ALL;
+  state.subfamily = ALL;
   searchInput.value = "";
 
   if (window.location.hash) {
@@ -480,11 +740,11 @@ function clearFilters() {
 }
 
 function initializeSets() {
-  if (!list || !count || !searchInput || !chipBar || !clearButton) {
+  if (!list || !count || !searchInput || !chipBar || !subChipBar || !clearButton) {
     console.error(
       "Numtax Sets: required HTML elements are missing. " +
       "Check sets.html for sets-list, sets-count, set-search, " +
-      "set-categories and sets-clear."
+      "set-families, set-subfamilies and sets-clear."
     );
 
     return;
@@ -512,7 +772,16 @@ function initializeSets() {
     const button = event.target.closest(".sets-chip");
     if (!button) return;
 
-    state.category = button.dataset.category;
+    state.family = button.dataset.key;
+    state.subfamily = ALL;
+    update();
+  });
+
+  subChipBar.addEventListener("click", (event) => {
+    const button = event.target.closest(".sets-chip");
+    if (!button) return;
+
+    state.subfamily = button.dataset.key;
     update();
   });
 

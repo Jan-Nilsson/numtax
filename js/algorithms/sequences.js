@@ -317,4 +317,84 @@ export function isCentralBinomialCoefficient(n) {
   return centralBinomialValues.includes(target);
 }
 
+/* ───────────── Sequences generated once and looked up ───────────── */
+
+const SAFE_LIMIT = BigInt(Number.MAX_SAFE_INTEGER);
+
+/*
+ * Terms of a sequence up to the first one above 2^53 - 1, as a Set of BigInt.
+ * `step` receives the terms so far and returns the next one. The table is
+ * built on first use.
+ */
+function lazyTermSet(initial, step) {
+  let cache = null;
+
+  return n => {
+    if (!isCandidateInteger(n, 1)) return false;
+
+    if (cache === null) {
+      const terms = [...initial];
+      while (terms[terms.length - 1] <= SAFE_LIMIT) terms.push(step(terms));
+      cache = new Set(terms);
+    }
+    return cache.has(BigInt(n));
+  };
+}
+
+// Narayana's cows: a(k) = a(k-1) + a(k-3), starting 1, 1, 1.
+export const isNarayanaCow = lazyTermSet([1n, 1n, 1n], t => t[t.length - 1] + t[t.length - 3]);
+
+// Involution (telephone) numbers: a(k) = a(k-1) + (k-1) a(k-2), starting 1, 1.
+export const isInvolutionNumber = lazyTermSet(
+  [1n, 1n],
+  t => t[t.length - 1] + BigInt(t.length - 1) * t[t.length - 2]
+);
+
+// Riordan numbers: (k+1) R(k) = (k-1) (2 R(k-1) + 3 R(k-2)), starting 1, 0.
+export const isRiordanNumber = lazyTermSet([1n, 0n], t => {
+  const k = BigInt(t.length);
+  return (k - 1n) * (2n * t[t.length - 1] + 3n * t[t.length - 2]) / (k + 1n);
+});
+
+// Euler zigzag (up/down) numbers: 2 E(k+1) = sum C(k, j) E(j) E(k-j), starting 1, 1.
+export const isEulerZigzagNumber = lazyTermSet([1n, 1n], t => {
+  const k = t.length - 1;
+  let total = 0n;
+  for (let j = 0; j <= k; j++) {
+    total += binomialBigInt(BigInt(k), BigInt(j)) * t[j] * t[k - j];
+  }
+  return total / 2n;
+});
+
+// Partition numbers p(k), from Euler's pentagonal number recurrence.
+export const isPartitionNumber = lazyTermSet([1n], t => {
+  const k = t.length;
+  let total = 0n;
+
+  for (let j = 1; ; j++) {
+    const first = k - j * (3 * j - 1) / 2;
+    if (first < 0) break;
+
+    const second = k - j * (3 * j + 1) / 2;
+    const sign = j % 2 === 1 ? 1n : -1n;
+
+    total += sign * t[first];
+    if (second >= 0) total += sign * t[second];
+  }
+  return total;
+});
+
+// Primorials: the product of the first k primes, with 1 for k = 0.
+const PRIMORIAL_PRIMES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n, 53n];
+export const isPrimorial = lazyTermSet([1n], t => t[t.length - 1] * PRIMORIAL_PRIMES[t.length - 1]);
+
+// Cullen numbers k 2^k + 1 (k >= 0).
+export const isCullenNumber = lazyTermSet([1n], t => BigInt(t.length) * 2n ** BigInt(t.length) + 1n);
+
+// Woodall numbers k 2^k - 1 (k >= 1).
+export const isWoodallNumber = lazyTermSet([1n], t => BigInt(t.length + 1) * 2n ** BigInt(t.length + 1) - 1n);
+
+// Thabit numbers 3 * 2^k - 1 (k >= 0).
+export const isThabitNumber = lazyTermSet([2n], t => 3n * 2n ** BigInt(t.length) - 1n);
+
 export default { description: 'Integer sequence membership functions' };
