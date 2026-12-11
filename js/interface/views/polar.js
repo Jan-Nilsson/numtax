@@ -1,5 +1,5 @@
 export function drawPolar(canvas, members, scanLimit) {
-  const size = canvas.offsetWidth * devicePixelRatio;
+  const size = canvas.offsetWidth * (window.devicePixelRatio || 1);
 
   canvas.width = size;
   canvas.height = size;

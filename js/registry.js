@@ -158,8 +158,8 @@ export const PROPERTY_REGISTRY = [
   }),
   property({
     key: 'isPillaiPrime', label: 'Pillai Primes', category: 'primes', predicate: primes.isPillaiPrime,
-    formula: 'k! \\equiv -1 \\pmod p,\\quad k \\not\\equiv -1 \\pmod p',
-    description: 'Primes satisfying the defining nontrivial factorial congruence.',
+    formula: '\\exists\\, 0<k<p:\\ k! \\equiv -1 \\pmod p,\\ p \\not\\equiv 1 \\pmod k',
+    description: 'Primes p for which some 0 < k < p satisfies k! ≡ −1 (mod p) while p is not congruent to 1 modulo k.',
     cost: SLOW, defaultCount: N_500, exhaustiveCount: N_1600, maxCount: N_75K
   }),
   property({

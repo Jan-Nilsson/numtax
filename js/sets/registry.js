@@ -899,10 +899,10 @@ const ENTRIES = [
       "Fixed points of Kaprekar's routine: sort the digits in descending and ascending order and subtract.",
     notation: "\\{\\, n \\in \\mathbb{N} : K_b(n) = n \\,\\}",
     formula: "K_b(n) = \\operatorname{desc}_b(n) - \\operatorname{asc}_b(n)",
-    terms: [495, 6174],
+    terms: [495, 6174, 549945, 631764],
     keywords: ["kaprekar routine", "6174", "495", "digits", "fixed point", "base"],
     related: ["kaprekar-numbers", "happy-numbers"],
-    note: "Shown for base 10 with 3- and 4-digit numbers. The routine converges to 495 and 6174 respectively.",
+    note: "Shown for base 10. Fixed points exist only for some lengths: 495 (3 digits), 6174 (4 digits), 549945 and 631764 (6 digits), 63317664 and 97508421 (8 digits), and so on. The routine reaches 495 and 6174 from every 3- and 4-digit number whose digits are not all equal.",
   },
   {
     id: "automorphic-numbers",
@@ -964,7 +964,7 @@ const ENTRIES = [
     definition:
       "Numbers whose divisor sum is an integer multiple k of the number itself, with k at least 3.",
     notation: "\\{\\, n \\in \\mathbb{N} : \\exists\\, k \\in \\mathbb{N},\\ k \\ge 3 \\,\\wedge\\, \\sigma(n) = kn \\,\\}",
-    terms: [120, 672, 30240, 32760],
+    terms: [120, 672, 30240, 32760, 523776, 2178540],
     keywords: ["k-perfect", "multiply perfect", "divisor sum", "triperfect", "sigma"],
     related: ["perfect-numbers", "abundant-numbers"],
     note: "Perfect numbers (k = 2) are listed separately.",

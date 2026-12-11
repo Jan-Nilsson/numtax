@@ -25,4 +25,4 @@ Hence the count is at most \(20\sqrt{x}+1\), and the proportion of palindromes u
 
 ## Remark
 
-The same counting argument works in any base \(b\), with \((b-1)\,b^{\lceil k/2\rceil-1}\) palindromes of each length. A base change can turn a palindrome into a non-palindrome, which is why Numtax lists palindromes only for base 10.
+The same counting argument works in any base \(b\), with \((b-1)\,b^{\lceil k/2\rceil-1}\) palindromes of each length. Being a palindrome depends on the base, so Numtax lists only the decimal palindromes.

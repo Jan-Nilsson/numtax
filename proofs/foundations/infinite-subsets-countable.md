@@ -8,7 +8,7 @@ Let \(A\subseteq\mathbb{N}\) be infinite. Then there is a bijection \(\mathbb{N}
 
 Define \(a_0=\min A\) and, recursively, \(a_{n+1}=\min\bigl(A\setminus\{a_0,\dots,a_n\}\bigr)\). The set being minimised is non-empty because \(A\) is infinite and we removed finitely many elements, so every \(a_n\) exists.
 
-**Injective.** By construction \(a_{n+1}\notin\{a_0,\dots,a_n\}\), and \(a_{n+1}\ge a_n\) because every element removed so far was smaller than or equal to the previous minimum; hence \(a_0<a_1<a_2<\cdots\).
+**Injective.** By induction \(a_0,\dots,a_n\) are the \(n+1\) smallest elements of \(A\), so the next minimum is larger: \(a_0<a_1<a_2<\cdots\). In particular the map is injective.
 
 **Growth.** A strictly increasing sequence of natural numbers satisfies \(a_n\ge n\).
 

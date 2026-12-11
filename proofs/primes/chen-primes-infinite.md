@@ -2,7 +2,7 @@
 
 ## Statement
 
-A prime \(p\) is a **Chen prime** if \(p+2\) is either prime or a product of exactly two primes. There are infinitely many Chen primes. Every twin prime \(p\) is a Chen prime, so this is the strongest unconditional approximation to the twin prime conjecture of this type.
+A prime \(p\) is a **Chen prime** if \(p+2\) is either prime or a product of exactly two primes. There are infinitely many Chen primes. Every twin prime \(p\) is a Chen prime, so this theorem is an unconditional step towards the twin prime conjecture.
 
 ## Status
 

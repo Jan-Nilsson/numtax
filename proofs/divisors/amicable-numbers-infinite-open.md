@@ -6,7 +6,7 @@ Two distinct numbers \(m\) and \(n\) form an **amicable pair** if \(s(m)=n\) and
 
 ## What is known
 
-Their natural density is \(0\) (Erdős), see the next document. Whether there are amicable pairs of opposite parity, or both members odd, or coprime, is also open.
+Their natural density is \(0\) (Erdős), see the next document. All known pairs have members of the same parity (both even, or both odd as in \((12285,14595)\)) and share a common factor; whether pairs of opposite parity or coprime pairs exist is also open.
 
 ## Status in Numtax
 

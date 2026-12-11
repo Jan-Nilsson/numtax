@@ -305,7 +305,7 @@ export const PROOFS = [
     status: "open",
     expected: "Expected: finitely many (only five)",
     references: [
-      {cite:"K. D. Boklan and J. H. Conway, Expect at most one billionth of a new Fermat prime!, Math. Intelligencer 39 (2017)",role:"background",url:"https://arxiv.org/abs/1605.01371"},
+      {cite:"K. D. Boklan and J. H. Conway, Expect at most one billionth of a new Fermat prime!, Math. Intelligencer 39 (2017), 3–5",role:"background",url:"https://arxiv.org/abs/1605.01371"},
     ],
     path: "proofs/primes/fermat-primes-open.md",
     sets: ["fermat-numbers"],
@@ -335,7 +335,7 @@ export const PROOFS = [
     kind: "density",
     status: "proved",
     references: [
-      {cite:"P. Erdős and G. Szekeres, Über die Anzahl der Abelschen Gruppen gegebener Ordnung und über ein verwandtes zahlentheoretisches Problem, Acta Sci. Math. (Szeged) 7 (1934–35)",role:"result"},
+      {cite:"P. Erdős and G. Szekeres, Über die Anzahl der Abelschen Gruppen gegebener Ordnung und über ein verwandtes zahlentheoretisches Problem, Acta Sci. Math. (Szeged) 7 (1934–35), 95–102",role:"result"},
     ],
     path: "proofs/factorization/powerful-numbers-density.md",
     sets: ["powerful-numbers","square-numbers"],
@@ -403,7 +403,7 @@ export const PROOFS = [
     status: "proved-external",
     references: [
       {cite:"G. N. Watson, The problem of the square pyramid, Messenger of Math. 48 (1918), 1–22",role:"result"},
-      {cite:"W. S. Anglin, The square pyramid puzzle, Amer. Math. Monthly 97 (1990)",role:"background"},
+      {cite:"W. S. Anglin, The square pyramid puzzle, Amer. Math. Monthly 97 (1990), 120–124",role:"background"},
     ],
     path: "proofs/figurates/cannonball-problem.md",
     sets: ["square-pyramidal-numbers","square-numbers"],
@@ -457,7 +457,7 @@ export const PROOFS = [
     kind: "intersection",
     status: "proved",
     references: [],
-    path: "proofs/sequences/powers-of-two-and-three.md",
+    path: "proofs/sequences/powers-of-distinct-primes.md",
     sets: ["powers-of-two","powers-of-three","powers-of-five"],
   },
   {
@@ -567,7 +567,7 @@ export const PROOFS = [
     status: "proved",
     references: [
       {cite:"Euclid, Elements, Book IX, Proposition 36: 2^(p−1)(2^p−1) is perfect when 2^p−1 is prime",role:"proof"},
-      {cite:"L. Euler, Tractatus de numerorum doctrina, published posthumously (1849): every even perfect number has this form",role:"proof"},
+      {cite:"L. Euler, Tractatus de numerorum doctrina (E792), in Commentationes arithmeticae collectae, vol. 2, St Petersburg (1849), pp. 503–575, published posthumously: every even perfect number has this form",role:"proof"},
     ],
     path: "proofs/divisors/euclid-euler-perfect-numbers.md",
     sets: ["perfect-numbers","mersenne-numbers"],

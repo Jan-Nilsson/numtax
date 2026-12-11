@@ -322,6 +322,16 @@ document.addEventListener('DOMContentLoaded', () => {
             )
           };
         } catch (error) {
+          // A RangeError means "outside the range this test can decide
+          // exactly" (Wilson and Pillai primes above 10,000,000): report it
+          // as not checked rather than as a failure.
+          if (error instanceof RangeError) {
+            return {
+              property,
+              result: `Not checked: ${error.message}`
+            };
+          }
+
           console.error(
             `Error executing ${property.key}:`,
             error

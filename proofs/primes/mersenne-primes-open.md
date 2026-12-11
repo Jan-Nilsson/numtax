@@ -7,7 +7,7 @@ A **Mersenne prime** is a prime of the form \(2^p-1\). It is not known whether t
 ## What is known
 
 - More than fifty Mersenne primes are known; the search is distributed (GIMPS).
-- The Lenstra–Pomerance–Wagstaff heuristic predicts infinitely many, with about \(e^{\gamma}\ln\ln x/\ln2\) of them with exponent below \(x\). This is a conjecture.
+- The Lenstra–Pomerance–Wagstaff heuristic predicts infinitely many, with about \((e^{\gamma}/\ln2)\ln y\) Mersenne primes having exponent \(p\le y\). This is a conjecture.
 - A necessary condition that is proved: if \(2^n-1\) is prime then \(n\) is prime.
 
 ## Status in Numtax

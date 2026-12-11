@@ -22,4 +22,4 @@ For \(A\subseteq\mathbb{N}\) let \(A(x)=\#\{a\in A: a\le x\}\). The **upper** an
 
 ## Applications
 
-The squares satisfy \(A(x)\le\sqrt{x}\), the cubes \(A(x)\le x^{1/3}\), and the powers of \(2\) satisfy \(A(x)\le 1+\log_2 x\); all have density \(0\) by (2). Part (3) shows, for instance, that the union of the squares and the cubes also has density \(0\).
+The squares satisfy \(A(x)\le\sqrt{x}\), the cubes \(A(x)\le x^{1/3}\), and the powers of \(2\) satisfy \(A(x)\le 1+\log_2 x\le 2\sqrt{x}\); all have density \(0\) by (2). Part (3) shows, for instance, that the union of the squares and the cubes also has density \(0\).

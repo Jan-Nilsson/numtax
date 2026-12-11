@@ -104,6 +104,20 @@ for (const property of PROPERTY_REGISTRY) {
     if (property.predicate(n)) expected.push(n);
   }
 
+  // A very short list reads as the whole of a small set (Wilson, Wieferich, Fermat,
+  // perfect numbers), so it
+  // must not omit a member inside the scanned range.
+  if (set.terms.length < 6) {
+    const last = set.terms[set.terms.length - 1];
+    const extra = [];
+    for (let n = last + 1; n <= property.maxCount && extra.length < 1; n++) {
+      if (property.predicate(n)) extra.push(n);
+    }
+    if (extra.length) {
+      fail(`${set.id}: short term list omits the member ${extra[0]} (<= maxCount)`);
+    }
+  }
+
   if (expected.join(",") !== set.terms.join(",")) {
     fail(
       `${set.id}: terms differ from ${property.key}\n` +
