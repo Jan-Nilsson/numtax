@@ -2086,7 +2086,7 @@ const DENSITY = {
   "odd-perfect-numbers": zero("Subset of the perfect numbers, which have density 0"),
   "odd-abundant-numbers": {
     value: null, approx: 0.002, status: "empirical", kind: "natural",
-    source: "Measured up to 2·10⁶ (about 0.00199); the existence of the limit is not claimed here",
+    source: "Measured up to 2·10⁶ (about 0.00199). Proven: the lower density is at least 1/1890, since every odd multiple of 945 is abundant. The existence of the limit is not claimed here",
   },
 
   "even-numbers": {
