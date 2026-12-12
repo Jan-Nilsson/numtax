@@ -291,6 +291,22 @@ body {
   line-height: 1.55;
 }
 
+.popover-link {
+  display: inline-block;
+  margin-top: .65rem;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .04em;
+  color: var(--accent);
+  text-decoration: none;
+}
+.popover-link:hover { text-decoration: underline; text-underline-offset: .25em; }
+.popover-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .katex { color: inherit; }
 .popover-formula .katex { color: var(--accent); }
 

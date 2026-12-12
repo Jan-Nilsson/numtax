@@ -25,11 +25,36 @@ function renderFormula(formula) {
   }
 }
 
+// Property key -> id of its entry in the Sets catalogue, loaded when a number
+// is classified (the catalogue is large and the page does not need it before).
+let setIdByKey = new Map();
+
+async function loadSetLinks() {
+  if (setIdByKey.size) return;
+
+  try {
+    const { SETS } = await import('../sets/registry.js');
+    setIdByKey = new Map(
+      SETS.filter(set => set.key).map(set => [set.key, set.id])
+    );
+  } catch (error) {
+    // Without the catalogue the popovers simply have no link.
+    console.error('Could not load the Sets catalogue:', error);
+  }
+}
+
 function buildPopover(property) {
+  const setId = setIdByKey.get(property.key);
+  const link = setId
+    ? `<a class="popover-link" href="sets.html#${encodeURIComponent(setId)}">` +
+      'Definition and proofs →</a>'
+    : '';
+
   return `
     <div class="popover">
       <div class="popover-formula">${renderFormula(property.formula)}</div>
       <p class="popover-desc">${escapeHtml(property.description)}</p>
+      ${link}
     </div>`;
 }
 
@@ -365,6 +390,9 @@ function openPopover(trigger) {
 }
 
 function handleTriggerClick(event) {
+  // A click on the link inside a popover just follows the link.
+  if (event.target.closest('a')) return;
+
   const trigger = event.target.closest(
     '.match-tag, .set-name-wrap'
   );
@@ -384,6 +412,9 @@ function handleTriggerClick(event) {
 
 function handleTriggerKeydown(event) {
   if (event.key !== 'Enter' && event.key !== ' ') return;
+
+  // The link inside a popover keeps its own keyboard behaviour.
+  if (event.target.closest('a')) return;
 
   const trigger = event.target.closest(
     '.match-tag, .set-name-wrap'
@@ -463,6 +494,8 @@ document.addEventListener('DOMContentLoaded', () => {
     results.innerHTML =
       '<p class="loading">Calculating…</p>';
 
+    const setLinksReady = loadSetLinks();
+
     // The predicates run synchronously on this thread, so give the browser
     // a chance to paint the loading message before the work starts.
     await new Promise(resolve => {
@@ -504,6 +537,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       })
     );
+
+    await setLinksReady;
 
     // The profile is extra context: if it ever fails, the properties above
     // are still shown.
