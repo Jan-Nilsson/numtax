@@ -12,7 +12,7 @@ export function drawNumberLine(canvas, members, scanLimit) {
   const styles = getComputedStyle(document.documentElement);
   const accent = styles.getPropertyValue('--accent').trim() || '#888';
   const axisColor = styles.getPropertyValue('--border').trim() || 'rgba(128,128,128,.5)';
-  const textColor = styles.getPropertyValue('--text-muted').trim() || 'rgba(128,128,128,.9)';
+  const textColor = styles.getPropertyValue('--fg-muted').trim() || 'rgba(128,128,128,.9)';
 
   const left = 22 * ratio;
   const right = width - 16 * ratio;

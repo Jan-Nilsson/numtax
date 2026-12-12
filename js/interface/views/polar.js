@@ -9,6 +9,13 @@ export function drawPolar(canvas, members, scanLimit) {
   const cy = size / 2;
   const scale = (size / 2 - 6) / Math.sqrt(scanLimit);
 
+  // Dot sizes follow the pixel ratio so the plot looks the same on every
+  // screen instead of shrinking to nearly invisible dots on dense displays.
+  const ratio = window.devicePixelRatio || 1;
+  const dot = Math.max(1, Math.round(ratio));
+  const memberDot = Math.max(2, Math.round(ratio * 1.75));
+  const memberOffset = Math.floor(memberDot / 2);
+
   context.clearRect(0, 0, size, size);
 
   const theme = document.documentElement.dataset.theme;
@@ -38,7 +45,7 @@ export function drawPolar(canvas, members, scanLimit) {
     const x = cx + radius * Math.cos(angle);
     const y = cy + radius * Math.sin(angle);
 
-    context.fillRect(Math.round(x), Math.round(y), 1, 1);
+    context.fillRect(Math.round(x), Math.round(y), dot, dot);
   }
 
   context.fillStyle = accent;
@@ -50,10 +57,10 @@ export function drawPolar(canvas, members, scanLimit) {
     const y = cy + radius * Math.sin(angle);
 
     context.fillRect(
-      Math.round(x) - 1,
-      Math.round(y) - 1,
-      2,
-      2
+      Math.round(x) - memberOffset,
+      Math.round(y) - memberOffset,
+      memberDot,
+      memberDot
     );
   }
 }

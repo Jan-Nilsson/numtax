@@ -2,7 +2,7 @@
    Reuses the design tokens and typography defined in css/numtax.css. */
 
 .proofs-page {
-  width: min(100%, 760px);
+  width: min(100%, calc(var(--page-width) + 3rem));
   margin: 0 auto;
   padding: 3.5rem 1.5rem 5rem;
   color: var(--fg);
