@@ -8,7 +8,7 @@
   <title>Methods | Numtax</title>
   <meta
     name="description"
-    content="Explore the algorithms and computational methods used by Numtax to classify and investigate numbers."
+    content="How Numtax's algorithms work, what they cost in O(n) notation, why they are correct and where they stop being exact."
   >
 
   <link rel="icon" href="favicon.ico">
@@ -29,6 +29,7 @@
   <script src="js/interface/navbar.js" defer></script>
   <script src="js/interface/theme.js" defer></script>
   <script src="js/interface/methods.js" defer></script>
+  <script src="js/interface/methods-chart.js" defer></script>
   <script src="js/interface/footer.js" defer></script>
   <script type="module" src="js/interface/method-source.js"></script>
 </head>
@@ -42,41 +43,303 @@
       <h1>Methods</h1>
 
       <p class="page-intro">
-        A guide to the algorithms behind Numtax: what they do, how they work,
-        and how their mathematical properties are verified.
+        How Numtax decides whether an integer has a property: the algorithms,
+        what each one costs, why it is correct and where it stops being exact.
       </p>
 
       <div class="page-status" role="status">
-        Documentation in progress
+        Written from a review of js/algorithms/
       </div>
     </header>
 
-    <section class="methods-introduction">
-      <h2>About this documentation</h2>
+    <nav class="methods-toc" aria-label="On this page">
+      <a href="#notation">Notation</a>
+      <a href="#glance">At a glance</a>
+      <a href="#topics">Topics</a>
+      <a href="#exactness">Exactness</a>
+      <a href="#scanning">Scanning</a>
+      <a href="#verification">Verification</a>
+      <a href="#source">Source</a>
+    </nav>
+
+    <!-- ───────────────────────── 01 Notation ───────────────────────── -->
+    <section class="methods-section" id="notation" aria-labelledby="notation-heading">
+      <p class="section-label">01 / Notation</p>
+      <h2 id="notation-heading">Reading <span class="bigo" data-tier="fast">O(<var>n</var>)</span></h2>
 
       <p>
-        Numtax uses computational methods to investigate the properties of
-        integers. This section will document the implementations used by
-        the project, including their purpose, assumptions, limitations,
-        and mathematical justification.
+        A cost is written <span class="bigo-inline">O(<var>f</var>(<var>n</var>))</span>
+        when, for large enough <var>n</var>, the number of basic steps is at most
+        a constant times <var>f</var>(<var>n</var>). Constants and smaller terms
+        are dropped, so the notation says how the cost <em>grows</em>, not how many
+        milliseconds a call takes: doubling the input roughly doubles an
+        <span class="bigo" data-tier="linear">O(<var>n</var>)</span> method, barely changes an <span class="bigo" data-tier="fast">O(log <var>n</var>)</span> one, and
+        multiplies a <span class="bigo" data-tier="root">O(√<var>n</var>)</span> one by about 1.4.
       </p>
 
-      <p>
-        Complexity estimates and implementation-specific claims will be added
-        after the corresponding source code has been reviewed. They will not
-        be inferred from an algorithm's name alone.
+      <dl class="conventions">
+        <div>
+          <dt><var>n</var></dt>
+          <dd>The integer being tested. Numtax accepts 0 ≤ <var>n</var> ≤ 2<sup>53</sup> − 1,
+          so <var>n</var> is the <em>value</em>, not the number of digits.</dd>
+        </div>
+        <div>
+          <dt><var>d</var></dt>
+          <dd>The number of digits of <var>n</var> in base <var>b</var>:
+          <var>d</var> = ⌊log<sub><var>b</var></sub> <var>n</var>⌋ + 1. It is
+          at most 16 in base 10 and 53 in base 2.</dd>
+        </div>
+        <div>
+          <dt><var>p</var>, <var>N</var></dt>
+          <dd><var>p</var> is a prime under test (Wilson, Pillai, Wieferich);
+          <var>N</var> is the largest integer a visualization scans, 1 … <var>N</var>.</dd>
+        </div>
+        <div>
+          <dt>ω(<var>n</var>)</dt>
+          <dd>The number of distinct prime factors of <var>n</var>. Below 2<sup>53</sup> it is at
+          most 13, because 2·3·5⋯41 = 304,250,263,527,210 and the next primorial is
+          already larger than 2<sup>53</sup>.</dd>
+        </div>
+        <div>
+          <dt>Step</dt>
+          <dd>One arithmetic operation, comparison or table lookup. Operations on
+          <code>Number</code> and on the <code>BigInt</code> values that appear here
+          (a few machine words at most) count as one step; a
+          “modular multiplication” is named explicitly where it is the unit of cost.</dd>
+        </div>
+      </dl>
+
+      <h3 class="section-subheading">How the growth rates compare</h3>
+
+      <div class="table-wrap">
+        <table class="complexity-table growth-table">
+          <caption class="visually-hidden">Number of steps for common growth rates at three input sizes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Growth</th>
+              <th scope="col" class="num"><var>n</var> = 10<sup>6</sup></th>
+              <th scope="col" class="num"><var>n</var> = 10<sup>12</sup></th>
+              <th scope="col" class="num"><var>n</var> = 2<sup>53</sup> − 1</th>
+              <th scope="col">Where it appears</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="bigo" data-tier="fast">O(1)</span></th>
+              <td class="num">1</td><td class="num">1</td><td class="num">1</td>
+              <td>Closed-form figurate tests, table lookups</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></th>
+              <td class="num">20</td><td class="num">40</td><td class="num">53</td>
+              <td>Miller–Rabin, recurrence sequences, digit tests</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span></th>
+              <td class="num">32</td><td class="num">1,000</td><td class="num">9,742</td>
+              <td>Pollard’s rho (expected)</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="bigo" data-tier="root">O(<var>n</var><sup>1/3</sup>)</span></th>
+              <td class="num">100</td><td class="num">10,000</td><td class="num">208,064</td>
+              <td>Square pyramidal test</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="bigo" data-tier="root">O(√<var>n</var>)</span></th>
+              <td class="num">1,000</td><td class="num">10<sup>6</sup></td><td class="num">≈ 9.5 × 10<sup>7</sup></td>
+              <td>Trial division (used only below 2<sup>32</sup>)</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="bigo" data-tier="linear">O(<var>n</var>)</span></th>
+              <td class="num">10<sup>6</sup></td><td class="num">10<sup>12</sup></td><td class="num">≈ 9.0 × 10<sup>15</sup></td>
+              <td>Wilson and Pillai tests (<var>p</var> ≤ 10<sup>7</sup> only)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="table-note">
+        Values of the function itself, constants dropped, logarithm in base 2.
+        The last two rows are the reason Numtax never tests a large number by
+        trial division up to <var>n</var>, and why it refuses the linear tests
+        above 10<sup>7</sup>.
+      </p>
+
+      <figure class="growth-figure">
+        <div id="growth-chart" class="growth-chart" role="img"
+             aria-label="Log-log chart of steps against n for O(1), O(log n), O(n to the 1/4), O(n to the 1/3), O(square root of n) and O(n). On these axes every power of n is a straight line whose slope is its exponent.">
+        </div>
+        <figcaption>
+          The same growth rates on logarithmic axes. A power
+          <var>n</var><sup><var>k</var></sup> becomes a straight line of slope
+          <var>k</var>; the logarithm almost disappears. The dashed vertical
+          line is Numtax’s largest input, 2<sup>53</sup> − 1.
+        </figcaption>
+      </figure>
+
+      <p class="tier-legend">
+        Colour repeats what the notation already says:
+        <span class="bigo" data-tier="fast">fast: O(1) to O(log <var>n</var>)</span>
+        <span class="bigo" data-tier="root">root: O(<var>n</var><sup>1/4</sup>) to O(√<var>n</var>)</span>
+        <span class="bigo" data-tier="linear">linear: O(<var>n</var>) and up</span>
       </p>
     </section>
 
-    <section class="methods-catalog" aria-labelledby="methods-heading">
+    <!-- ───────────────────────── 02 At a glance ───────────────────────── -->
+    <section class="methods-section" id="glance" aria-labelledby="glance-heading">
+      <p class="section-label">02 / At a glance</p>
+      <h2 id="glance-heading">Complexity at a glance</h2>
+
+      <p>
+        Every row below is derived from the code in <code>js/algorithms/</code>,
+        not from the name of the method; the topic it links to explains the
+        reasoning. “Time” is for a single call with one input <var>n</var>.
+      </p>
+
+      <div class="table-wrap">
+        <table class="complexity-table glance-table">
+          <caption class="visually-hidden">Time and space complexity of each Numtax method</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Time</th>
+              <th scope="col">Space</th>
+              <th scope="col">Limit or note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="#primality-testing">Primality</a>, <var>n</var> &lt; 2<sup>32</sup></th>
+              <td><span class="bigo" data-tier="root">O(√<var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Trial division by 6<var>k</var> ± 1; at most 10,922 iterations</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#primality-testing">Primality</a>, <var>n</var> ≥ 2<sup>32</sup></th>
+              <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Miller–Rabin, 12 bases; exact below 3.2 × 10<sup>23</sup></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#primality-testing">Prime patterns</a> (twin, safe, triplet …)</th>
+              <td>a few primality tests</td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>A fixed number of calls to the test above</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#primality-testing">Wieferich</a></th>
+              <td><span class="bigo" data-tier="fast">O(log <var>p</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>One modular exponentiation after the primality test</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#primality-testing">Wilson, Pillai</a></th>
+              <td><span class="bigo" data-tier="linear">O(<var>p</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Refused for <var>p</var> &gt; 10<sup>7</sup> (<code>RangeError</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#prime-factorization">Prime factorization</a></th>
+              <td><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span> expected</td><td>O(ω(<var>n</var>))</td>
+              <td>168 trial divisions, then Pollard–Brent rho; the bound is heuristic</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#prime-factorization">Factorization-based tests</a> (squarefree, powerful, semiprime …)</th>
+              <td>one factorization</td><td>O(ω(<var>n</var>))</td>
+              <td>Plus O(ω(<var>n</var>)) work on the exponents</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#prime-factorization">Smooth numbers</a></th>
+              <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Divides out 2, 3, 5 (and 7); never factorizes</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#divisor-generation">σ(<var>n</var>)</a>, perfect, abundant, amicable, practical</th>
+              <td>one or two factorizations</td><td>O(ω(<var>n</var>))</td>
+              <td>σ is built from the factorization; BigInt keeps it exact</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#divisor-generation">Primitive abundant</a></th>
+              <td>up to 14 factorizations</td><td>O(ω(<var>n</var>))</td>
+              <td>Tests the largest proper divisors <var>n</var>/<var>p</var> only</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#divisor-generation">Highly composite, superabundant</a></th>
+              <td>one factorization + <span class="bigo" data-tier="fast">O(1)</span> lookup</td><td>O(<var>T</var>), <var>T</var> = 17,307</td>
+              <td>One-time table of “canonical” numbers, built on first use</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#divisor-generation">Totient, nontotient</a></th>
+              <td>bounded search</td><td>O(<var>d</var>(<var>n</var>))</td>
+              <td>Refused above 20,000 divisors or 2 × 10<sup>6</sup> search steps</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#digit-algorithms">Digit properties</a></th>
+              <td><span class="bigo" data-tier="fast">O(<var>d</var>)</span> = <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td>O(<var>d</var>)</td>
+              <td>Palindromes, Harshad, narcissistic, repdigits …</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#digit-algorithms">Kaprekar numbers</a></th>
+              <td><span class="bigo" data-tier="fast">O(<var>d</var><sup>2</sup>)</span></td><td>O(<var>d</var>)</td>
+              <td>Every split of <var>n</var>² is parsed</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#figurate-numbers">Polygonal, centred, cube, tetrahedral</a></th>
+              <td><span class="bigo" data-tier="fast">O(1)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Exact integer square or cube root</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#figurate-numbers">Square pyramidal</a></th>
+              <td><span class="bigo" data-tier="root">O(<var>n</var><sup>1/3</sup>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>At most about 300,000 additions</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#figurate-numbers">Octahedral, icosahedral, pentatope …</a></th>
+              <td><span class="bigo" data-tier="fast">O(1)</span> after a table</td><td>O(<var>M</var>), 2 × 10<sup>4</sup> to 3 × 10<sup>5</sup></td>
+              <td>Values below 2<sup>53</sup> are computed once, on first use</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#sequences">Linear recurrences</a> (Fibonacci, Lucas, Pell …)</th>
+              <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Terms are generated until one exceeds <var>n</var></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#sequences">Combinatorial sequences</a> (Catalan, Bell, Fubini …)</th>
+              <td><span class="bigo" data-tier="fast">O(<var>m</var>)</span> to <span class="bigo" data-tier="fast">O(<var>m</var><sup>3</sup>)</span></td><td>O(<var>m</var>)</td>
+              <td><var>m</var> is the index of the first term ≥ <var>n</var>: at most 31 below 2<sup>53</sup></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#sequences">Tabulated sequences</a> (partitions, Cullen …)</th>
+              <td><span class="bigo" data-tier="fast">O(1)</span> after a table</td><td>O(<var>T</var>), <var>T</var> ≤ 301</td>
+              <td>Every term below 2<sup>53</sup> is built once</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#congruences-pseudoprimes">Residue classes, three squares</a></th>
+              <td><span class="bigo" data-tier="fast">O(1)</span> / <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>Plain remainders; powers of 4 are stripped for three squares</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#congruences-pseudoprimes">Two squares, Carmichael</a></th>
+              <td>one factorization</td><td>O(ω(<var>n</var>))</td>
+              <td>Fermat–Euler and Korselt criteria on the exponents</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#congruences-pseudoprimes">Fermat pseudoprime, base 2</a></th>
+              <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+              <td>A primality test and one modular exponentiation</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 03 Topics ───────────────────────── -->
+    <section class="methods-section methods-catalog" id="topics" aria-labelledby="methods-heading">
+      <p class="section-label">03 / Topics</p>
+
       <div class="section-heading">
         <div>
           <h2 id="methods-heading">Method catalogue</h2>
-          <p>Browse the topics planned for documentation.</p>
+          <p>Open a topic for its definition, implementation, cost and limits.</p>
         </div>
 
         <p id="methods-count" class="methods-count" aria-live="polite">
-          6 topics
+          7 topics
         </p>
       </div>
 
@@ -85,101 +348,717 @@
         <input
           id="method-search"
           type="search"
-          placeholder="Try “primes” or “digits”…"
+          placeholder="Try “primes”, “Pollard” or “O(log n)”…"
           autocomplete="off"
         >
       </div>
 
-      <div class="methods-grid" id="methods-grid">
-        <article
-          class="method-card"
-          id="primality-testing"
-          data-method-card
-          data-search="primality testing prime numbers primes"
-        >
-          <span class="method-number">01</span>
-          <h3>Primality testing</h3>
-          <p>
-            Methods for determining whether an integer is prime, including
-            the conditions checked by the current implementation.
-          </p>
-          <span class="method-status">Documentation pending</span>
-        </article>
+      <div class="methods-actions">
+        <button type="button" class="methods-toggle" id="methods-toggle-all" aria-pressed="false">Expand all</button>
+      </div>
 
-        <article
-          class="method-card"
-          id="prime-factorization"
-          data-method-card
-          data-search="prime factorization factors divisors"
-        >
-          <span class="method-number">02</span>
-          <h3>Prime factorization</h3>
-          <p>
-            How integers are decomposed into prime factors, including the
-            treatment of small, negative, and exceptional inputs.
-          </p>
-          <span class="method-status">Documentation pending</span>
-        </article>
+      <div class="methods-list" id="methods-grid">
 
-        <article
-          class="method-card"
-          id="divisor-generation"
-          data-method-card
-          data-search="divisors divisor generation factors"
-        >
-          <span class="method-number">03</span>
-          <h3>Divisor generation</h3>
-          <p>
-            How divisors are generated and how the resulting values are
-            checked and presented.
-          </p>
-          <span class="method-status">Documentation pending</span>
-        </article>
+        <!-- 01 Primality testing -->
+        <details class="method-doc" id="primality-testing" data-method-card
+          data-search="primality testing prime numbers primes miller rabin trial division wilson pillai wieferich twin sophie germain emirp">
+          <summary>
+            <span class="method-number">01</span>
+            <span class="method-head">
+              <h3>Primality testing</h3>
+              <span class="method-tagline">Is <var>n</var> prime? Trial division for small inputs, deterministic Miller–Rabin above 2<sup>32</sup>.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="root">O(√<var>n</var>)</span> <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></span>
+          </summary>
 
-        <article
-          class="method-card"
-          id="digit-algorithms"
-          data-method-card
-          data-search="digits decimal palindrome digit algorithms"
-        >
-          <span class="method-number">04</span>
-          <h3>Digit algorithms</h3>
-          <p>
-            Operations based on a number's digits, including the exact
-            representation and base assumptions used by the code.
-          </p>
-          <span class="method-status">Documentation pending</span>
-        </article>
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              A prime is an integer <var>n</var> &gt; 1 whose only positive divisors are 1 and
+              <var>n</var>. Integers below 2 are neither prime nor composite.
+            </p>
 
-        <article
-          class="method-card"
-          id="figurate-numbers"
-          data-method-card
-          data-search="figurate numbers triangular square polygonal"
-        >
-          <span class="method-number">05</span>
-          <h3>Figurate numbers</h3>
-          <p>
-            Methods for identifying or generating figurate numbers, with
-            their mathematical definitions and implementation details.
-          </p>
-          <span class="method-status">Documentation pending</span>
-        </article>
+            <h4>Implementation</h4>
+            <p><code>isPrime(n)</code> in <code>primes.js</code> works in three stages:</p>
+            <ol>
+              <li>Anything that is not a safe integer ≥ 2 is rejected. 2 and 3 are prime, and multiples of 2 or 3 are composite.</li>
+              <li>
+                <strong>Below 2<sup>32</sup></strong> (up to 4,294,967,295) it divides by 5, 7, 11, 13, …, the numbers
+                6<var>k</var> ± 1, while <var>d</var> ≤ √<var>n</var>. Every prime above 3 has that form, so no
+                possible divisor is skipped.
+              </li>
+              <li>
+                <strong>From 2<sup>32</sup> up</strong> it runs deterministic Miller–Rabin
+                (<code>isPrimeBigInt</code> in <code>factorization-core.js</code>). With
+                <var>n</var> − 1 = 2<sup><var>s</var></sup>·<var>m</var> and <var>m</var> odd, a base <var>a</var> is a
+                witness against <var>n</var> when <var>a</var><sup><var>m</var></sup> mod <var>n</var> is neither 1 nor
+                <var>n</var> − 1 and none of the next <var>s</var> − 1 squarings gives <var>n</var> − 1. The bases are
+                the first twelve primes, 2, 3, 5, …, 37.
+              </li>
+            </ol>
+            <p>
+              The prime families are thin layers over this test: twin, cousin and sexy primes test
+              <var>n</var> + 2, + 4 or + 6; Sophie Germain primes test 2<var>n</var> + 1; safe primes test
+              (<var>n</var> − 1)/2; isolated primes check both neighbours; triplets and quadruplets try the
+              few possible starting points. Chen primes also factorize <var>n</var> + 2 when it is not prime.
+              Sums that leave the safe-integer range are tested exactly with <code>BigInt</code>.
+              Wieferich primes check 2<sup><var>p</var>−1</sup> ≡ 1 (mod <var>p</var>²) with one modular
+              exponentiation. Wilson and Pillai primes are defined by a congruence over every
+              <var>k</var> &lt; <var>p</var>, so they need <var>p</var> steps and are only attempted up to 10,000,000.
+            </p>
 
-        <article
-          class="method-card"
-          id="sequences"
-          data-method-card
-          data-search="sequences recurrence fibonacci number sequences"
-        >
-          <span class="method-number">06</span>
-          <h3>Number sequences</h3>
-          <p>
-            The rules used to generate or recognize sequences, including
-            recurrence relations where applicable.
-          </p>
-          <span class="method-status">Documentation pending</span>
-        </article>
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the primality functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>isPrime</code>, <var>n</var> &lt; 2<sup>32</sup></th>
+                    <td><span class="bigo" data-tier="root">O(√<var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>At most ⌊(√(2<sup>32</sup>) − 5)/6⌋ + 1 = 10,922 iterations, two candidates each</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>isPrime</code>, <var>n</var> ≥ 2<sup>32</sup></th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>12 bases, each <var>O</var>(log <var>n</var>) modular multiplications; the 12 is a constant</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Twin, cousin, sexy, safe, Sophie Germain, isolated, triplet, quadruplet</th>
+                    <td>a fixed number of <code>isPrime</code> calls</td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>Same order as one primality test</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Wieferich</th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>p</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>After the primality test</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Wilson, Pillai</th>
+                    <td><span class="bigo" data-tier="linear">O(<var>p</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>Throws <code>RangeError</code> for <var>p</var> &gt; 10,000,000; Pillai stops at the first witness</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              Measured in Node.js 22 on the review machine: the slowest trial-division input, the prime
+              4,294,967,291, took about 0.25 ms; a Miller–Rabin test near 2<sup>53</sup> about 0.05 ms.
+            </p>
+
+            <h4>Correctness</h4>
+            <p>
+              A composite <var>n</var> has a divisor no larger than √<var>n</var>, and the smallest prime divisor of
+              any number above 3 that is not divisible by 2 or 3 has the form 6<var>k</var> ± 1, so trial division is
+              exact. A prime always passes Miller–Rabin, because the only square roots of 1 modulo a prime are
+              ±1. For composites, the first twelve primes form a proven witness set for every
+              <var>n</var> &lt; 318,665,857,834,031,151,167,461 (about 3.2 × 10<sup>23</sup>); every input Numtax accepts is
+              below 2<sup>53</sup> ≈ 9.0 × 10<sup>15</sup>, so the answer is deterministic, not probabilistic. See Sorenson and
+              Webster, “Strong pseudoprimes to twelve prime bases”, <em>Mathematics of Computation</em> 86 (2017).
+            </p>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li>0, 1 and every integer that is not a safe integer give “not prime”; Classify rejects such input earlier.</li>
+              <li>Patterns such as <var>n</var> + 6 or 2<var>n</var> + 1 can exceed 2<sup>53</sup>; those values are tested exactly with <code>BigInt</code>.</li>
+              <li>The factorial-prime and Wagstaff tests loop over at most 100 factorials and a 55-bit exponent respectively, so they add a constant.</li>
+              <li>Wilson and Pillai primes above 10,000,000 are not decided; the table shows the error instead of a yes or no.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>2<sup>53</sup> − 111 = 9,007,199,254,740,881 is prime; it is the largest prime below 2<sup>53</sup>. 4,294,967,291 is the largest prime below 2<sup>32</sup>.</li>
+              <li>2<sup>53</sup> − 1 is composite: 6361 × 69431 × 20394401.</li>
+              <li>727 is prime, a Pillai prime and the start of the sexy pair (727, 733). 5, 13 and 563 are Wilson primes; 1093 and 3511 are Wieferich primes.</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/primes.js</code>, <code>js/algorithms/factorization-core.js</code></p>
+          </div>
+        </details>
+
+        <!-- 02 Prime factorization -->
+        <details class="method-doc" id="prime-factorization" data-method-card
+          data-search="prime factorization factors pollard rho brent trial division semiprime squarefree powerful sphenic achilles smooth perfect power">
+          <summary>
+            <span class="method-number">02</span>
+            <span class="method-head">
+              <h3>Prime factorization</h3>
+              <span class="method-tagline">Trial division by the primes below 1000, then Pollard–Brent rho for what is left.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span></span>
+          </summary>
+
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              Every integer <var>n</var> ≥ 1 is a product of primes in exactly one way,
+              <var>n</var> = <var>p</var><sub>1</sub><sup><var>e</var><sub>1</sub></sup> ⋯
+              <var>p</var><sub><var>k</var></sub><sup><var>e</var><sub><var>k</var></sub></sup>
+              (the fundamental theorem of arithmetic). The empty product is 1.
+            </p>
+
+            <h4>Implementation</h4>
+            <p><code>factorize(n)</code> returns the pairs <code>[prime, exponent]</code>, sorted by prime:</p>
+            <ol>
+              <li>It rejects anything below 1 with a <code>RangeError</code> and returns the cached result when the input equals the previous one (a one-entry cache).</li>
+              <li>It divides by the 168 primes below 1000. Inputs up to 2<sup>53</sup> − 1 use plain <code>Number</code> arithmetic, which is exact there and faster; larger inputs use <code>BigInt</code>. It stops as soon as <var>p</var>² exceeds what is left, because the remainder is then 1 or prime.</li>
+              <li>If a remainder above 1 survives, all of its prime factors exceed 1000. It is split recursively: a prime (Miller–Rabin) is recorded; a perfect square is replaced by its root with doubled multiplicity; anything else goes to Pollard–Brent rho, which finds a non-trivial divisor, and both parts are split again.</li>
+            </ol>
+            <p>
+              Rho iterates <var>y</var> → <var>y</var>² + <var>c</var> (mod <var>n</var>), multiplies the differences
+              together and takes one gcd per batch of 128 steps (Brent’s variant). When the gcd comes out
+              as <var>n</var> itself, it backtracks, and if that fails it retries with the next constant <var>c</var>.
+            </p>
+            <p>
+              The properties built on it are one-line tests on the exponents: squarefree (all 1), powerful (all ≥ 2),
+              prime power (one prime), semiprime (exponents add up to 2), sphenic (three primes, all exponent 1),
+              perfect power (gcd of exponents ≥ 2) and Achilles (powerful, not a perfect power). The 5-smooth and
+              7-smooth tests do not factorize at all: they divide out 2, 3, 5 (and 7) and check that 1 remains.
+            </p>
+
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the factorization functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>factorize</code></th>
+                    <td><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span> expected</td><td>O(ω(<var>n</var>))</td>
+                    <td>≤ 168 divisions (a constant), then rho; Miller–Rabin on every remainder</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Squarefree, powerful, composite, prime power, perfect power, Achilles, semiprime, sphenic</th>
+                    <td>one <code>factorize</code> + O(ω(<var>n</var>))</td><td>O(ω(<var>n</var>))</td>
+                    <td>The exponent tests are cheap next to the factorization</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">5-smooth, 7-smooth</th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>At most log<sub>2</sub> <var>n</var> divisions in total</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              Rho needs about √<var>p</var> iterations to find the smallest prime factor <var>p</var>, and
+              <var>p</var> ≤ √<var>r</var> for a composite remainder <var>r</var>, which gives <var>r</var><sup>1/4</sup>.
+              This is a heuristic (birthday-paradox) expectation, not a proven worst case. Measured in Node.js 22:
+              8,845,401,692,700,077 = 94,000,007 × 94,100,011, a product of two 27-bit primes and about as hard as an
+              input below 2<sup>53</sup> gets, took about 3 ms.
+            </p>
+
+            <h4>Correctness</h4>
+            <p>
+              The runtime heuristic never affects the answer. Every factor rho returns is a gcd, so it divides
+              the number it was found in; the recursion only stops at values that Miller–Rabin has certified prime,
+              and the multiplicities are added up on the way. Squares are taken out by an integer square root first
+              because rho can fail on the square of a prime. A wrong factorization is therefore impossible; the
+              worst case is a slow one.
+            </p>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li><code>factorize(1)</code> is the empty list; 0 and negative numbers throw a <code>RangeError</code>.</li>
+              <li>The property tests require a safe integer and a sensible minimum: composite and semiprime start at 4, sphenic at 30.</li>
+              <li>Only the last input is cached; code that factorizes many different numbers in turn gets no benefit from it.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>360 = 2<sup>3</sup> · 3<sup>2</sup> · 5 is neither squarefree nor powerful. 72 = 2<sup>3</sup> · 3<sup>2</sup> is an Achilles number; 30 is sphenic; 15 is a semiprime.</li>
+              <li>2<sup>53</sup> − 1 = 6361 × 69431 × 20394401.</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/factorization-core.js</code>, <code>js/algorithms/factorization.js</code></p>
+          </div>
+        </details>
+
+        <!-- 03 Divisor generation -->
+        <details class="method-doc" id="divisor-generation" data-method-card
+          data-search="divisors divisor generation sigma perfect abundant deficient amicable practical highly composite superabundant totient nontotient multiperfect betrothed">
+          <summary>
+            <span class="method-number">03</span>
+            <span class="method-head">
+              <h3>Divisor functions</h3>
+              <span class="method-tagline">σ(<var>n</var>) from the factorization, plus records, practical numbers and the totient test.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span> <span class="bigo" data-tier="fast">O(1)</span></span>
+          </summary>
+
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              σ(<var>n</var>) is the sum of the positive divisors of <var>n</var>, and
+              <var>s</var>(<var>n</var>) = σ(<var>n</var>) − <var>n</var> the sum of the proper ones. A number is perfect
+              when <var>s</var>(<var>n</var>) = <var>n</var>, abundant when it is larger and deficient when it is smaller;
+              <var>n</var> and <var>m</var> are amicable when <var>s</var>(<var>n</var>) = <var>m</var> and
+              <var>s</var>(<var>m</var>) = <var>n</var>. φ(<var>n</var>) counts the integers up to <var>n</var> coprime to it.
+            </p>
+
+            <h4>Implementation</h4>
+            <p>
+              Most divisor tests never list the divisors. Because σ is multiplicative, it is computed from the factorization
+              as the product of (<var>p</var><sup><var>e</var>+1</sup> − 1)/(<var>p</var> − 1) over the prime powers, in
+              <code>BigInt</code>, since σ(<var>n</var>) can exceed 2<sup>53</sup> even when <var>n</var> does not.
+              Perfect, abundant, deficient, amicable, betrothed and multiperfect all reduce to one or two σ values.
+            </p>
+            <ul>
+              <li><strong>Primitive abundant</strong>: abundant, with every proper divisor deficient. Divisors of a deficient number are deficient, so it is enough to check the largest proper divisors <var>n</var>/<var>p</var>, one per prime <var>p</var> dividing <var>n</var>.</li>
+              <li><strong>Practical</strong>: the Stewart–Sierpiński criterion on the sorted prime factors; 1 is practical and every other practical number is even.</li>
+              <li><strong>Highly composite and superabundant</strong>: a record-setter has non-increasing exponents on the consecutive primes 2, 3, 5, …, so only those “canonical” numbers can be records. There are 17,307 of them below 2<sup>53</sup>; they are generated once, sorted, and annotated with the best <var>d</var>(<var>n</var>) and σ(<var>n</var>)/<var>n</var> seen before them. A query is a factorization and a map lookup.</li>
+              <li><strong>Totient and nontotient</strong>: <code>isTotient(n)</code> asks whether <var>n</var> = φ(<var>m</var>) for some <var>m</var>. Odd numbers above 1 are never totients. For even <var>n</var> it lists the divisors, keeps those <var>d</var> for which <var>d</var> + 1 is prime, and searches for a product of terms (<var>p</var> − 1)<var>p</var><sup><var>k</var>−1</sup> equal to <var>n</var>, remembering failed states.</li>
+            </ul>
+
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the divisor functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">σ, perfect, abundant, deficient, multiperfect, practical</th>
+                    <td>one factorization + O(ω(<var>n</var>))</td><td>O(ω(<var>n</var>))</td>
+                    <td><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span> expected, from the factorization</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Amicable, betrothed</th>
+                    <td>two factorizations</td><td>O(ω(<var>n</var>))</td>
+                    <td>One for <var>n</var>, one for its partner</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Primitive abundant</th>
+                    <td>ω(<var>n</var>) + 1 factorizations</td><td>O(ω(<var>n</var>))</td>
+                    <td>At most 14, since ω(<var>n</var>) ≤ 13 below 2<sup>53</sup></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Highly composite, superabundant</th>
+                    <td>one factorization + <span class="bigo" data-tier="fast">O(1)</span> lookup</td><td>O(<var>T</var>), <var>T</var> = 17,307</td>
+                    <td>Table build: O(<var>T</var> log <var>T</var>) for the sort, once</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Totient, nontotient</th>
+                    <td>bounded search</td><td>O(<var>d</var>(<var>n</var>))</td>
+                    <td>One primality test per divisor, then at most 2 × 10<sup>6</sup> search steps</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              The totient search can be exponential in the worst case, which is why it has a budget: it refuses numbers with more than
+              20,000 divisors (the most any number below 2<sup>53</sup> has is 41,472) and stops after 2,000,000 search steps,
+              reporting an error instead of guessing.
+            </p>
+
+            <h4>Correctness</h4>
+            <ul>
+              <li>σ(<var>p</var><sup><var>e</var></sup>) is a geometric sum and σ is multiplicative, so the product formula is exact.</li>
+              <li>Moving a larger exponent to a smaller prime gives a smaller number with at least as many divisors and at least as large a ratio σ(<var>m</var>)/<var>m</var>; that is what restricts the records to canonical numbers.</li>
+              <li>The Stewart–Sierpiński criterion is a theorem: <var>n</var> = <var>p</var><sub>1</sub><sup><var>e</var><sub>1</sub></sup>⋯ is practical exactly when <var>p</var><sub>1</sub> = 2 and each <var>p</var><sub><var>i</var></sub> ≤ 1 + σ of the product of the earlier prime powers.</li>
+            </ul>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li>1 is deficient and practical, but not perfect; perfect numbers are not reported as multiperfect (that test starts at σ(<var>n</var>)/<var>n</var> ≥ 3).</li>
+              <li>The record tables stop at 2<sup>53</sup> − 1, the largest accepted input, and use the first 15 primes, which is more than ω(<var>n</var>) ≤ 13 ever needs.</li>
+              <li>Totient and nontotient can throw a <code>RangeError</code>; the Classify table then shows the message instead of a yes or no.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>6, 28, 496 and 8128 are perfect; 12 is abundant, practical, highly composite and superabundant; 20 is primitive abundant, 12 is not.</li>
+              <li>220 and 284 are amicable; 120 is multiperfect (σ(120) = 3 · 120).</li>
+              <li>14 and 26 are nontotients; 8 = φ(15) is a totient.</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/divisors.js</code></p>
+          </div>
+        </details>
+
+        <!-- 04 Digit algorithms -->
+        <details class="method-doc" id="digit-algorithms" data-method-card
+          data-search="digits decimal palindrome digit algorithms harshad niven narcissistic kaprekar happy disarium factorion repunit repdigit binary base">
+          <summary>
+            <span class="method-number">04</span>
+            <span class="method-head">
+              <h3>Digit algorithms</h3>
+              <span class="method-tagline">Properties of the written form of <var>n</var> in any base from 2 to 36.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="fast">O(<var>d</var>)</span> <span class="bigo" data-tier="fast">O(<var>d</var><sup>2</sup>)</span></span>
+          </summary>
+
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              These properties depend on how <var>n</var> is written, not only on its value. The base is a parameter,
+              from 2 to 36 with digits 0–9 and then a–z, and defaults to 10. Four tests (evil, odious, binary
+              palindrome, fibbinary) are always binary.
+            </p>
+
+            <h4>Implementation</h4>
+            <p>
+              The digits come from <code>BigInt(n).toString(base)</code>, which is exact, read back with
+              <code>parseInt(char, base)</code>. From the digit list:
+            </p>
+            <ul>
+              <li><strong>Pattern tests</strong>: palindromes compare the string with its reverse, repdigits and repunits check that all digits are equal (or 1), zeroless numbers and distinct-digit numbers scan the digits.</li>
+              <li><strong>Digit arithmetic</strong>: Harshad numbers divide by the digit sum; narcissistic numbers compare the sum of <var>d</var>-th powers (<var>d</var> digits) with <var>n</var>; disarium numbers use the powers 1, 2, 3, … from the left; Dudeney numbers compare the cube of the digit sum; factorions sum digit factorials from a table of 0! … 35!.</li>
+              <li><strong>Iterations</strong>: happy numbers repeat “sum of squared digits” and remember what they have seen, answering false at the first repeat; Kaprekar constants compare the descending and ascending rearrangements of the digits.</li>
+              <li><strong>Squares</strong>: automorphic numbers check that <var>n</var>² ends with <var>n</var>; Kaprekar numbers split <var>n</var>² at every position into two parts and look for a split whose parts add up to <var>n</var> (the right part non-zero).</li>
+              <li><strong>Bit tests</strong>: evil and odious count the ones in the binary expansion; fibbinary numbers satisfy <var>n</var> AND (<var>n</var> ≫ 1) = 0.</li>
+            </ul>
+
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the digit functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Palindrome, repdigit, repunit, zeroless, distinct digits, Harshad, narcissistic, disarium, Dudeney, factorion, automorphic, evil, odious</th>
+                    <td><span class="bigo" data-tier="fast">O(<var>d</var>)</span> = <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td>O(<var>d</var>)</td>
+                    <td><var>d</var> ≤ 16 in base 10, ≤ 53 in base 2</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kaprekar constant</th>
+                    <td>O(<var>d</var> log <var>d</var>)</td><td>O(<var>d</var>)</td>
+                    <td>Two sorts of the digits</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kaprekar number</th>
+                    <td><span class="bigo" data-tier="fast">O(<var>d</var><sup>2</sup>)</span></td><td>O(<var>d</var>)</td>
+                    <td><var>n</var>² has up to 2<var>d</var> digits and each of its 2<var>d</var> − 1 splits is parsed in O(<var>d</var>)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Happy number</th>
+                    <td>O(<var>d</var>) per step</td><td>O(steps)</td>
+                    <td>The step count is not bounded in the code; see below</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fibbinary</th>
+                    <td><span class="bigo" data-tier="fast">O(1)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>Two bitwise operations on a value below 2<sup>53</sup></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              For the happy-number iteration in base 10, the first step maps any <var>n</var> &lt; 2<sup>53</sup> (at most 16 digits) to a
+              value of at most 16 · 81 = 1296, so the rest of the sequence lives in a small range and the loop ends quickly. Other
+              bases have no such bound written in the code.
+            </p>
+
+            <h4>Correctness</h4>
+            <p>
+              Every test follows its definition literally and works on exact digits. Powers and factorials use
+              <code>BigInt</code> where they could exceed 2<sup>53</sup> (disarium, Dudeney, factorion, Kaprekar), or a guarded
+              <code>Number</code> sum for narcissistic numbers: each term is at most 9<sup>16</sup> &lt; 2<sup>53</sup>, and a sum above
+              2<sup>53</sup> cannot equal an input below 2<sup>53</sup>, so rounding can never produce a false match.
+            </p>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li>Zero is a one-digit palindrome, a repdigit and a narcissistic number; most other tests start at 1.</li>
+              <li>1 is Kaprekar by convention, and Kaprekar splits with a zero right part are skipped.</li>
+              <li>Results depend on the base: 21 is a palindrome in binary (10101) but not in base 10.</li>
+              <li>Only safe non-negative integers are accepted; a base outside 2–36 returns false.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>153 and 9474 are narcissistic; 89 is a disarium number (8 + 9² = 89); 145 is a factorion (1! + 4! + 5!).</li>
+              <li>1729 is a Harshad number (digit sum 19, 1729 = 19 · 91); 6174 is the Kaprekar constant (7641 − 1467); 297 is a Kaprekar number (297² = 88209, 88 + 209 = 297).</li>
+              <li>19 is happy; 4 is not. 727 is a palindrome; 9 is a binary palindrome (1001).</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/digits.js</code></p>
+          </div>
+        </details>
+
+        <!-- 05 Figurate numbers -->
+        <details class="method-doc" id="figurate-numbers" data-method-card
+          data-search="figurate numbers triangular square polygonal pentagonal hexagonal cube tetrahedral pyramidal centered pronic octahedral star">
+          <summary>
+            <span class="method-number">05</span>
+            <span class="method-head">
+              <h3>Figurate numbers</h3>
+              <span class="method-tagline">Counts of dots in regular shapes, recognised by inverting their formula.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="fast">O(1)</span> <span class="bigo" data-tier="root">O(<var>n</var><sup>1/3</sup>)</span></span>
+          </summary>
+
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              A figurate number counts the dots in a regular arrangement: triangular numbers
+              <var>k</var>(<var>k</var> + 1)/2, squares <var>k</var>², pentagonal numbers
+              <var>k</var>(3<var>k</var> − 1)/2, cubes, tetrahedral numbers
+              <var>k</var>(<var>k</var> + 1)(<var>k</var> + 2)/6, and so on. The Sets page lists each formula.
+            </p>
+
+            <h4>Implementation</h4>
+            <p>Instead of generating terms, Numtax inverts the formula. Four techniques cover the whole family:</p>
+            <ul>
+              <li>
+                <strong>Quadratic formulas</strong> (triangular, pentagonal, hexagonal, heptagonal, octagonal, 9-, 10- and
+                12-gonal, pronic, centred polygonal numbers, star numbers). Solving
+                <var>n</var> = <var>k</var>(<var>k</var> + 1)/2 gives 8<var>n</var> + 1 = (2<var>k</var> + 1)², so <var>n</var>
+                is triangular exactly when 8<var>n</var> + 1 is a perfect square. The other shapes need the same
+                discriminant test plus a divisibility check (for pentagonal numbers the root of 24<var>n</var> + 1 must be 5 mod 6).
+              </li>
+              <li><strong>Cubes and tetrahedral numbers</strong>: <code>Math.cbrt</code> gives an estimate, and the few neighbouring integers are then checked exactly with <code>BigInt</code>.</li>
+              <li><strong>Square pyramidal</strong>: the running sum 1 + 4 + 9 + … is extended until it reaches or passes <var>n</var>.</li>
+              <li><strong>Polyhedral and higher-dimensional numbers</strong> (octahedral, dodecahedral, icosahedral, pentatope, pentagonal and hexagonal pyramidal, centred cube): all values below 2<sup>53</sup> are computed once with <code>BigInt</code> on first use and kept in a set.</li>
+            </ul>
+            <p>
+              The square-root test uses <code>Math.sqrt</code> only as a first guess and then corrects it with exact integer
+              comparisons. When the discriminant itself exceeds 2<sup>53</sup>, it switches to an exact <code>BigInt</code> square root.
+            </p>
+
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the figurate functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Polygonal, centred polygonal, pronic, star, square, cube, tetrahedral</th>
+                    <td><span class="bigo" data-tier="fast">O(1)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>A fixed number of arithmetic operations, one square or cube root and at most five candidate checks</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Square pyramidal</th>
+                    <td><span class="bigo" data-tier="root">O(<var>n</var><sup>1/3</sup>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>The <var>k</var>-th sum is about <var>k</var>³/3, so <var>k</var> ≤ about 300,080 below 2<sup>53</sup></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Octahedral, dodecahedral, icosahedral, pentatope, pentagonal and hexagonal pyramidal, centred cube</th>
+                    <td><span class="bigo" data-tier="fast">O(1)</span> per lookup</td><td>O(<var>M</var>)</td>
+                    <td>One-time build of <var>M</var> terms: 21,561 (pentatope) to 262,143 (pentagonal pyramidal)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>Correctness</h4>
+            <p>
+              Each test is an equivalence: <var>n</var> belongs to the family if and only if the discriminant is a perfect
+              square and the resulting root has the required residue, which also forces <var>k</var> ≥ 1. The estimates from
+              floating point are never trusted on their own, they only choose which integers to check exactly.
+            </p>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li>All tests require a safe integer ≥ 1 (pronic ≥ 2); zero is not reported as a figurate number.</li>
+              <li>The first build of a table takes a moment (a few hundred thousand <code>BigInt</code> evaluations) and then costs nothing.</li>
+              <li>Discriminants above 2<sup>53</sup> use <code>BigInt</code>, so large inputs are exact rather than approximate.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>36 is both triangular and square; 35 is pentagonal and tetrahedral; 28 is hexagonal; 1000 is a cube.</li>
+              <li>55 = 1 + 4 + 9 + 16 + 25 is square pyramidal; 19 is octahedral.</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/figurates.js</code></p>
+          </div>
+        </details>
+
+        <!-- 06 Number sequences -->
+        <details class="method-doc" id="sequences" data-method-card
+          data-search="sequences recurrence fibonacci lucas pell catalan bell partition number sequences factorial mersenne fermat power of two">
+          <summary>
+            <span class="method-number">06</span>
+            <span class="method-head">
+              <h3>Number sequences</h3>
+              <span class="method-tagline">Is <var>n</var> a term? Generate the sequence upwards until it passes <var>n</var>, or look it up in a table.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="fast">O(log <var>n</var>)</span> <span class="bigo" data-tier="fast">O(1)</span></span>
+          </summary>
+
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              A sequence membership test asks whether <var>n</var> equals some term <var>a</var><sub><var>k</var></sub>.
+              Numtax covers linear recurrences (Fibonacci, Lucas, Pell, Jacobsthal, Tribonacci, Tetranacci, Pentavonacci,
+              Padovan, Perrin), combinatorial sequences (Catalan, Bell, Motzkin, Schröder, Delannoy, Fubini, derangements,
+              factorials, double factorials), closed forms (powers, Mersenne and Fermat numbers, Leonardo numbers, central
+              binomial coefficients) and a few others (Narayana, involution, Riordan, Euler zigzag, partition numbers,
+              primorials, Cullen, Woodall and Thabit numbers).
+            </p>
+
+            <h4>Implementation</h4>
+            <p>There are three strategies, chosen per sequence:</p>
+            <ol>
+              <li>
+                <strong>Generate and compare.</strong> The terms are produced in increasing order from the recurrence, keeping
+                only a small window, and the walk ends when a term reaches or passes <var>n</var>. Linear recurrences use
+                <code>Number</code> and stop if a term would leave the safe range; combinatorial sequences use
+                <code>BigInt</code>. A cap of 10,000 iterations (1,000 for Bell) is only a safeguard: no sequence here comes
+                close to it below 2<sup>53</sup>.
+              </li>
+              <li><strong>Direct test.</strong> Powers of two and Mersenne numbers use a bit trick, (<var>n</var> AND <var>n</var> − 1) = 0 for <var>n</var> or <var>n</var> + 1; other powers divide by the base while possible; Fermat numbers square their way up.</li>
+              <li><strong>Build once, look up.</strong> For sequences whose terms are costly to compute, all terms up to 2<sup>53</sup> are built on first use and kept in a set. Leonardo and central binomial numbers extend a shared array on demand.</li>
+            </ol>
+
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the sequence functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Fibonacci, Lucas, Pell, Jacobsthal, Tribonacci, Tetranacci, Pentavonacci, Padovan, Perrin</th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>Terms grow exponentially: for Fibonacci the walk is at most 79 terms long below 2<sup>53</sup></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Catalan, Motzkin, Schröder, Delannoy, derangements, factorial, double factorial</th>
+                    <td>O(<var>m</var>) <code>BigInt</code> steps</td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td><var>m</var> = index of the first term ≥ <var>n</var>: at most 31 for Catalan and 19 for factorials below 2<sup>53</sup></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Bell</th>
+                    <td><span class="bigo" data-tier="fast">O(<var>m</var><sup>2</sup>)</span></td><td>O(<var>m</var>)</td>
+                    <td>Builds the Bell triangle row by row; <var>m</var> = 23 at 2<sup>53</sup></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fubini</th>
+                    <td><span class="bigo" data-tier="fast">O(<var>m</var><sup>3</sup>)</span></td><td>O(<var>m</var>)</td>
+                    <td>Each term sums binomial coefficients; 17 terms lie below 2<sup>53</sup></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Powers of 2, Mersenne</th>
+                    <td><span class="bigo" data-tier="fast">O(1)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>A bitwise test</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Powers of 3, 5, 10</th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
+                    <td>Repeated division</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Narayana, involution, Riordan, Euler zigzag, partition, primorial, Cullen, Woodall, Thabit</th>
+                    <td><span class="bigo" data-tier="fast">O(1)</span> per lookup</td><td>O(<var>T</var>)</td>
+                    <td>One-time build of <var>T</var> ≤ 301 terms (partition numbers; the others need at most 99)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              Counts of terms below 2<sup>53</sup>: Narayana’s cows 99, involution 29, Riordan 41, Euler zigzag 23, partitions 301.
+              Partition numbers use Euler’s pentagonal-number recurrence, O(√<var>k</var>) per term.
+            </p>
+
+            <h4>Correctness</h4>
+            <p>
+              Stopping at the first term that exceeds <var>n</var> is valid because every sequence here is non-decreasing
+              after its initial terms, which the code handles by checking the initial terms separately. The recurrences
+              are the standard ones, written next to each function. All combinatorial values are exact
+              <code>BigInt</code>, so there is no rounding.
+            </p>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li>0 belongs to Fibonacci, Pell and similar sequences that start there; 1 belongs to several sequences twice (for example Catalan <var>C</var><sub>0</sub> = <var>C</var><sub>1</sub> = 1), which is reported once.</li>
+              <li>Inputs must be safe integers; the minimum accepted value varies by sequence (0, 1 or 3 for Fermat numbers).</li>
+              <li>The first call to a table-backed sequence builds its table, so it is slightly slower than later calls.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>144 is a Fibonacci number, 145 is not; 29 is a Lucas number; 8,944,394,323,791,464 is the 78th Fibonacci number and is recognised exactly.</li>
+              <li>42 is a Catalan number and a partition number; 203 is a Bell number; 75 is a Fubini number; 720 = 6!; 127 is a Mersenne number.</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/sequences.js</code></p>
+          </div>
+        </details>
+
+        <!-- 07 Congruences and pseudoprimes -->
+        <details class="method-doc" id="congruences-pseudoprimes" data-method-card
+          data-search="congruences residue classes parity odd even sum of squares three squares pseudoprimes carmichael fermat poulet korselt legendre">
+          <summary>
+            <span class="method-number">07</span>
+            <span class="method-head">
+              <h3>Congruences and pseudoprimes</h3>
+              <span class="method-tagline">Residue classes, sums of squares, and composites that fool a primality test.</span>
+            </span>
+            <span class="method-badges"><span class="bigo" data-tier="fast">O(1)</span> <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></span>
+          </summary>
+
+          <div class="method-body">
+            <h4>Definition</h4>
+            <p>
+              Residue-class sets contain the integers with a given remainder, for example <var>n</var> ≡ 3 (mod 4) or
+              gcd(<var>n</var>, 6) = 1. <var>n</var> is a sum of two squares when <var>n</var> = <var>a</var>² + <var>b</var>²
+              and of three squares when <var>n</var> = <var>a</var>² + <var>b</var>² + <var>c</var>² (zero allowed). A Fermat
+              pseudoprime to base 2 is an odd composite with 2<sup><var>n</var>−1</sup> ≡ 1 (mod <var>n</var>); a Carmichael
+              number is a composite that passes that test for every base coprime to it.
+            </p>
+
+            <h4>Implementation</h4>
+            <ul>
+              <li><strong>Residue classes</strong>: one remainder (parity, 1 or 3 mod 4, coprime to 6).</li>
+              <li><strong>Two squares</strong>: the Fermat–Euler theorem says <var>n</var> is a sum of two squares exactly when every prime ≡ 3 (mod 4) divides <var>n</var> to an even power. The code factorizes and checks the exponents.</li>
+              <li><strong>Three squares</strong>: the Legendre–Gauss theorem says <var>n</var> is a sum of three squares exactly when it is not of the form 4<sup><var>a</var></sup>(8<var>b</var> + 7). The code divides out factors of 4 and tests the remainder mod 8. The exceptions form their own set.</li>
+              <li><strong>Fermat pseudoprimes</strong>: reject even and small numbers, reject primes with Miller–Rabin, then compute 2<sup><var>n</var>−1</sup> mod <var>n</var> with fast modular exponentiation.</li>
+              <li><strong>Carmichael numbers</strong>: Korselt’s criterion, which needs the factorization: <var>n</var> must be squarefree, have at least two prime factors, and <var>p</var> − 1 must divide <var>n</var> − 1 for every prime <var>p</var> dividing <var>n</var>.</li>
+            </ul>
+
+            <h4>Complexity</h4>
+            <div class="table-wrap">
+              <table class="complexity-table">
+                <caption class="visually-hidden">Cost of the congruence and pseudoprime functions</caption>
+                <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Parity, 1 or 3 mod 4, coprime to 6</th>
+                    <td><span class="bigo" data-tier="fast">O(1)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td><td>One remainder</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Three squares and its exceptions</th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td><td>At most log<sub>4</sub> <var>n</var> divisions by 4</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Two squares</th>
+                    <td>one factorization + O(ω(<var>n</var>))</td><td>O(ω(<var>n</var>))</td><td><span class="bigo" data-tier="root">O(<var>n</var><sup>1/4</sup>)</span> expected</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fermat pseudoprime, base 2</th>
+                    <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td><td>A Miller–Rabin test and one modular exponentiation</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Carmichael</th>
+                    <td>one factorization + O(ω(<var>n</var>))</td><td>O(ω(<var>n</var>))</td><td>Starts at 561, the first Carmichael number</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>Correctness</h4>
+            <p>
+              The two-square and three-square tests are proven theorems, not computations; Korselt’s criterion is a
+              theorem as well. A Fermat pseudoprime is defined by the congruence the code evaluates, after excluding primes
+              exactly, so the output is exact.
+            </p>
+
+            <h4>Edge cases and limits</h4>
+            <ul>
+              <li>Residue-class and square-sum sets start at 1; zero is allowed as a summand of a square sum but not as input.</li>
+              <li>Fermat pseudoprimes start at 9 and Carmichael numbers at 561; both must be odd.</li>
+            </ul>
+
+            <h4>Examples</h4>
+            <ul>
+              <li>25 = 3² + 4² is a sum of two squares; 21 is not. 30 is a sum of three squares; 7 and 28 = 4 · 7 are not.</li>
+              <li>341 = 11 · 31 is the smallest Fermat pseudoprime to base 2 and is not Carmichael; 561 and 1105 are Carmichael numbers.</li>
+            </ul>
+
+            <p class="method-source-line">Source: <code>js/algorithms/congruences.js</code>, <code>js/algorithms/pseudoprimes.js</code></p>
+          </div>
+        </details>
+
       </div>
 
       <p id="methods-empty" class="methods-empty" hidden>
@@ -187,8 +1066,159 @@
       </p>
     </section>
 
-    <section class="method-source-explorer" aria-labelledby="method-source-heading">
+    <!-- ───────────────────────── 04 Exactness ───────────────────────── -->
+    <section class="methods-section" id="exactness" aria-labelledby="exactness-heading">
+      <p class="section-label">04 / Exactness</p>
+      <h2 id="exactness-heading">Exact arithmetic and limits</h2>
+
+      <p>
+        Numtax answers yes or no, so a method that is “almost always right” is not good enough. These are the rules the
+        code follows to keep every answer exact.
+      </p>
+
+      <ul class="limit-list">
+        <li>
+          <h3>The input range</h3>
+          <p>
+            Classify accepts 0 to 2<sup>53</sup> − 1 = 9,007,199,254,740,991, the largest integer a JavaScript
+            <code>Number</code> holds exactly. Every algorithm rejects values outside it, so no input is ever silently rounded.
+          </p>
+        </li>
+        <li>
+          <h3>Floating point only guesses</h3>
+          <p>
+            <code>Math.sqrt</code> and <code>Math.cbrt</code> give a first estimate. The result is then fixed with exact
+            integer comparisons before it is used, so a rounding error can cost a step but never change an answer.
+          </p>
+        </li>
+        <li>
+          <h3><code>BigInt</code> where values grow</h3>
+          <p>
+            Products inside Miller–Rabin and rho (up to about 106 bits), σ(<var>n</var>), <var>n</var>², <var>n</var> + 6,
+            2<var>n</var> + 1, digit reversals, factorials and every combinatorial sequence use <code>BigInt</code>. Plain
+            <code>Number</code> is used only where the value provably stays below 2<sup>53</sup>.
+          </p>
+        </li>
+        <li>
+          <h3>No randomness</h3>
+          <p>
+            Miller–Rabin uses twelve fixed bases and rho tries the constants 1, 2, 3, … in order, so the same input always
+            follows the same path and gives the same answer.
+          </p>
+        </li>
+        <li>
+          <h3>Guards instead of guesses</h3>
+          <p>
+            When an exact answer would take too long, the function throws a <code>RangeError</code> and the results table
+            shows the message: Wilson and Pillai primes above 10,000,000, and totient tests for numbers with more than 20,000
+            divisors or that need more than 2,000,000 search steps.
+          </p>
+        </li>
+        <li>
+          <h3>Tables built on first use</h3>
+          <p>
+            Some predicates build a table the first time they run: 17,307 canonical numbers for highly composite and
+            superabundant numbers, 21,561 to 262,143 values for each polyhedral family, up to 301 terms for tabulated
+            sequences. The first call is slower; later calls are lookups.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 05 Scanning ───────────────────────── -->
+    <section class="methods-section" id="scanning" aria-labelledby="scanning-heading">
+      <p class="section-label">05 / Scanning</p>
+      <h2 id="scanning-heading">Scanning ranges and visualizations</h2>
+
+      <p>
+        Classify tests one number against every property. The Visualizations page does the opposite: it
+        collects the members of one property among 1 … <var>N</var>. (The Sets catalogue stores the first terms of
+        each set in advance; the checks in the next section confirm them against the predicates.)
+      </p>
+
+      <ul class="limit-list">
+        <li>
+          <h3>Cost of a scan</h3>
+          <p>
+            Collecting the members runs the predicate once per integer, so it costs <span class="bigo" data-tier="linear">O(<var>N</var> · <var>c</var>)</span>, where
+            <var>c</var> is the cost of one call from the table above. A property whose test is <span class="bigo" data-tier="fast">O(1)</span> scans a
+            million integers quickly; one that factorizes each number is orders of magnitude slower.
+          </p>
+        </li>
+        <li>
+          <h3>Off the main thread</h3>
+          <p>
+            Scans run in a Web Worker (<code>js/workers/views.worker.js</code>) so the page stays responsive. The worker
+            reports progress at most every 150 ms and reads the clock only once every 1024 integers, to keep the loop tight.
+          </p>
+        </li>
+        <li>
+          <h3>Cost classes and ranges</h3>
+          <p>
+            Each property is tagged fast, medium or slow and has a maximum range chosen so that a full scan takes only a few
+            seconds. The worker rejects larger values, and the range field in the interface is bounded the same way.
+          </p>
+        </li>
+        <li>
+          <h3>Previews and drawing</h3>
+          <p>
+            The previews on the Visualizations page use a sieve of Eratosthenes, <span class="bigo" data-tier="linear">O(<var>L</var> log log <var>L</var>)</span> time and
+            O(<var>L</var>) space, for <var>L</var> between 250 and 12,000. Drawing a view is roughly linear in the number of
+            members <var>m</var>; the gap and density views sort them first, which is O(<var>m</var> log <var>m</var>).
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 06 Verification ───────────────────────── -->
+    <section class="methods-section" id="verification" aria-labelledby="verification-heading">
+      <p class="section-label">06 / Verification</p>
+      <h2 id="verification-heading">How the data is checked</h2>
+
+      <p>
+        Three scripts in <code>scripts/</code> run with Node.js and keep the algorithms, the Sets catalogue and the Proofs
+        registry consistent with each other.
+      </p>
+
+      <div class="table-wrap">
+        <table class="complexity-table check-table">
+          <caption class="visually-hidden">Verification scripts</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it checks</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>node scripts/check-sets.mjs</code></th>
+              <td>
+                Every property has exactly one set, in the same family; identifiers are unique and every related set exists;
+                the listed terms increase strictly and are exactly the smallest members the real predicate finds; derived sets
+                are rebuilt from their components; every typed relation and partition holds on the first 200,000 integers.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>node scripts/check-proofs.mjs</code></th>
+              <td>
+                Proof identifiers and paths are unique and the files exist; family, status and kind are valid; references have
+                a role; a theorem proved in the literature has a cited result; open statements carry an expected outcome; every
+                document in <code>proofs/</code> is registered.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>node scripts/generate-algorithm-index.mjs</code></th>
+              <td>Rebuilds the file list used by the source explorer below. Run it after adding a file to <code>js/algorithms/</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Computing is evidence, not proof: a predicate that agrees with a list of terms has passed a test, not been proved
+        correct. The Proofs page keeps the mathematical arguments apart from these computational checks.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 07 Source ───────────────────────── -->
+    <section class="method-source-explorer" id="source" aria-labelledby="method-source-heading">
       <header class="method-source-heading">
+        <p class="section-label">07 / Source</p>
         <h2 id="method-source-heading">Algorithm source</h2>
         <p>
           Browse the actual JavaScript files used by Numtax. The code is loaded
@@ -260,14 +1290,16 @@
       </div>
     </section>
 
-    <section class="methods-standard">
-      <h2>What each method page will contain</h2>
+    <!-- ───────────────────────── 08 Still to do ───────────────────────── -->
+    <section class="methods-section methods-standard" id="open-items" aria-labelledby="open-items-heading">
+      <p class="section-label">08 / Still to do</p>
+      <h2 id="open-items-heading">What this documentation does not cover yet</h2>
+
       <ul>
-        <li>The mathematical problem and definitions.</li>
-        <li>A description of the actual implementation.</li>
-        <li>Time and space complexity, with stated assumptions.</li>
-        <li>Correctness arguments and relevant edge cases.</li>
-        <li>Examples, tests, limitations, and references.</li>
+        <li>References: apart from the Miller–Rabin bound, the topics do not cite literature yet.</li>
+        <li>Unit tests: the checks above compare predicates with the Sets catalogue, but the repository has no separate test suite for individual functions.</li>
+        <li>Benchmarks: the timings quoted here come from one machine and one Node.js version, and are there to give a sense of scale, not as guarantees.</li>
+        <li>The cost of each visualization renderer is only summarised, not analysed one by one.</li>
       </ul>
     </section>
   </main>

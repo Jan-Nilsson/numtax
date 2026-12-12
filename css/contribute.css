@@ -1,13 +1,9 @@
-[hidden] {
-  display: none !important;
-}
-
 .contribute-page {
   width: min(calc(100% - 3rem), var(--page-width));
   margin: 0 auto;
   padding: 3.5rem 0 2rem;
   color: var(--fg);
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--sans);
   box-sizing: border-box;
 }
 
@@ -30,7 +26,7 @@
 .contribute-page .eyebrow {
   margin: 0 0 0.75rem;
   color: var(--accent);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: var(--eyebrow-size);
   font-weight: 400;
   letter-spacing: var(--eyebrow-tracking);
@@ -41,7 +37,7 @@
 .contribute-page .page-header h1 {
   margin: 0;
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: var(--title-size);
   font-weight: 400;
   letter-spacing: var(--title-tracking);
@@ -57,19 +53,6 @@
   line-height: var(--intro-leading);
 }
 
-.contribute-page .page-status {
-  display: inline-flex;
-  width: fit-content;
-  margin-top: 1.2rem;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.67rem;
-  line-height: 1.5;
-}
-
 /* =========================================
    Shared sections
    ========================================= */
@@ -81,10 +64,10 @@
 .contribute-page .contribute-label {
   margin: 0 0 0.8rem;
   color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.66rem;
+  font-family: var(--mono);
+  font-size: var(--label-size);
   font-weight: 400;
-  letter-spacing: 0.09em;
+  letter-spacing: var(--label-tracking);
   line-height: 1.6;
   text-transform: uppercase;
 }
@@ -93,10 +76,10 @@
 .contribute-page .contribute-next h2 {
   margin: 0;
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: clamp(1.15rem, 3vw, 1.35rem);
+  font-family: var(--mono);
+  font-size: var(--section-size);
   font-weight: 400;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--section-tracking);
   line-height: 1.45;
 }
 
@@ -104,12 +87,12 @@
 .contribute-page .contribute-report > p:not(.contribute-label),
 .contribute-page .contribute-channel > p:not(.contribute-label),
 .contribute-page .contribute-next > p:not(.contribute-label) {
-  max-width: 680px;
+  max-width: 70ch;
   margin: 0.85rem 0 0;
   color: var(--fg-muted);
-  font-size: 0.88rem;
+  font-size: var(--body-size);
   font-weight: 300;
-  line-height: 1.8;
+  line-height: var(--body-leading);
 }
 
 /* =========================================
@@ -130,7 +113,7 @@
   align-items: flex-start;
   padding: 1.15rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius, 8px);
+  border-radius: var(--radius);
   background: var(--bg2);
   transition:
     border-color 160ms ease,
@@ -146,7 +129,7 @@
   display: inline-block;
   margin-bottom: 1rem;
   color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.67rem;
   letter-spacing: 0.04em;
 }
@@ -154,7 +137,7 @@
 .contribute-page .contribute-card h3 {
   margin: 0;
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.9rem;
   font-weight: 400;
   letter-spacing: -0.025em;
@@ -175,7 +158,7 @@
   gap: 0.45rem;
   margin-top: auto;
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.69rem;
   line-height: 1.6;
   text-decoration-color: var(--border);
@@ -217,14 +200,14 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.67rem;
 }
 
 .contribute-page .contribute-principle h3 {
   margin: 0;
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.82rem;
   font-weight: 400;
   line-height: 1.6;
@@ -248,7 +231,7 @@
   margin: 1.25rem 0 0;
   padding: 1.15rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius, 8px);
+  border-radius: var(--radius);
   background: var(--bg2);
   list-style: none;
 }
@@ -266,7 +249,7 @@
 
 .contribute-page .checklist-marker {
   color: var(--accent);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
 }
 
 .contribute-page .contribute-checklist strong {
@@ -281,7 +264,7 @@
 .contribute-page .contribute-channel {
   padding: 1.3rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius, 8px);
+  border-radius: var(--radius);
   background: var(--bg2);
 }
 
@@ -306,42 +289,13 @@
   margin-top: 1.25rem;
 }
 
-.contribute-page .contribute-primary-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--fg);
-  border-radius: var(--radius, 6px);
-  background: var(--fg);
-  color: var(--bg);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.7rem;
-  text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
-}
-
-.contribute-page .contribute-primary-link:visited {
-  color: var(--bg);
-}
-
-.contribute-page .contribute-primary-link:hover,
-.contribute-page .contribute-primary-link:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--bg);
-}
-
 .contribute-page .contribute-secondary-link,
 .contribute-page .contribute-secondary-link:visited {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.7rem;
   text-decoration-color: var(--border);
   text-underline-offset: 0.2em;

@@ -1,116 +1,93 @@
-
-/* Numtax — About page
-   Typography, spacing and surfaces aligned with Proofs and Explore. */
-
-[hidden] {
-  display: none !important;
-}
+/* Numtax: About page.
+   Same column, header scale and section scale as Contribute and Methods;
+   the shared tokens live in numtax.css. */
 
 .about-page {
-  box-sizing: border-box;
-  width: min(100%, calc(var(--page-width) + 3rem));
+  width: min(calc(100% - 3rem), var(--page-width));
   margin: 0 auto;
-  padding: 3.5rem 1.5rem 4.5rem;
+  padding: 3.5rem 0 2rem;
   color: var(--fg);
+  font-family: var(--sans);
 }
 
-/* Page header */
+.about-page *,
+.about-page *::before,
+.about-page *::after {
+  box-sizing: border-box;
+}
 
-.about-page > header,
+/* Header */
+
 .about-page .page-header {
-  display: grid;
-  justify-items: start;
-  gap: 0.85rem;
-  margin-bottom: 2rem;
+  margin: 0 0 3.5rem;
+  padding: 0 0 2rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .about-page .eyebrow {
-  margin: 0;
+  margin: 0 0 0.75rem;
   color: var(--accent);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.68rem;
+  font-family: var(--mono);
+  font-size: var(--eyebrow-size);
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--eyebrow-tracking);
   line-height: 1.5;
   text-transform: uppercase;
 }
 
-.about-page h1 {
-  margin: 0;
+.about-page h1,
+.about-page h2,
+.about-page h3 {
   color: var(--fg);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: clamp(1.8rem, 5vw, 2.35rem);
+  font-family: var(--mono);
   font-weight: 400;
-  letter-spacing: -0.055em;
+}
+
+.about-page .page-header h1 {
+  margin: 0;
+  font-size: var(--title-size);
+  letter-spacing: var(--title-tracking);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
-.about-page .page-intro,
-.about-page .hero-sub {
-  max-width: 66ch;
-  margin: 0;
+.about-page .page-intro {
+  max-width: 68ch;
+  margin: 0.9rem 0 0;
   color: var(--fg-muted);
-  font-family: var(--sans, 'IBM Plex Sans', sans-serif);
-  font-size: 0.88rem;
+  font-size: var(--intro-size);
   font-weight: 300;
-  line-height: 1.7;
-}
-
-.about-page .page-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-top: 0.15rem;
-  padding: 0.28rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius, 6px);
-  color: var(--fg-muted);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.65rem;
-  font-weight: 400;
-  letter-spacing: 0.055em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  line-height: var(--intro-leading);
 }
 
 /* Sections */
 
-.about-page section,
-.about-page .about-section {
+.about-page .about-section,
+.about-page .about-next {
   min-width: 0;
-  margin-top: 2.5rem;
+  margin: 0 0 3.5rem;
 }
 
-.about-page section > h2,
-.about-page .about-cta > h2 {
-  margin: 0 0 1rem;
-  color: var(--fg-muted);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  line-height: 1.5;
-  text-transform: uppercase;
+.about-page .about-section > h2,
+.about-page .about-next > h2 {
+  margin: 0;
+  font-size: var(--section-size);
+  letter-spacing: var(--section-tracking);
+  line-height: 1.45;
 }
 
-.about-page section > p,
-.about-page .about-section p,
-.about-page .about-section li {
+.about-page .about-section > p,
+.about-page .about-next > p {
+  max-width: 70ch;
+  margin: 0.85rem 0 0;
   color: var(--fg-muted);
-  font-family: var(--sans, 'IBM Plex Sans', sans-serif);
-  font-size: 0.85rem;
+  font-size: var(--body-size);
   font-weight: 300;
-  line-height: 1.75;
+  line-height: var(--body-leading);
 }
 
-.about-page section > p {
-  max-width: 76ch;
-  margin: 0.7rem 0 0;
-}
-
-.about-page section > p:first-of-type {
-  margin-top: 0;
+.about-page .about-section > h2 + p {
+  margin-top: 0.85rem;
 }
 
 .about-page strong {
@@ -118,267 +95,198 @@
   font-weight: 500;
 }
 
-.about-page section ul,
-.about-page .about-section ul {
-  display: grid;
-  gap: 0.45rem;
-  margin: 0.8rem 0 0;
-  padding-left: 1.25rem;
-}
+/* Links in running text: neutral, accent on interaction */
 
-.about-page li {
-  padding-left: 0.15rem;
-}
-
-.about-page li::marker {
-  color: var(--accent);
-}
-
-/* Feature grid */
-
-.about-page .about-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.about-page .about-card,
-.about-page .about-grid > a {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.6rem;
-  min-width: 0;
-  padding: 1rem 1.05rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius, 6px);
-  background: var(--bg2);
+.about-page a {
   color: var(--fg);
-  text-align: left;
-  text-decoration: none;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.about-page .about-card:hover,
-.about-page .about-grid > a:hover {
-  border-color: var(--accent);
-  background: var(--bg3);
-}
-
-.about-page .about-card h3,
-.about-page .about-grid h3 {
-  margin: 0;
-  color: var(--fg);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.78rem;
-  font-weight: 400;
-  letter-spacing: 0.015em;
-  line-height: 1.5;
-}
-
-.about-page .about-card p,
-.about-page .about-grid p {
-  margin: 0;
-  color: var(--fg-muted);
-  font-family: var(--sans, 'IBM Plex Sans', sans-serif);
-  font-size: 0.8rem;
-  font-weight: 300;
-  line-height: 1.6;
-}
-
-/* Links */
-
-.about-page a:not(.about-card):not(.about-feature):not(.about-feature-card):not(.about-grid a):not(.about-features a):not(.about-card-grid a) {
-  color: var(--accent);
-  text-decoration-color: transparent;
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color 0.15s;
-}
-
-.about-page a:not(.about-card):not(.about-feature):not(.about-feature-card):not(.about-grid a):not(.about-features a):not(.about-card-grid a):hover {
-  text-decoration-color: currentColor;
-}
-
-/* CTA buttons */
-
-.about-page .about-actions,
-.about-page .about-cta-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1rem;
-}
-
-.about-page .about-button,
-.about-page .about-cta a,
-.about-page .about-actions .button,
-.about-page .about-cta-actions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.72rem;
-  line-height: 1.4;
-  text-decoration: none;
-  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
-}
-
-.about-page .about-button:hover,
-.about-page .about-cta a:hover,
-.about-page .about-actions .button:hover,
-.about-page .about-cta-actions a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* Keyboard focus */
-
-.about-page a:focus-visible,
-.about-page button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* Footer shared by the About and Methods pages */
-
-.site-footer {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  width: min(100%, 760px);
-  margin: 0 auto;
-  padding: 1rem 1.5rem 2rem;
-  border-top: 1px solid var(--border);
-  color: var(--fg-muted);
-  font-family: var(--sans, 'IBM Plex Sans', sans-serif);
-  font-size: 0.75rem;
-  font-weight: 300;
-  line-height: 1.6;
-}
-
-.site-footer p {
-  margin: 0;
-}
-
-.site-footer a {
-  color: var(--accent);
-  font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.7rem;
-  text-decoration: none;
-}
-
-.site-footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-@media (max-width: 600px) {
-  .about-page {
-    padding: 2.2rem 1rem 3.5rem;
-  }
-
-  .about-page > header,
-  .about-page .page-header {
-    margin-bottom: 2rem;
-  }
-
-  .about-page section,
-  .about-page .about-section {
-    margin-top: 2rem;
-  }
-
-  .about-page .about-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.65rem;
-  }
-
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 1rem 1rem 1.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-page *,
-  .about-page *::before,
-  .about-page *::after,
-  .site-footer * {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
-
-/* =========================================
-   ABOUT — typography and link consistency
-   ========================================= */
-
-.about-page {
-  color: var(--fg);
-  font-family: "IBM Plex Sans", sans-serif;
-}
-
-.about-page h1,
-.about-page h2,
-.about-page h3,
-.about-page .eyebrow {
-  font-family: "IBM Plex Mono", monospace;
-  font-weight: 400;
-}
-
-.about-page h1 {
-  letter-spacing: -0.055em;
-}
-
-.about-page h2,
-.about-page h3 {
-  letter-spacing: -0.035em;
-}
-
-.about-page p,
-.about-page li {
-  font-family: "IBM Plex Sans", sans-serif;
-  font-weight: 300;
-  line-height: 1.75;
-}
-
-/* Links: neutral by default, accent on interaction */
-.about-page a,
-.about-page a:visited,
-.about-page .site-footer a,
-.about-page .site-footer a:visited,
-body:has(.about-page) .site-footer a,
-body:has(.about-page) .site-footer a:visited {
-  color: var(--fg);
-  font-family: inherit;
   text-decoration-color: var(--border);
   text-underline-offset: 0.2em;
-  overflow-wrap: anywhere;
-  transition:
-    color 160ms ease,
-    text-decoration-color 160ms ease;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
 }
 
 .about-page a:hover,
-.about-page a:focus-visible,
-.about-page .site-footer a:hover,
-.about-page .site-footer a:focus-visible,
-body:has(.about-page) .site-footer a:hover,
-body:has(.about-page) .site-footer a:focus-visible {
+.about-page a:focus-visible {
   color: var(--accent);
   text-decoration-color: var(--accent);
 }
 
+/* Destination cards: the whole card is the link */
+
+.about-page .about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+.about-page .about-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.about-page .about-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.about-page .about-card:has(a:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.about-page .about-card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: -0.025em;
+  line-height: 1.5;
+}
+
+.about-page .about-card p {
+  margin: 0.6rem 0 1.15rem;
+  color: var(--fg-muted);
+  font-size: 0.81rem;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.about-page .about-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.about-page .about-card a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.about-page .about-card a::after {
+  content: "→";
+  transition: transform 160ms ease;
+}
+
+.about-page .about-card:hover a::after {
+  transform: translateX(3px);
+}
+
+.about-page .about-card:hover a {
+  color: var(--accent);
+}
+
+.about-page .about-card a:focus-visible {
+  outline: none;
+}
+
+/* Principles: a ruled list with lettered markers, as on Contribute */
+
+.about-page .principle-list {
+  margin-top: 1.35rem;
+  border-top: 1px solid var(--border);
+  counter-reset: principle;
+}
+
+.about-page .principle {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--border);
+  counter-increment: principle;
+}
+
+.about-page .principle::before {
+  content: counter(principle, upper-alpha);
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.67rem;
+}
+
+.about-page .principle h3 {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.about-page .principle p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.84rem;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+/* Closing call to action */
+
+.about-page .about-next {
+  margin-bottom: 0;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.about-page .about-primary-link {
+  margin-top: 1.25rem;
+  text-decoration: none;
+}
+
+.about-page .about-primary-link:hover,
+.about-page .about-primary-link:focus-visible {
+  text-decoration: none;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .about-page {
+    width: calc(100% - 2rem);
+    padding-top: 2.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .about-page .page-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.6rem;
+  }
+
+  .about-page .about-section,
+  .about-page .about-next {
+    margin-bottom: 2.75rem;
+  }
+
+  .about-page .about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-card,
+  .about-page .about-card a::after {
+    transition: none;
+  }
+
+  .about-page .about-card:hover {
+    transform: none;
+  }
+}

@@ -1,10 +1,5 @@
-
-[hidden] {
-  display: none !important;
-}
-
 /* =========================================
-   METHODS — page layout
+   METHODS: page layout
    ========================================= */
 
 .methods-page {
@@ -12,7 +7,7 @@
   margin: 0 auto;
   padding: 3.5rem 0 2rem;
   color: var(--fg);
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--sans);
 }
 
 .methods-page *,
@@ -22,7 +17,7 @@
 }
 
 .methods-page .page-header {
-  margin: 0 0 3.25rem;
+  margin: 0 0 1.75rem;
   padding: 0 0 2rem;
   border-bottom: 1px solid var(--border);
 }
@@ -30,7 +25,7 @@
 .methods-page .eyebrow {
   margin: 0 0 0.75rem;
   color: var(--accent);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: var(--eyebrow-size);
   font-weight: 400;
   letter-spacing: var(--eyebrow-tracking);
@@ -40,9 +35,10 @@
 
 .methods-page h1,
 .methods-page h2,
-.methods-page h3 {
+.methods-page h3,
+.methods-page h4 {
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-weight: 400;
 }
 
@@ -62,22 +58,47 @@
   line-height: var(--intro-leading);
 }
 
-.methods-page .page-header .eyebrow {
-  margin-bottom: 0.75rem;
+/* Visually hidden, still read by screen readers */
+.methods-page .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.methods-page .page-header .page-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-top: 0.5rem;
-  padding: 0.3rem 0.55rem;
+/* =========================================
+   On this page
+   ========================================= */
+
+.methods-page .methods-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  margin: 0 0 3.25rem;
+}
+
+.methods-page .methods-toc a {
+  padding: 0.28rem 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 999px;
   color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.68rem;
-  line-height: 1.4;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.methods-page .methods-toc a:hover,
+.methods-page .methods-toc a:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
 }
 
 /* =========================================
@@ -85,43 +106,347 @@
    ========================================= */
 
 .methods-page > section {
-  margin: 0 0 3.5rem;
+  margin: 0 0 3.75rem;
 }
 
-.methods-page section h2 {
+.methods-page > section > h2,
+.methods-page .method-source-heading h2,
+.methods-page .section-heading h2 {
   margin: 0;
-  font-size: 1.05rem;
-  letter-spacing: -0.035em;
+  font-size: var(--section-size);
+  letter-spacing: var(--section-tracking);
   line-height: 1.45;
 }
 
-.methods-page section p {
+.methods-page .section-subheading {
+  margin: 2.4rem 0 0.9rem;
+  color: var(--fg);
+  font-size: 0.95rem;
+  letter-spacing: -0.03em;
+  line-height: 1.5;
+}
+
+.methods-page > section > p,
+.methods-page .section-heading p,
+.methods-page .method-source-heading p {
+  max-width: 70ch;
+  margin: 0.85rem 0 0;
   color: var(--fg-muted);
-  font-size: 0.88rem;
+  font-size: var(--body-size);
   font-weight: 300;
-  line-height: 1.8;
+  line-height: var(--body-leading);
 }
 
-.methods-page .methods-introduction {
-  margin-bottom: 3.5rem;
+.methods-page .section-heading p#methods-count {
+  margin: 0;
 }
 
-.methods-page .methods-introduction h2 {
-  margin-bottom: 0.85rem;
+.methods-page strong {
+  color: var(--fg);
+  font-weight: 500;
 }
 
-.methods-page .methods-introduction p {
-  max-width: 680px;
-  margin: 0 0 0.9rem;
+.methods-page code {
+  padding: 0.08em 0.38em;
+  border-radius: 4px;
+  background: var(--bg3);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+
+.methods-page var {
+  font-style: italic;
+}
+
+.methods-page sup,
+.methods-page sub {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.methods-page a {
+  color: var(--fg);
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.2em;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.methods-page a:hover,
+.methods-page a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.methods-page .methods-toc a,
+.methods-page .methods-toc a:hover {
+  text-decoration: none;
 }
 
 /* =========================================
-   Catalog heading and search
+   Big-O notation
    ========================================= */
 
-.methods-page .methods-catalog {
-  margin-bottom: 3.75rem;
+.methods-page .bigo {
+  --tier: var(--accent);
+  --tier-dim: var(--accent-dim);
+  display: inline-block;
+  padding: 0.06em 0.5em 0.1em;
+  border: 1px solid color-mix(in srgb, var(--tier) 38%, transparent);
+  border-radius: 5px;
+  background: var(--tier-dim);
+  color: var(--tier);
+  font-family: var(--mono);
+  font-size: 0.82em;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.55;
+  white-space: nowrap;
 }
+
+.methods-page .bigo[data-tier="fast"]   { --tier: var(--yes);  --tier-dim: var(--yes-dim); }
+.methods-page .bigo[data-tier="root"]   { --tier: var(--accent); --tier-dim: var(--accent-dim); }
+.methods-page .bigo[data-tier="linear"] { --tier: var(--warn); --tier-dim: var(--warn-dim); }
+
+.methods-page .bigo var {
+  font-style: italic;
+}
+
+.methods-page h2 .bigo {
+  font-size: 0.72em;
+  vertical-align: 0.12em;
+}
+
+.methods-page .bigo-inline {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+.methods-page .tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.7rem;
+  max-width: none;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+/* =========================================
+   Conventions
+   ========================================= */
+
+.methods-page .conventions {
+  display: grid;
+  gap: 0;
+  margin: 1.5rem 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.methods-page .conventions > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.methods-page .conventions dt {
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.methods-page .conventions dd {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.84rem;
+  font-weight: 300;
+  line-height: 1.75;
+}
+
+/* =========================================
+   Tables
+   ========================================= */
+
+.methods-page .table-wrap {
+  margin: 1.25rem 0 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+
+.methods-page .complexity-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.methods-page .complexity-table thead th {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.methods-page .complexity-table th,
+.methods-page .complexity-table td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.methods-page .complexity-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.methods-page .complexity-table tbody th {
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.methods-page .complexity-table td {
+  color: var(--fg-muted);
+  font-weight: 300;
+}
+
+.methods-page .complexity-table .num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.methods-page .complexity-table thead th.num {
+  text-align: right;
+}
+
+.methods-page .complexity-table tbody tr:hover > * {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.methods-page .glance-table {
+  min-width: 46rem;
+}
+
+.methods-page .glance-table td:nth-child(2),
+.methods-page .glance-table td:nth-child(3) {
+  white-space: nowrap;
+}
+
+.methods-page .table-note {
+  max-width: 70ch;
+  margin: 0.8rem 0 0;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+.methods-page > section > p.table-note {
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+/* =========================================
+   Growth chart
+   ========================================= */
+
+.methods-page .growth-figure {
+  margin: 2rem 0 0;
+}
+
+.methods-page .growth-chart {
+  padding: 0.75rem 0.5rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+
+.methods-page .growth-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.methods-page .growth-figure figcaption {
+  max-width: 70ch;
+  margin-top: 0.7rem;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+.methods-page .gc-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.methods-page .gc-axis {
+  stroke: var(--fg-muted);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.methods-page .gc-text {
+  fill: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.methods-page .gc-title {
+  fill: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+.methods-page .gc-limit {
+  stroke: var(--fg-muted);
+  stroke-dasharray: 4 4;
+  stroke-opacity: 0.7;
+}
+
+.methods-page .gc-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.25;
+}
+
+.methods-page .gc-line[data-tier="fast"]   { stroke: var(--yes); }
+.methods-page .gc-line[data-tier="root"]   { stroke: var(--accent); }
+.methods-page .gc-line[data-tier="linear"] { stroke: var(--warn); }
+
+.methods-page .gc-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.methods-page .gc-label[data-tier="fast"]   { fill: var(--yes); }
+.methods-page .gc-label[data-tier="root"]   { fill: var(--accent); }
+.methods-page .gc-label[data-tier="linear"] { fill: var(--warn); }
+
+/* =========================================
+   Catalogue: heading, search, actions
+   ========================================= */
 
 .methods-page .section-heading {
   display: flex;
@@ -131,36 +456,39 @@
   margin-bottom: 1.25rem;
 }
 
-.methods-page .section-heading h2 {
-  margin: 0;
-}
-
 .methods-page #methods-count {
   flex: 0 0 auto;
-  margin: 0;
   color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 0.68rem;
   line-height: 1.6;
   text-align: right;
+}
+
+.methods-page .methods-search label {
+  display: block;
+  margin: 0 0 0.4rem;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
 }
 
 .methods-page #method-search {
   display: block;
   width: 100%;
   min-height: 44px;
-  margin: 0 0 1.25rem;
+  margin: 0;
   padding: 0.7rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius, 6px);
+  border-radius: var(--radius);
   outline: none;
   background: var(--bg2);
   color: var(--fg);
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--sans);
   font-size: 0.86rem;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .methods-page #method-search::placeholder {
@@ -170,192 +498,291 @@
 
 .methods-page #method-search:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
 }
 
-.methods-page #method-search:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.methods-page .methods-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.8rem 0 0.7rem;
 }
 
-/* =========================================
-   Method cards
-   ========================================= */
-
-.methods-page #methods-grid,
-.methods-page .methods-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.methods-page #methods-grid > [data-method-card],
-.methods-page .methods-grid > [data-method-card],
-.methods-page [data-method-card] {
-  min-width: 0;
-  padding: 1.15rem 1.15rem 1.2rem;
+.methods-page .methods-toggle {
+  padding: 0.3rem 0.7rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius, 8px);
-  background: var(--bg2);
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    transform 160ms ease;
-}
-
-.methods-page [data-method-card]:hover {
-  border-color: var(--accent);
-  background: var(--bg2);
-  transform: translateY(-2px);
-}
-
-.methods-page [data-method-card]:focus-within {
-  border-color: var(--accent);
-}
-
-.methods-page [data-method-card] h3 {
-  margin: 0.3rem 0 0.65rem;
-  font-size: 0.96rem;
-  letter-spacing: -0.035em;
-  line-height: 1.45;
-}
-
-.methods-page [data-method-card] p {
-  margin: 0.5rem 0 0;
-  font-size: 0.81rem;
-  line-height: 1.75;
-}
-
-.methods-page .method-number {
-  display: inline-block;
+  border-radius: 999px;
+  background: transparent;
   color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.67rem;
-  letter-spacing: 0.04em;
-}
-
-.methods-page .method-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-top: 0.85rem;
-  padding: 0.22rem 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--fg-muted);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
   line-height: 1.5;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
 }
 
-.methods-page [data-method-card] a {
-  color: var(--fg);
-  text-decoration-color: var(--border);
-  text-underline-offset: 0.2em;
-  transition:
-    color 160ms ease,
-    text-decoration-color 160ms ease;
-}
-
-.methods-page [data-method-card] a:hover,
-.methods-page [data-method-card] a:focus-visible {
+.methods-page .methods-toggle:hover,
+.methods-page .methods-toggle:focus-visible {
+  border-color: var(--accent);
   color: var(--accent);
-  text-decoration-color: var(--accent);
 }
 
 .methods-page #methods-empty {
   margin: 1.25rem 0 0;
   padding: 1rem;
   border: 1px dashed var(--border);
-  border-radius: var(--radius, 8px);
+  border-radius: var(--radius);
   color: var(--fg-muted);
   font-size: 0.85rem;
   line-height: 1.7;
 }
 
 /* =========================================
-   Additional information
+   Method documents (expandable)
    ========================================= */
 
-.methods-page .methods-standard h2 {
-  margin-bottom: 0.85rem;
+.methods-page .methods-list {
+  display: grid;
+  gap: 0.7rem;
 }
 
-.methods-page .methods-standard p {
-  max-width: 680px;
-  margin: 0 0 0.9rem;
+.methods-page .method-doc {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  background-image: linear-gradient(180deg, var(--surface-sheen), transparent 55%);
+  box-shadow: var(--surface-shadow);
+  transition: border-color 160ms ease;
 }
 
-.methods-page a {
-  color: var(--fg);
-  text-decoration-color: var(--border);
-  text-underline-offset: 0.2em;
+.methods-page .method-doc:hover,
+.methods-page .method-doc[open] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
-.methods-page a:visited {
-  color: var(--fg);
+.methods-page .method-doc > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 1rem;
+  grid-template-areas: "num head badges chevron";
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1.05rem 1.15rem;
+  cursor: pointer;
+  list-style: none;
 }
 
-.methods-page a:hover,
-.methods-page a:focus-visible {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
+.methods-page .method-doc > summary::-webkit-details-marker {
+  display: none;
 }
 
-/* =========================================
-   Footer
-   ========================================= */
+.methods-page .method-doc > summary::after {
+  content: "";
+  grid-area: chevron;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 1.5px solid var(--fg-muted);
+  border-bottom: 1.5px solid var(--fg-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 160ms ease;
+}
 
-.methods-page .site-footer,
-.site-footer {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  margin-top: 4rem;
-  padding: 1.2rem 0 0;
-  border-top: 1px solid var(--border);
+.methods-page .method-doc[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.methods-page .method-doc > summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius);
+}
+
+.methods-page .method-number {
+  grid-area: num;
   color: var(--fg-muted);
-  font-size: 0.76rem;
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.04em;
+}
+
+.methods-page .method-head {
+  grid-area: head;
+  min-width: 0;
+}
+
+.methods-page .method-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  letter-spacing: -0.035em;
+  line-height: 1.45;
+}
+
+.methods-page .method-tagline {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--fg-muted);
+  font-size: 0.8rem;
   font-weight: 300;
+  line-height: 1.6;
+}
+
+.methods-page .method-badges {
+  grid-area: badges;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.methods-page .method-body {
+  padding: 0.2rem 1.25rem 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.methods-page .method-body > * {
+  max-width: 70ch;
+}
+
+.methods-page .method-body > .table-wrap,
+.methods-page .method-body > .table-note {
+  max-width: none;
+}
+
+.methods-page .method-body h4 {
+  margin: 1.9rem 0 0.6rem;
+  color: var(--fg-muted);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.methods-page .method-body h4:first-child {
+  margin-top: 1.4rem;
+}
+
+.methods-page .method-body p,
+.methods-page .method-body li {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.methods-page .method-body p {
+  margin: 0 0 0.8rem;
+}
+
+.methods-page .method-body ul,
+.methods-page .method-body ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+  padding-left: 1.3rem;
+}
+
+.methods-page .method-body li::marker {
+  color: var(--accent);
+}
+
+.methods-page .method-body .table-wrap {
+  margin-top: 0.6rem;
+}
+
+.methods-page .method-body .table-note {
+  margin: 0.8rem 0 0.9rem;
+  font-size: 0.78rem;
   line-height: 1.7;
 }
 
-.methods-page .site-footer p,
-.site-footer p {
+.methods-page .method-body .complexity-table {
+  min-width: 34rem;
+}
+
+.methods-page .method-source-line {
+  margin: 1.8rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.78rem;
+}
+
+/* =========================================
+   Limits and scanning lists
+   ========================================= */
+
+.methods-page .limit-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.methods-page .limit-list li {
+  min-width: 0;
+  padding: 1.1rem 1.15rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  background-image: linear-gradient(180deg, var(--surface-sheen), transparent 55%);
+  box-shadow: var(--surface-shadow);
+}
+
+.methods-page .limit-list h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  letter-spacing: -0.03em;
+  line-height: 1.45;
+}
+
+.methods-page .limit-list p {
   margin: 0;
   color: var(--fg-muted);
-  font-size: inherit;
+  font-size: 0.8rem;
+  font-weight: 300;
+  line-height: 1.75;
 }
 
-.methods-page .site-footer a,
-.site-footer a {
-  color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.72rem;
-  text-decoration-color: var(--border);
-  text-underline-offset: 0.2em;
-  transition:
-    color 160ms ease,
-    text-decoration-color 160ms ease;
+.methods-page .check-table th[scope="row"] {
+  white-space: nowrap;
 }
 
-.methods-page .site-footer a:visited,
-.site-footer a:visited {
-  color: var(--fg);
+.methods-page .methods-standard ul {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 70ch;
+  margin: 1.1rem 0 0;
+  padding-left: 1.3rem;
 }
 
-.methods-page .site-footer a:hover,
-.methods-page .site-footer a:focus-visible,
-.site-footer a:hover,
-.site-footer a:focus-visible {
+.methods-page .methods-standard li {
+  color: var(--fg-muted);
+  font-size: var(--body-size);
+  font-weight: 300;
+  line-height: 1.75;
+}
+
+.methods-page .methods-standard li::marker {
   color: var(--accent);
-  text-decoration-color: var(--accent);
+}
+
+.methods-page .method-source-explorer {
+  margin-top: 0;
 }
 
 /* =========================================
    Responsive
    ========================================= */
+
+@media (max-width: 720px) {
+  .methods-page .limit-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .methods-page .conventions > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
 
 @media (max-width: 600px) {
   .methods-page {
@@ -365,8 +792,11 @@
   }
 
   .methods-page .page-header {
-    margin-bottom: 2.5rem;
     padding-bottom: 1.6rem;
+  }
+
+  .methods-page .methods-toc {
+    margin-bottom: 2.5rem;
   }
 
   .methods-page > section {
@@ -383,35 +813,28 @@
     text-align: left;
   }
 
-  .methods-page #methods-grid,
-  .methods-page .methods-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.7rem;
+  .methods-page .method-doc > summary {
+    grid-template-columns: auto minmax(0, 1fr) 1rem;
+    grid-template-areas:
+      "num head chevron"
+      ".   badges badges";
+    padding: 0.95rem 1rem;
   }
 
-  .methods-page [data-method-card] {
-    padding: 1rem;
+  .methods-page .method-badges {
+    justify-content: flex-start;
   }
 
-  .methods-page .site-footer,
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin-top: 3rem;
+  .methods-page .method-body {
+    padding: 0.2rem 1rem 1.3rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .methods-page *,
   .methods-page *::before,
-  .methods-page *::after,
-  .site-footer a {
+  .methods-page *::after {
     scroll-behavior: auto;
     transition: none;
-  }
-
-  .methods-page [data-method-card]:hover {
-    transform: none;
   }
 }

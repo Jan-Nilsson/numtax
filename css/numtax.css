@@ -17,6 +17,9 @@
   --error:        #f87171;
   --error-dim:    rgba(248,113,113,0.06);
   --error-border: rgba(248,113,113,0.25);
+  --warn:         #fbbf24;
+  --warn-dim:     rgba(251,191,36,0.10);
+  --warn-border:  rgba(251,191,36,0.28);
   --shadow-pop: 0 12px 40px rgba(0,0,0,0.55);
   --glow:       17%;
   --surface-sheen:  rgba(255,255,255,0.035);
@@ -36,6 +39,14 @@
   --title-tracking:   -0.055em;
   --intro-size:       0.88rem;
   --intro-leading:    1.7;
+
+  /* Section scale shared by About, Contribute and Methods */
+  --label-size:       0.66rem;
+  --label-tracking:   0.09em;
+  --section-size:     clamp(1.15rem, 3vw, 1.35rem);
+  --section-tracking: -0.045em;
+  --body-size:        0.88rem;
+  --body-leading:     1.8;
 }
 
 /* Light theme: text colours are darkened so that they keep at least a
@@ -59,6 +70,9 @@
   --error:        #b91c1c;
   --error-dim:    rgba(185,28,28,0.06);
   --error-border: rgba(185,28,28,0.25);
+  --warn:         #92400e;
+  --warn-dim:     rgba(146,64,14,0.08);
+  --warn-border:  rgba(146,64,14,0.28);
   --shadow-pop: 0 12px 40px rgba(0,0,0,0.18);
   --glow:       11%;
   --surface-sheen:  transparent;
@@ -67,6 +81,8 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
+
+html { scroll-padding-top: 5rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -333,4 +349,65 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Shared page furniture (About, Contribute, Methods) ── */
+
+/* Status chip under the page title */
+:where(.about-page, .contribute-page, .methods-page) .page-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 1.2rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  line-height: 1.5;
+}
+
+/* Section label, e.g. "01 / WAYS TO HELP" */
+:where(.about-page, .contribute-page, .methods-page) .section-label {
+  margin: 0 0 0.8rem;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: var(--label-size);
+  font-weight: 400;
+  letter-spacing: var(--label-tracking);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+/* Primary call to action */
+.contribute-page .contribute-primary-link,
+.about-page .about-primary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.contribute-page .contribute-primary-link:visited,
+.about-page .about-primary-link:visited {
+  color: var(--bg);
+}
+
+.contribute-page .contribute-primary-link:hover,
+.contribute-page .contribute-primary-link:focus-visible,
+.about-page .about-primary-link:hover,
+.about-page .about-primary-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
 }

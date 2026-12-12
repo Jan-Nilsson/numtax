@@ -31,7 +31,7 @@ const N_5M = 5000000;
 const N_10M = 10000000;
 
 /*
- * Bounds for the custom scan range in the Explore views. Every property has a
+ * Bounds for the custom scan range in the Visualizations views. Every property has a
  * maximum (maxCount) chosen so that scanning 1..maxCount takes only a few
  * seconds; the standard default and exhaustive counts are always inside it.
  */
