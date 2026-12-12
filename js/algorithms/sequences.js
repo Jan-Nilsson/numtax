@@ -44,28 +44,12 @@ export function isPell(n) {
   return isInIncreasingSequence(n, [0, 1], ([a, b]) => a + 2 * b);
 }
 
-export function isPellLucas(n) {
-  return isInIncreasingSequence(n, [2, 2], ([a, b]) => a + 2 * b);
-}
-
 export function isJacobsthal(n) {
   return isInIncreasingSequence(n, [0, 1], ([a, b]) => b + 2 * a);
 }
 
-export function isJacobsthalLucas(n) {
-  return isInIncreasingSequence(n, [2, 1], ([a, b]) => b + 2 * a);
-}
-
 export function isTribonacci(n) {
   return isInIncreasingSequence(n, [0, 0, 1], ([a, b, c]) => a + b + c);
-}
-
-export function isTetranacci(n) {
-  return isInIncreasingSequence(n, [0, 0, 0, 1], ([a, b, c, d]) => a + b + c + d);
-}
-
-export function isPentavonacci(n) {
-  return isInIncreasingSequence(n, [0, 0, 0, 0, 1], ([a, b, c, d, e]) => a + b + c + d + e);
 }
 
 export function isCatalan(n) {
@@ -267,14 +251,6 @@ export function isPowerOfThree(n) {
   return isPowerOfBase(n, 3);
 }
 
-export function isPowerOfFive(n) {
-  return isPowerOfBase(n, 5);
-}
-
-export function isPowerOfTen(n) {
-  return isPowerOfBase(n, 10);
-}
-
 export function isMersenneNumber(n) {
   if (!isCandidateInteger(n, 1)) return false;
   const value = BigInt(n) + 1n;
@@ -349,12 +325,6 @@ export const isInvolutionNumber = lazyTermSet(
   [1n, 1n],
   t => t[t.length - 1] + BigInt(t.length - 1) * t[t.length - 2]
 );
-
-// Riordan numbers: (k+1) R(k) = (k-1) (2 R(k-1) + 3 R(k-2)), starting 1, 0.
-export const isRiordanNumber = lazyTermSet([1n, 0n], t => {
-  const k = BigInt(t.length);
-  return (k - 1n) * (2n * t[t.length - 1] + 3n * t[t.length - 2]) / (k + 1n);
-});
 
 // Euler zigzag (up/down) numbers: 2 E(k+1) = sum C(k, j) E(j) E(k-j), starting 1, 1.
 export const isEulerZigzagNumber = lazyTermSet([1n, 1n], t => {

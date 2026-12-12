@@ -69,7 +69,8 @@ export const FAMILIES = {
     subfamilies: {
       recurrences: 'Linear recurrences',
       combinatorial: 'Combinatorial sequences',
-      powers: 'Powers, factorials and products'
+      factorials: 'Factorials and primorials',
+      powers: 'Powers and exponential forms'
     }
   },
   digits: {

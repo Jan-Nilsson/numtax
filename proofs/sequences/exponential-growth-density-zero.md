@@ -33,9 +33,9 @@ Then \(a_n\ge 2^{\lfloor (n-n_0)/k\rfloor}\) for \(n\ge n_0\), so Lemma 1 applie
 In each case the new term is at least the sum of two terms of the window of the \(k\) previous ones, because all the other terms in the recurrence are non-negative, and a sum of two terms is at least twice the minimum. So Lemma 2 applies from the first index at which all terms are positive. For these sequences the recurrences are:
 
 - Fibonacci, Lucas: \(a_{n+2}=a_{n+1}+a_n\), with \(k=2\).
-- Pell, Pell–Lucas: \(a_{n+2}=2a_{n+1}+a_n\), with \(k=2\).
-- Jacobsthal, Jacobsthal–Lucas: \(a_{n+2}=a_{n+1}+2a_n\), with \(k=2\).
-- Tribonacci, tetranacci, pentavonacci: each term is the sum of the previous \(3\), \(4\), \(5\) terms, with \(k=3,4,5\).
+- Pell: \(a_{n+2}=2a_{n+1}+a_n\), with \(k=2\).
+- Jacobsthal: \(a_{n+2}=a_{n+1}+2a_n\), with \(k=2\).
+- Tribonacci: each term is the sum of the previous \(3\) terms, with \(k=3\).
 - Padovan, Perrin: \(a_{n+3}=a_{n+1}+a_n\), with \(k=3\). For Perrin the terms are positive from \(n_0=2\) on, since \(P_1=0\).
 - Leonardo: \(a_{n+2}=a_{n+1}+a_n+1\), with \(k=2\).
 - Narayana's cows: \(a_{n+3}=a_{n+2}+a_n\), with \(k=3\).
@@ -45,7 +45,6 @@ In each case the new term is at least the sum of two terms of the window of the 
 - Catalan numbers: \(C_{n+1}=C_n\cdot\dfrac{2(2n+1)}{n+2}\ge 2C_n\) for \(n\ge1\), and \(C_1=1\), so \(C_n\ge 2^{n-1}\).
 - Motzkin numbers: appending a level step is an injection from the paths of length \(n-1\) into those of length \(n\), so \(M_n\ge M_{n-1}\). A path of length \(2m\) that uses only up and down steps is a Dyck path, so \(M_{2m}\ge C_m\). Hence \(M_n\ge C_{\lfloor n/2\rfloor}\ge2^{\lfloor n/2\rfloor-1}\).
 - Schröder numbers: the paths with only east and north steps that stay weakly below the diagonal are counted by the Catalan numbers, so \(S_n\ge C_n\ge2^{n-1}\).
-- Riordan numbers (Motzkin paths with no level step at height \(0\)): a Dyck path of length \(2m\) is such a path, so \(R_{2m}\ge C_m\). Inserting one level step right after the first up step of a Dyck path of length \(2m\ge2\) gives a different such path, of length \(2m+1\), and this is injective, so \(R_{2m+1}\ge C_m\). Hence \(R_n\ge2^{\lfloor n/2\rfloor-1}\) for \(n\ge2\).
 - Delannoy numbers: a path from \((0,0)\) to \((n,n)\) made of \(n\) blocks, each either east then north or north then east, is a Delannoy path, and different choices give different paths, so \(D(n)\ge2^n\).
 - Bell numbers: for every subset \(S\subseteq\{2,\dots,n\}\), the partition with blocks \(\{1\}\cup S\) and the rest is a set partition of \(\{1,\dots,n\}\), and \(S\) can be read off from the block containing \(1\), so \(B_n\ge2^{n-1}\).
 - Fubini numbers: every set partition can be ordered at least in one way, so \(F_n\ge B_n\ge2^{n-1}\).
@@ -61,7 +60,7 @@ Each of these bounds has the form required by Lemma 1 (for the bounds with \(\lf
 All of these are at least \(2^n\) or \(2^{n-1}\) from the start:
 
 - \(n!\ge2^{n-1}\); and \(n!!\ge2^{\lceil n/2\rceil-1}\), because \(n!!\) has \(\lceil n/2\rceil\) factors and only the last one can be \(1\).
-- \(2^n\), \(3^n\), \(5^n\), \(10^n\) and the Mersenne numbers \(2^n-1\ge2^{n-1}\).
+- \(2^n\), \(3^n\) and the Mersenne numbers \(2^n-1\ge2^{n-1}\).
 - The primorials \(p_1p_2\cdots p_n\ge2^n\), since each prime is at least \(2\).
 - The Fermat numbers \(2^{2^n}+1\ge2^n\).
 - The Cullen numbers \(n2^n+1\ge2^n\), the Woodall numbers \(n2^n-1\ge2^{n+1}-1\ge2^n\) for \(n\ge2\), and the Thabit numbers \(3\cdot2^n-1\ge2^n\).

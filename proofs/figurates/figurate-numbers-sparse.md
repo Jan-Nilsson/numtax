@@ -5,7 +5,7 @@
 A figurate sequence here is a set \(\{P(n):n\ge n_0\}\) where \(P\) is a polynomial with rational coefficients of degree \(d\ge2\) and positive leading coefficient \(\alpha\), taking integer values at the integers \(n\ge n_0\). The polygonal numbers, centered polygonal numbers, and the solid figurate numbers of the Sets catalogue are all of this kind. For instance
 
 - the \(s\)-gonal numbers \(\bigl((s-2)n^2-(s-4)n\bigr)/2\) have degree \(2\) and leading coefficient \((s-2)/2\);
-- the cubes \(n^3\), tetrahedral numbers \(n(n+1)(n+2)/6\), square pyramidal numbers \(n(n+1)(2n+1)/6\), octahedral numbers \(n(2n^2+1)/3\), dodecahedral numbers \(n(3n-1)(3n-2)/2\), icosahedral numbers \(n(5n^2-5n+2)/2\), pentagonal pyramidal numbers \(n^2(n+1)/2\), hexagonal pyramidal numbers \(n(n+1)(4n-1)/6\) and centered cube numbers \((2n+1)(n^2+n+1)\) have degree \(3\), with leading coefficients \(1,\ 1/6,\ 1/3,\ 2/3,\ 9/2,\ 5/2,\ 1/2,\ 2/3,\ 2\);
+- the cubes \(n^3\), tetrahedral numbers \(n(n+1)(n+2)/6\), square pyramidal numbers \(n(n+1)(2n+1)/6\), octahedral numbers \(n(2n^2+1)/3\), dodecahedral numbers \(n(3n-1)(3n-2)/2\), icosahedral numbers \(n(5n^2-5n+2)/2\) and centered cube numbers \((2n+1)(n^2+n+1)\) have degree \(3\), with leading coefficients \(1,\ 1/6,\ 1/3,\ 2/3,\ 9/2,\ 5/2,\ 2\);
 - the pentatope numbers \(n(n+1)(n+2)(n+3)/24\) have degree \(4\) and leading coefficient \(1/24\).
 
 ## Statement

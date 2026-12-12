@@ -20,11 +20,6 @@ export function isThreeModFour(n) {
   return isPositiveSafeInteger(n) && n % 4 === 3;
 }
 
-// gcd(n, 6) = 1, i.e. n is congruent to 1 or 5 modulo 6.
-export function isCoprimeToSix(n) {
-  return isPositiveSafeInteger(n) && n % 2 !== 0 && n % 3 !== 0;
-}
-
 /*
  * Fermat-Euler theorem: n is a sum of two squares (zero allowed) exactly when
  * every prime p = 3 (mod 4) divides n to an even power.

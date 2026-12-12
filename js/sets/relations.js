@@ -41,10 +41,8 @@ const CENTERED = [
   ["centered-square-numbers", 4],
   ["centered-pentagonal-numbers", 5],
   ["centered-hexagonal-numbers", 6],
-  ["centered-heptagonal-numbers", 7],
   ["centered-octagonal-numbers", 8],
   ["centered-nonagonal-numbers", 9],
-  ["centered-decagonal-numbers", 10],
   ["star-numbers", 12],
 ];
 
@@ -65,7 +63,6 @@ export const RELATIONS = [
   subset("safe-primes", "numbers-3-mod-4", null, [5]),
   subset("prime-numbers", "prime-powers"),
   subset("prime-numbers", "squarefree-numbers"),
-  subset("prime-numbers", "numbers-coprime-to-6", "residue-classes-density", [2, 3]),
 
   /* ── pseudoprimes and composites ── */
   subset("carmichael-numbers", "fermat-pseudoprimes-base-2", "carmichael-korselt-structure"),
@@ -82,12 +79,8 @@ export const RELATIONS = [
   subset("sphenic-numbers", "squarefree-numbers"),
   subset("powers-of-two", "prime-powers", null, [1]),
   subset("powers-of-three", "prime-powers", null, [1]),
-  subset("powers-of-five", "prime-powers", null, [1]),
   subset("powers-of-two", "five-smooth-numbers", "smooth-numbers-count"),
   subset("powers-of-three", "five-smooth-numbers", "smooth-numbers-count"),
-  subset("powers-of-five", "five-smooth-numbers", "smooth-numbers-count"),
-  subset("powers-of-ten", "five-smooth-numbers", "smooth-numbers-count"),
-  subset("five-smooth-numbers", "seven-smooth-numbers", "smooth-numbers-count"),
   subset("achilles-numbers", "powerful-numbers", "achilles-numbers-infinite"),
   equal("achilles-numbers", "difference", ["powerful-numbers", "perfect-powers"], "achilles-numbers-infinite"),
   disjoint("squarefree-numbers", "powerful-numbers", "perfect-powers-count", [1]),
@@ -106,7 +99,6 @@ export const RELATIONS = [
   /* ── congruences and squares ── */
   subset("numbers-1-mod-4", "odd-numbers", "residue-classes-density"),
   subset("numbers-3-mod-4", "odd-numbers", "residue-classes-density"),
-  subset("numbers-coprime-to-6", "odd-numbers", "residue-classes-density"),
   subset("sums-of-two-squares", "sums-of-three-squares", "sums-of-three-squares"),
   subset("square-numbers", "sums-of-two-squares", "sums-of-two-squares"),
   disjoint("sums-of-two-squares", "numbers-3-mod-4", "sums-of-two-squares"),
@@ -119,9 +111,7 @@ export const RELATIONS = [
   equal("centered-octagonal-numbers", "intersection", ["square-numbers", "odd-numbers"], "centered-polygonal-numbers"),
 
   /* ── digits and binary expansions ── */
-  subset("repunit-numbers", "repdigit-numbers"),
-  subset("repdigit-numbers", "decimal-palindromes"),
-  subset("powers-of-ten", "harshad-numbers"),
+  subset("repunit-numbers", "decimal-palindromes"),
   subset("dudeney-numbers", "cube-numbers"),
   subset("mersenne-numbers", "binary-palindromes", "binary-palindromes-count"),
   subset("powers-of-two", "fibbinary-numbers", "fibbinary-numbers-count"),

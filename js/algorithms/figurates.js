@@ -133,18 +133,6 @@ function isCenteredPolygonal(n, sides) {
   return root % 2 === 1 && (1 + root) / 2 >= 1;
 }
 
-export function isNonagonalNumber(n) {
-  return isPolygonal(n, 9);
-}
-
-export function isDecagonalNumber(n) {
-  return isPolygonal(n, 10);
-}
-
-export function isDodecagonalNumber(n) {
-  return isPolygonal(n, 12);
-}
-
 export function isCenteredPentagonalNumber(n) {
   return isCenteredPolygonal(n, 5);
 }
@@ -167,20 +155,12 @@ export function isCenteredTriangular(n) {
   return isCenteredPolygonal(n, 3);
 }
 
-export function isCenteredHeptagonalNumber(n) {
-  return isCenteredPolygonal(n, 7);
-}
-
 export function isCenteredOctagonalNumber(n) {
   return isCenteredPolygonal(n, 8);
 }
 
 export function isCenteredNonagonalNumber(n) {
   return isCenteredPolygonal(n, 9);
-}
-
-export function isCenteredDecagonalNumber(n) {
-  return isCenteredPolygonal(n, 10);
 }
 
 // Star numbers are the centered dodecagonal numbers 6m(m - 1) + 1.
@@ -213,8 +193,6 @@ const isOctahedral = polynomialValuePredicate(m => m * (2n * m * m + 1n) / 3n);
 const isDodecahedral = polynomialValuePredicate(m => m * (3n * m - 1n) * (3n * m - 2n) / 2n);
 const isIcosahedral = polynomialValuePredicate(m => m * (5n * m * m - 5n * m + 2n) / 2n);
 const isPentatope = polynomialValuePredicate(m => m * (m + 1n) * (m + 2n) * (m + 3n) / 24n);
-const isPentagonalPyramidal = polynomialValuePredicate(m => m * m * (m + 1n) / 2n);
-const isHexagonalPyramidal = polynomialValuePredicate(m => m * (m + 1n) * (4n * m - 1n) / 6n);
 const isCenteredCube = polynomialValuePredicate(m => (m - 1n) ** 3n + m ** 3n);
 
 // m(2m^2 + 1) / 3
@@ -235,16 +213,6 @@ export function isIcosahedralNumber(n) {
 // m(m + 1)(m + 2)(m + 3) / 24: the four-dimensional simplex numbers.
 export function isPentatopeNumber(n) {
   return isPentatope(n);
-}
-
-// m^2 (m + 1) / 2
-export function isPentagonalPyramidalNumber(n) {
-  return isPentagonalPyramidal(n);
-}
-
-// m(m + 1)(4m - 1) / 6
-export function isHexagonalPyramidalNumber(n) {
-  return isHexagonalPyramidal(n);
 }
 
 // (m - 1)^3 + m^3

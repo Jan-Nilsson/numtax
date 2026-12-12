@@ -271,7 +271,7 @@
             <tr>
               <th scope="row"><a href="#digit-algorithms">Digit properties</a></th>
               <td><span class="bigo" data-tier="fast">O(<var>d</var>)</span> = <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td>O(<var>d</var>)</td>
-              <td>Palindromes, Harshad, narcissistic, repdigits …</td>
+              <td>Palindromes, Harshad, narcissistic, repunits …</td>
             </tr>
             <tr>
               <th scope="row"><a href="#digit-algorithms">Kaprekar numbers</a></th>
@@ -512,8 +512,8 @@
             <p>
               The properties built on it are one-line tests on the exponents: squarefree (all 1), powerful (all ≥ 2),
               prime power (one prime), semiprime (exponents add up to 2), sphenic (three primes, all exponent 1),
-              perfect power (gcd of exponents ≥ 2) and Achilles (powerful, not a perfect power). The 5-smooth and
-              7-smooth tests do not factorize at all: they divide out 2, 3, 5 (and 7) and check that 1 remains.
+              perfect power (gcd of exponents ≥ 2) and Achilles (powerful, not a perfect power). The 5-smooth
+              test does not factorize at all: it divides out 2, 3 and 5 and checks that 1 remains.
             </p>
 
             <h4>Complexity</h4>
@@ -533,7 +533,7 @@
                     <td>The exponent tests are cheap next to the factorization</td>
                   </tr>
                   <tr>
-                    <th scope="row">5-smooth, 7-smooth</th>
+                    <th scope="row">5-smooth</th>
                     <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
                     <td>At most log<sub>2</sub> <var>n</var> divisions in total</td>
                   </tr>
@@ -677,7 +677,7 @@
 
         <!-- 04 Digit algorithms -->
         <details class="method-doc" id="digit-algorithms" data-method-card
-          data-search="digits decimal palindrome digit algorithms harshad niven narcissistic kaprekar happy disarium factorion repunit repdigit binary base">
+          data-search="digits decimal palindrome digit algorithms harshad niven narcissistic kaprekar happy disarium factorion repunit binary base">
           <summary>
             <span class="method-number">04</span>
             <span class="method-head">
@@ -701,7 +701,7 @@
               <code>parseInt(char, base)</code>. From the digit list:
             </p>
             <ul>
-              <li><strong>Pattern tests</strong>: palindromes compare the string with its reverse, repdigits and repunits check that all digits are equal (or 1), zeroless numbers and distinct-digit numbers scan the digits.</li>
+              <li><strong>Pattern tests</strong>: palindromes compare the string with its reverse, repunits check that every digit is 1.</li>
               <li><strong>Digit arithmetic</strong>: Harshad numbers divide by the digit sum; narcissistic numbers compare the sum of <var>d</var>-th powers (<var>d</var> digits) with <var>n</var>; disarium numbers use the powers 1, 2, 3, … from the left; Dudeney numbers compare the cube of the digit sum; factorions sum digit factorials from a table of 0! … 35!.</li>
               <li><strong>Iterations</strong>: happy numbers repeat “sum of squared digits” and remember what they have seen, answering false at the first repeat; Kaprekar constants compare the descending and ascending rearrangements of the digits.</li>
               <li><strong>Squares</strong>: automorphic numbers check that <var>n</var>² ends with <var>n</var>; Kaprekar numbers split <var>n</var>² at every position into two parts and look for a split whose parts add up to <var>n</var> (the right part non-zero).</li>
@@ -715,7 +715,7 @@
                 <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Palindrome, repdigit, repunit, zeroless, distinct digits, Harshad, narcissistic, disarium, Dudeney, factorion, automorphic, evil, odious</th>
+                    <th scope="row">Palindrome, repunit, Harshad, narcissistic, disarium, Dudeney, factorion, automorphic, evil, odious</th>
                     <td><span class="bigo" data-tier="fast">O(<var>d</var>)</span> = <span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td>O(<var>d</var>)</td>
                     <td><var>d</var> ≤ 16 in base 10, ≤ 53 in base 2</td>
                   </tr>
@@ -758,7 +758,7 @@
 
             <h4>Edge cases and limits</h4>
             <ul>
-              <li>Zero is a one-digit palindrome, a repdigit and a narcissistic number; most other tests start at 1.</li>
+              <li>Zero is a one-digit palindrome and a narcissistic number; most other tests start at 1.</li>
               <li>1 is Kaprekar by convention, and Kaprekar splits with a zero right part are skipped.</li>
               <li>Results depend on the base: 21 is a palindrome in binary (10101) but not in base 10.</li>
               <li>Only safe non-negative integers are accepted; a base outside 2–36 returns false.</li>
@@ -808,7 +808,7 @@
               </li>
               <li><strong>Cubes and tetrahedral numbers</strong>: <code>Math.cbrt</code> gives an estimate, and the few neighbouring integers are then checked exactly with <code>BigInt</code>.</li>
               <li><strong>Square pyramidal</strong>: the running sum 1 + 4 + 9 + … is extended until it reaches or passes <var>n</var>.</li>
-              <li><strong>Polyhedral and higher-dimensional numbers</strong> (octahedral, dodecahedral, icosahedral, pentatope, pentagonal and hexagonal pyramidal, centred cube): all values below 2<sup>53</sup> are computed once with <code>BigInt</code> on first use and kept in a set.</li>
+              <li><strong>Polyhedral and higher-dimensional numbers</strong> (octahedral, dodecahedral, icosahedral, pentatope, centred cube): all values below 2<sup>53</sup> are computed once with <code>BigInt</code> on first use and kept in a set.</li>
             </ul>
             <p>
               The square-root test uses <code>Math.sqrt</code> only as a first guess and then corrects it with exact integer
@@ -832,9 +832,9 @@
                     <td>The <var>k</var>-th sum is about <var>k</var>³/3, so <var>k</var> ≤ about 300,080 below 2<sup>53</sup></td>
                   </tr>
                   <tr>
-                    <th scope="row">Octahedral, dodecahedral, icosahedral, pentatope, pentagonal and hexagonal pyramidal, centred cube</th>
+                    <th scope="row">Octahedral, dodecahedral, icosahedral, pentatope, centred cube</th>
                     <td><span class="bigo" data-tier="fast">O(1)</span> per lookup</td><td>O(<var>M</var>)</td>
-                    <td>One-time build of <var>M</var> terms: 21,561 (pentatope) to 262,143 (pentagonal pyramidal)</td>
+                    <td>One-time build of <var>M</var> terms: 21,561 (pentatope) to 238,173 (octahedral)</td>
                   </tr>
                 </tbody>
               </table>
@@ -880,10 +880,10 @@
             <h4>Definition</h4>
             <p>
               A sequence membership test asks whether <var>n</var> equals some term <var>a</var><sub><var>k</var></sub>.
-              Numtax covers linear recurrences (Fibonacci, Lucas, Pell, Jacobsthal, Tribonacci, Tetranacci, Pentavonacci,
+              Numtax covers linear recurrences (Fibonacci, Lucas, Pell, Jacobsthal, Tribonacci,
               Padovan, Perrin), combinatorial sequences (Catalan, Bell, Motzkin, Schröder, Delannoy, Fubini, derangements,
               factorials, double factorials), closed forms (powers, Mersenne and Fermat numbers, Leonardo numbers, central
-              binomial coefficients) and a few others (Narayana, involution, Riordan, Euler zigzag, partition numbers,
+              binomial coefficients) and a few others (Narayana, involution, Euler zigzag, partition numbers,
               primorials, Cullen, Woodall and Thabit numbers).
             </p>
 
@@ -908,7 +908,7 @@
                 <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Fibonacci, Lucas, Pell, Jacobsthal, Tribonacci, Tetranacci, Pentavonacci, Padovan, Perrin</th>
+                    <th scope="row">Fibonacci, Lucas, Pell, Jacobsthal, Tribonacci, Padovan, Perrin</th>
                     <td><span class="bigo" data-tier="fast">O(log <var>n</var>)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td>
                     <td>Terms grow exponentially: for Fibonacci the walk is at most 79 terms long below 2<sup>53</sup></td>
                   </tr>
@@ -938,7 +938,7 @@
                     <td>Repeated division</td>
                   </tr>
                   <tr>
-                    <th scope="row">Narayana, involution, Riordan, Euler zigzag, partition, primorial, Cullen, Woodall, Thabit</th>
+                    <th scope="row">Narayana, involution, Euler zigzag, partition, primorial, Cullen, Woodall, Thabit</th>
                     <td><span class="bigo" data-tier="fast">O(1)</span> per lookup</td><td>O(<var>T</var>)</td>
                     <td>One-time build of <var>T</var> ≤ 301 terms (partition numbers; the others need at most 99)</td>
                   </tr>
@@ -946,7 +946,7 @@
               </table>
             </div>
             <p class="table-note">
-              Counts of terms below 2<sup>53</sup>: Narayana’s cows 99, involution 29, Riordan 41, Euler zigzag 23, partitions 301.
+              Counts of terms below 2<sup>53</sup>: Narayana’s cows 99, involution 29, Euler zigzag 23, partitions 301.
               Partition numbers use Euler’s pentagonal-number recurrence, O(√<var>k</var>) per term.
             </p>
 
@@ -999,7 +999,7 @@
 
             <h4>Implementation</h4>
             <ul>
-              <li><strong>Residue classes</strong>: one remainder (parity, 1 or 3 mod 4, coprime to 6).</li>
+              <li><strong>Residue classes</strong>: one remainder (parity, 1 or 3 mod 4).</li>
               <li><strong>Two squares</strong>: the Fermat–Euler theorem says <var>n</var> is a sum of two squares exactly when every prime ≡ 3 (mod 4) divides <var>n</var> to an even power. The code factorizes and checks the exponents.</li>
               <li><strong>Three squares</strong>: the Legendre–Gauss theorem says <var>n</var> is a sum of three squares exactly when it is not of the form 4<sup><var>a</var></sup>(8<var>b</var> + 7). The code divides out factors of 4 and tests the remainder mod 8. The exceptions form their own set.</li>
               <li><strong>Fermat pseudoprimes</strong>: reject even and small numbers, reject primes with Miller–Rabin, then compute 2<sup><var>n</var>−1</sup> mod <var>n</var> with fast modular exponentiation.</li>
@@ -1013,7 +1013,7 @@
                 <thead><tr><th scope="col">Function</th><th scope="col">Time</th><th scope="col">Space</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Parity, 1 or 3 mod 4, coprime to 6</th>
+                    <th scope="row">Parity, 1 or 3 mod 4</th>
                     <td><span class="bigo" data-tier="fast">O(1)</span></td><td><span class="bigo" data-tier="fast">O(1)</span></td><td>One remainder</td>
                   </tr>
                   <tr>

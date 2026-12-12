@@ -255,12 +255,6 @@ export const PROPERTY_REGISTRY = [
     description: 'Integers whose prime factors are all at most five (regular numbers); one is included.',
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
   }),
-  property({
-    key: 'isSevenSmooth', label: '7-Smooth Numbers (Humble)', family: 'factorization', subfamily: 'smooth', predicate: factorization.isSevenSmooth,
-    formula: 'n=2^a\\,3^b\\,5^c\\,7^d',
-    description: 'Integers whose prime factors are all at most seven (humble numbers); one is included.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
-  }),
 
   // FIGURATES
   property({
@@ -297,24 +291,6 @@ export const PROPERTY_REGISTRY = [
     key: 'isOctagonal', label: 'Octagonal Numbers', family: 'figurates', subfamily: 'polygonal', predicate: figurates.isOctagonal,
     formula: 'P_8(k)=k(3k-2)',
     description: 'Eight-sided polygonal numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
-  }),
-  property({
-    key: 'isNonagonal', label: 'Nonagonal Numbers', family: 'figurates', subfamily: 'polygonal', predicate: figurates.isNonagonalNumber,
-    formula: 'P_9(k)=k(7k-5)/2',
-    description: 'Nine-sided polygonal numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
-  }),
-  property({
-    key: 'isDecagonal', label: 'Decagonal Numbers', family: 'figurates', subfamily: 'polygonal', predicate: figurates.isDecagonalNumber,
-    formula: 'P_{10}(k)=k(4k-3)',
-    description: 'Ten-sided polygonal numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
-  }),
-  property({
-    key: 'isDodecagonal', label: 'Dodecagonal Numbers', family: 'figurates', subfamily: 'polygonal', predicate: figurates.isDodecagonalNumber,
-    formula: 'P_{12}(k)=k(5k-4)',
-    description: 'Twelve-sided polygonal numbers.',
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K
   }),
   property({
@@ -367,12 +343,6 @@ export const PROPERTY_REGISTRY = [
   }),
 
   property({
-    key: 'isCenteredHeptagonal', label: 'Centered Heptagonal Numbers', family: 'figurates', subfamily: 'centered', predicate: figurates.isCenteredHeptagonalNumber,
-    formula: 'C_7(k)=7k(k-1)/2+1',
-    description: 'Centered heptagonal arrangements with a central point.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_10M
-  }),
-  property({
     key: 'isCenteredOctagonal', label: 'Centered Octagonal Numbers', family: 'figurates', subfamily: 'centered', predicate: figurates.isCenteredOctagonalNumber,
     formula: 'C_8(k)=4k(k-1)+1=(2k-1)^2',
     description: 'Centered octagonal arrangements with a central point; they are exactly the odd squares.',
@@ -382,12 +352,6 @@ export const PROPERTY_REGISTRY = [
     key: 'isCenteredNonagonal', label: 'Centered Nonagonal Numbers', family: 'figurates', subfamily: 'centered', predicate: figurates.isCenteredNonagonalNumber,
     formula: 'C_9(k)=9k(k-1)/2+1',
     description: 'Centered nonagonal arrangements with a central point.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_10M
-  }),
-  property({
-    key: 'isCenteredDecagonal', label: 'Centered Decagonal Numbers', family: 'figurates', subfamily: 'centered', predicate: figurates.isCenteredDecagonalNumber,
-    formula: 'C_{10}(k)=5k(k-1)+1',
-    description: 'Centered decagonal arrangements with a central point.',
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_10M
   }),
   property({
@@ -412,18 +376,6 @@ export const PROPERTY_REGISTRY = [
     key: 'isIcosahedral', label: 'Icosahedral Numbers', family: 'figurates', subfamily: 'solids', predicate: figurates.isIcosahedralNumber,
     formula: 'I_k=k(5k^2-5k+2)/2',
     description: 'Points in an icosahedron with k points along each edge.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_75K, maxCount: N_10M
-  }),
-  property({
-    key: 'isPentagonalPyramidal', label: 'Pentagonal Pyramidal Numbers', family: 'figurates', subfamily: 'solids', predicate: figurates.isPentagonalPyramidalNumber,
-    formula: 'k^2(k+1)/2',
-    description: 'Sums of the first k pentagonal numbers.',
-    cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_75K, maxCount: N_10M
-  }),
-  property({
-    key: 'isHexagonalPyramidal', label: 'Hexagonal Pyramidal Numbers', family: 'figurates', subfamily: 'solids', predicate: figurates.isHexagonalPyramidalNumber,
-    formula: 'k(k+1)(4k-1)/6',
-    description: 'Sums of the first k hexagonal numbers.',
     cost: MEDIUM, defaultCount: N_30K, exhaustiveCount: N_75K, maxCount: N_10M
   }),
   property({
@@ -459,39 +411,15 @@ export const PROPERTY_REGISTRY = [
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
-    key: 'isPellLucas', label: 'Pell-Lucas Numbers', family: 'sequences', subfamily: 'recurrences', predicate: sequences.isPellLucas,
-    formula: 'Q_0=Q_1=2, Q_n=2Q_{n-1}+Q_{n-2}',
-    description: 'Companion sequence to Pell numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
-  }),
-  property({
     key: 'isJacobsthal', label: 'Jacobsthal Numbers', family: 'sequences', subfamily: 'recurrences', predicate: sequences.isJacobsthal,
     formula: 'J_0=0, J_1=1, J_n=J_{n-1}+2J_{n-2}',
     description: 'Values of the Jacobsthal recurrence.',
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
-    key: 'isJacobsthalLucas', label: 'Jacobsthal-Lucas Numbers', family: 'sequences', subfamily: 'recurrences', predicate: sequences.isJacobsthalLucas,
-    formula: 'j_0=2, j_1=1, j_n=j_{n-1}+2j_{n-2}',
-    description: 'Companion sequence associated with the Jacobsthal numbers.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
-  }),
-  property({
     key: 'isTribonacci', label: 'Tribonacci Numbers', family: 'sequences', subfamily: 'recurrences', predicate: sequences.isTribonacci,
     formula: 'T_n=T_{n-1}+T_{n-2}+T_{n-3}',
     description: 'Each term is the sum of the three preceding terms.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
-  }),
-  property({
-    key: 'isTetranacci', label: 'Tetranacci Numbers', family: 'sequences', subfamily: 'recurrences', predicate: sequences.isTetranacci,
-    formula: 'T_n=T_{n-1}+T_{n-2}+T_{n-3}+T_{n-4}',
-    description: 'Each term is the sum of the four preceding terms.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
-  }),
-  property({
-    key: 'isPentavonacci', label: 'Pentavonacci Numbers', family: 'sequences', subfamily: 'recurrences', predicate: sequences.isPentavonacci,
-    formula: 'P_n=\\sum_{i=1}^{5}P_{n-i}',
-    description: 'Each term is the sum of the five preceding terms.',
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
@@ -543,13 +471,13 @@ export const PROPERTY_REGISTRY = [
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_2M
   }),
   property({
-    key: 'isFactorial', label: 'Factorial Numbers', family: 'sequences', subfamily: 'powers', predicate: sequences.isFactorial,
+    key: 'isFactorial', label: 'Factorial Numbers', family: 'sequences', subfamily: 'factorials', predicate: sequences.isFactorial,
     formula: 'n!=1\\cdot2\\cdots n',
     description: 'Factorials of non-negative integers, with duplicate values represented once.',
     cost: FAST, defaultCount: N_100K, exhaustiveCount: N_250K
   }),
   property({
-    key: 'isDoubleFactorial', label: 'Double Factorial Numbers', family: 'sequences', subfamily: 'powers', predicate: sequences.isDoubleFactorial,
+    key: 'isDoubleFactorial', label: 'Double Factorial Numbers', family: 'sequences', subfamily: 'factorials', predicate: sequences.isDoubleFactorial,
     formula: 'n!!=n(n-2)(n-4)\\cdots',
     description: 'Products stepping down by two, for even and odd starting integers.',
     cost: FAST, defaultCount: N_100K, exhaustiveCount: N_250K
@@ -571,18 +499,6 @@ export const PROPERTY_REGISTRY = [
     formula: '3^k',
     description: 'Positive integral powers of three, including 3⁰ = 1.',
     cost: FAST, defaultCount: N_75K, exhaustiveCount: N_250K
-  }),
-  property({
-    key: 'isPowerOfFive', label: 'Powers of 5', family: 'sequences', subfamily: 'powers', predicate: sequences.isPowerOfFive,
-    formula: '5^k',
-    description: 'Positive integral powers of five, including 5⁰ = 1.',
-    cost: FAST, defaultCount: N_75K, exhaustiveCount: N_250K
-  }),
-  property({
-    key: 'isPowerOfTen', label: 'Powers of 10', family: 'sequences', subfamily: 'powers', predicate: sequences.isPowerOfTen,
-    formula: '10^k',
-    description: 'Positive integral powers of ten, including 10⁰ = 1.',
-    cost: FAST, defaultCount: N_100K, exhaustiveCount: N_2M
   }),
   property({
     key: 'isMersenneNumber', label: 'Mersenne Numbers', family: 'sequences', subfamily: 'powers', predicate: sequences.isMersenneNumber,
@@ -634,13 +550,7 @@ export const PROPERTY_REGISTRY = [
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_10M
   }),
   property({
-    key: 'isRiordan', label: 'Riordan Numbers', family: 'sequences', subfamily: 'combinatorial', predicate: sequences.isRiordanNumber,
-    formula: '(k+1)R_k=(k-1)\\bigl(2R_{k-1}+3R_{k-2}\\bigr)',
-    description: 'Count Motzkin paths with no horizontal step at height zero.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_10M
-  }),
-  property({
-    key: 'isPrimorial', label: 'Primorials', family: 'sequences', subfamily: 'powers', predicate: sequences.isPrimorial,
+    key: 'isPrimorial', label: 'Primorials', family: 'sequences', subfamily: 'factorials', predicate: sequences.isPrimorial,
     formula: 'p_k\\#=p_1p_2\\cdots p_k',
     description: 'Products of the first k primes, with the empty product 1 included.',
     cost: FAST, defaultCount: N_100K, exhaustiveCount: N_250K, maxCount: N_10M
@@ -701,29 +611,11 @@ export const PROPERTY_REGISTRY = [
     description: 'Numbers whose base-b representation consists entirely of ones.',
     baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_150K
   }),
-  property({
-    key: 'isRepdigit', label: 'Repdigit Numbers', family: 'digits', subfamily: 'patterns', predicate: digits.isRepdigit,
-    formula: 'n=\\overline{ddd\\cdots d}_b',
-    description: 'Numbers whose base-b representation repeats a single digit.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_150K
-  }),
 
   property({
     key: 'isPalindrome', label: 'Palindromic Numbers', family: 'digits', subfamily: 'patterns', predicate: digits.isPalindrome,
     formula: 'n=\\operatorname{rev}_b(n)',
     description: 'Numbers whose base-b digits read the same from left to right and from right to left.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K, maxCount: N_1M
-  }),
-  property({
-    key: 'isZeroless', label: 'Zeroless Numbers', family: 'digits', subfamily: 'patterns', predicate: digits.isZeroless,
-    formula: 'd_i \\ne 0 \\ \\text{ for every base-}b\\text{ digit } d_i',
-    description: 'Numbers with no zero among their base-b digits.',
-    baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K, maxCount: N_1M
-  }),
-  property({
-    key: 'isDistinctDigits', label: 'Numbers with Distinct Digits', family: 'digits', subfamily: 'patterns', predicate: digits.isDistinctDigits,
-    formula: 'd_i \\ne d_j \\ \\text{ for } i \\ne j',
-    description: 'Numbers whose base-b digits are pairwise different.',
     baseDependent: true, defaultBase: 10, cost: FAST, defaultCount: N_30K, exhaustiveCount: N_100K, maxCount: N_1M
   }),
   property({
@@ -872,12 +764,6 @@ export const PROPERTY_REGISTRY = [
     key: 'isThreeModFour', label: 'Numbers ≡ 3 (mod 4)', family: 'congruences', subfamily: 'classes', predicate: congruences.isThreeModFour,
     formula: 'n \\equiv 3 \\pmod 4',
     description: 'Positive integers of the form 4k + 3.',
-    cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_1M
-  }),
-  property({
-    key: 'isCoprimeToSix', label: 'Numbers Coprime to 6', family: 'congruences', subfamily: 'classes', predicate: congruences.isCoprimeToSix,
-    formula: '\\gcd(n,6)=1 \\iff n \\equiv \\pm 1 \\pmod 6',
-    description: 'Positive integers divisible by neither two nor three, that is 1 and the numbers 6k ± 1. Every prime above three is one of them.',
     cost: FAST, defaultCount: N_50K, exhaustiveCount: N_150K, maxCount: N_1M
   }),
   property({

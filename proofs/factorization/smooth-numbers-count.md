@@ -2,7 +2,7 @@
 
 ## Definitions
 
-A positive integer is **\(y\)-smooth** if all its prime factors are at most \(y\). The **5-smooth** numbers (Hamming numbers, regular numbers) are the numbers \(2^a3^b5^c\) with \(a,b,c\ge0\), and the **7-smooth** numbers are the numbers \(2^a3^b5^c7^d\). The number \(1\) is included.
+A positive integer is **\(y\)-smooth** if all its prime factors are at most \(y\). The **5-smooth** numbers (Hamming numbers, regular numbers) are the numbers \(2^a3^b5^c\) with \(a,b,c\ge0\). The number \(1\) is included.
 
 ## Theorem
 
@@ -12,7 +12,7 @@ Let \(N_k(x)\) be the number of \(p_k\)-smooth numbers up to \(x\), that is, of 
 \frac{L^k}{k!\,\ln p_1\cdots\ln p_k}\ \le\ N_k(x)\ \le\ \frac{(L+\Lambda)^k}{k!\,\ln p_1\cdots\ln p_k}.
 \]
 
-In particular \(N_k(x)\sim L^k/(k!\prod\ln p_i)\), the smooth numbers are infinite, and they have density \(0\). Since the set of 5-smooth numbers is contained in the set of 7-smooth numbers, and the powers of \(2\), \(3\), \(5\) and \(10\) are \(5\)-smooth, all these sets are nested.
+In particular \(N_k(x)\sim L^k/(k!\prod\ln p_i)\), the smooth numbers are infinite, and they have density \(0\). Every power of \(2\), \(3\) or \(5\) is \(5\)-smooth, so the powers of these primes all lie inside the set of Hamming numbers.
 
 ## Proof
 
@@ -27,4 +27,4 @@ This gives the two bounds. Since both are \(\sim L^k/(k!\prod\ln p_i)\), the asy
 
 ## Remark
 
-For the 5-smooth numbers (\(k=3\)) the main term is \((\ln x)^3/(6\ln2\ln3\ln5)\); there are exactly \(7715\) of them up to \(2^{53}-1\), and \(42037\) \(7\)-smooth numbers there. The smooth numbers are the integers that factor over a fixed finite set of primes, so unlike the primes they form a *finitely generated* multiplicative set, which is why the count is polylogarithmic.
+For the 5-smooth numbers (\(k=3\)) the main term is \((\ln x)^3/(6\ln2\ln3\ln5)\); there are exactly \(7715\) of them up to \(2^{53}-1\). The smooth numbers are the integers that factor over a fixed finite set of primes, so unlike the primes they form a *finitely generated* multiplicative set, which is why the count is polylogarithmic.

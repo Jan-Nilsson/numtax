@@ -73,8 +73,4 @@ export function isFiveSmooth(n) {
   return isSmooth(n, [2, 3, 5]);
 }
 
-export function isSevenSmooth(n) {
-  return isSmooth(n, [2, 3, 5, 7]);
-}
-
 export default { description: 'Integer factorization properties' };

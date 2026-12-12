@@ -90,12 +90,6 @@ export function isRepunit(n, base = 10) {
   return BigInt(n).toString(base).split('').every(char => char === '1');
 }
 
-export function isRepdigit(n, base = 10) {
-  if (!validNonnegativeInteger(n) || !validBase(base)) return false;
-  const digits = BigInt(n).toString(base);
-  return digits.split('').every(char => char === digits[0]);
-}
-
 // Palindromes read the same in both directions; zero counts as a one-digit palindrome.
 export function isPalindrome(n, base = 10) {
   if (!validNonnegativeInteger(n) || !validBase(base)) return false;
@@ -141,19 +135,6 @@ export function isFactorion(n, base = 10) {
   if (!Number.isSafeInteger(n) || n < 1 || !validBase(base)) return false;
   const sum = digitValues(n, base).reduce((total, digit) => total + FACTORIALS[digit], 0n);
   return sum === BigInt(n);
-}
-
-// Zeroless numbers: no digit is 0.
-export function isZeroless(n, base = 10) {
-  if (!Number.isSafeInteger(n) || n < 1 || !validBase(base)) return false;
-  return digitValues(n, base).every(digit => digit !== 0);
-}
-
-// Numbers whose digits are pairwise different.
-export function isDistinctDigits(n, base = 10) {
-  if (!Number.isSafeInteger(n) || n < 0 || !validBase(base)) return false;
-  const digits = digitValues(n, base);
-  return new Set(digits).size === digits.length;
 }
 
 function binaryWeight(n) {
