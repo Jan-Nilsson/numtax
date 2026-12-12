@@ -156,7 +156,11 @@ function placePopover(trigger) {
   if (!popover) return;
 
   const rect = trigger.getBoundingClientRect();
-  const width = 300;
+  // Measure the popover: on narrow screens CSS makes it wider or narrower
+  // than its default 300px, and the position must follow the real size.
+  const width = popover.offsetWidth || 300;
+  const viewportWidth =
+    document.documentElement.clientWidth || window.innerWidth;
   const gap = 10;
   const arrowSize = 6;
 
@@ -164,7 +168,7 @@ function placePopover(trigger) {
     rect.bottom < 0 ||
     rect.top > window.innerHeight ||
     rect.right < 0 ||
-    rect.left > window.innerWidth
+    rect.left > viewportWidth
   ) {
     closeAllPopovers();
     return;
@@ -172,16 +176,25 @@ function placePopover(trigger) {
 
   let left = rect.left;
 
-  if (left + width > window.innerWidth - 8) {
-    left = window.innerWidth - width - 8;
+  // 16px (1rem) from the screen edge, the same margin CSS uses for the
+  // full-width popover on phones.
+  if (left + width > viewportWidth - 16) {
+    left = viewportWidth - width - 16;
   }
 
-  if (left < 8) left = 8;
+  if (left < 16) left = 16;
 
-  const down = rect.top < 160;
+  // The popover is already displayed here, so its real height is known.
+  // Open above the trigger when it fits there, otherwise below it (or on
+  // whichever side has more room when neither side fits).
+  const height = popover.offsetHeight;
+  const roomAbove = rect.top - gap - 8;
+  const roomBelow = window.innerHeight - rect.bottom - gap - 8;
+  const down =
+    roomAbove >= height ? false : roomBelow >= height || roomBelow > roomAbove;
 
   popover.dataset.direction = down ? 'down' : 'up';
-  popover.style.top = `${down ? rect.bottom + gap : rect.top - gap}px`;
+  popover.style.top = `${down ? rect.bottom + gap : Math.max(8, rect.top - gap - height)}px`;
   popover.style.left = `${left}px`;
 
   let arrow = popover.querySelector('.popover-arrow');
