@@ -8,7 +8,7 @@ A **perfect power** is an integer \(a^k\) with \(a\ge2\) and \(k\ge2\); by conve
 
 1. Every perfect power is powerful.
 2. A number that is both squarefree and powerful equals \(1\).
-3. The number of perfect powers up to \(x\) is at most \(\sqrt{x}+x^{1/3}\log_2 x+1\); in particular they have natural density \(0\), and they are infinite.
+3. The number of perfect powers up to \(x\) is at most \(\sqrt{x}+x^{1/3}\log_2 x+1\); in particular they have natural density \(0\), and they are infinite. They are also at least \(\sqrt x-1\) in number, so the number \(N(x)\) of perfect powers up to \(x\) satisfies \(N(x)=\sqrt x+O(x^{1/3}\log x)\) and \(N(x)\sim\sqrt x\).
 
 ## Proof
 
@@ -21,8 +21,8 @@ A **perfect power** is an integer \(a^k\) with \(a\ge2\) and \(k\ge2\); by conve
 - If \(k\) is even, then \(n\) is a perfect square. There are at most \(\sqrt x\) squares up to \(x\).
 - If \(k\) is odd, then \(k\ge3\) has an odd prime factor \(q\), and \(n=(a^{k/q})^{q}\) is a \(q\)-th power. For each odd prime \(q\le\log_2 x\) there are at most \(x^{1/q}\le x^{1/3}\) such numbers, and there are fewer than \(\log_2 x\) such primes \(q\). 
 
-Hence the perfect powers up to \(x\) number at most \(1+\sqrt x+x^{1/3}\log_2 x\), and the quotient by \(x\) tends to \(0\). \(\square\)
+Hence the perfect powers up to \(x\) number at most \(1+\sqrt x+x^{1/3}\log_2 x\), and the quotient by \(x\) tends to \(0\). In the other direction, the squares \(1^2,2^2,\dots,\lfloor\sqrt x\rfloor^2\) are perfect powers (\(1\) by convention), and there are \(\lfloor\sqrt x\rfloor\ge\sqrt x-1\) of them. So \(\sqrt x-1\le N(x)\le\sqrt x+x^{1/3}\log_2x+1\), and \(N(x)/\sqrt x\to1\). \(\square\)
 
 ## Remark
 
-The exact count is \(\sqrt x\,(1+o(1))\): the non-square perfect powers contribute only \(O(x^{1/3}\log x)\). Statement (1) says the perfect powers form a subset of the powerful numbers, whose count is itself \(\asymp\sqrt x\), so the two sets are of the same order of magnitude. Their difference is the set of Achilles numbers.
+The non-square perfect powers contribute only \(O(x^{1/3}\log x)\) to the count. Statement (1) says the perfect powers form a subset of the powerful numbers, whose count is itself \(\asymp\sqrt x\), so the two sets are of the same order of magnitude. Their difference is the set of Achilles numbers.

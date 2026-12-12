@@ -204,7 +204,12 @@ function createDensity(density, asymptotic) {
     const count = createElement("p", "set-density-row set-asymptotic");
 
     count.append(createElement("span", "set-density-label", "Members ≤ x"));
-    count.append(createMath("\\sim " + asymptotic, "set-density-value", null, false, "span"));
+    count.append(createMath("\\sim " + asymptotic.tex, "set-density-value", null, false, "span"));
+
+    const proof = proofLink(asymptotic.proof);
+
+    if (proof) count.append(proof);
+
     block.append(count);
   }
 

@@ -80,6 +80,20 @@ for (const relation of [...RELATIONS, ...PARTITIONS]) {
   }
 }
 
+// Every asymptotic estimate shown on the Sets page ("Members ≤ x ~ ...") names the statement
+// that backs it: a proved or quoted statement about counting, listing the set, not an open one.
+for (const set of SETS) {
+  if (!set.asymptotic) continue;
+
+  const proof = proofById.get(set.asymptotic.proof);
+
+  if (!set.asymptotic.tex) fail(`set ${set.id}: asymptotic without a formula`);
+  else if (!proof) fail(`set ${set.id}: asymptotic backed by unknown proof ${set.asymptotic.proof}`);
+  else if (proof.status === "open") fail(`set ${set.id}: asymptotic backed by an open statement`);
+  else if (!["count", "density"].includes(proof.kind)) fail(`set ${set.id}: asymptotic backed by ${proof.id}, which is not about counting`);
+  else if (!(proof.sets ?? []).includes(set.id)) fail(`set ${set.id}: proof ${proof.id} does not list the set`);
+}
+
 // A density marked "proven" must be backed by the Proofs library: a statement about the set
 // (density, count, finiteness, equal cardinality or structure), or a chain of inclusions
 // and intersections down to a set of density 0 that has one.
