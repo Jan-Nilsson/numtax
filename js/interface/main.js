@@ -4,6 +4,7 @@ import {
 } from '../registry.js';
 import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
 import { numberProfile, MAX_LISTED_DIVISORS } from '../profile.js';
+import { NOTABLE_NUMBERS } from '../notable.js';
 
 function escapeHtml(value) {
   return String(value)
@@ -566,6 +567,17 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', event => {
     event.preventDefault();
     classify(input.value);
+  });
+
+  // "Surprise me": a number with many properties (js/notable.js), never the
+  // one that is already in the box.
+  document.getElementById('surprise-btn')?.addEventListener('click', () => {
+    const current = Number(input.value);
+    const choices = NOTABLE_NUMBERS.filter(([n]) => n !== current);
+    const [number] = choices[Math.floor(Math.random() * choices.length)];
+
+    input.value = String(number);
+    classify(number);
   });
 
   // A link such as /index.html?n=727 classifies that number straight away.

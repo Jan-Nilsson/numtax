@@ -188,6 +188,42 @@
   line-height: 1.6;
 }
 
+/* The help line and the "Surprise me" button share a row and wrap on phones. */
+.classify-page .classify-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+}
+
+.classify-page .surprise-btn {
+  /* at least 24px tall, the minimum touch target size */
+  margin-top: 0.45rem;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.classify-page .surprise-btn:hover {
+  color: var(--fg);
+}
+
+.classify-page .surprise-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 /* Results */
 
 .classify-page #results:empty {
@@ -304,7 +340,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .classify-page .number-input,
-  .classify-page .submit-btn {
+  .classify-page .submit-btn,
+  .classify-page .surprise-btn {
     transition: none;
   }
 }

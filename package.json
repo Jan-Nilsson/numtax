@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "npx serve .",
-    "check": "node scripts/check-site.mjs && node scripts/check-proofs.mjs && node scripts/check-profile.mjs",
-    "test": "npm run check && node scripts/check-sets.mjs"
+    "check": "node scripts/check-site.mjs && node scripts/check-proofs.mjs && node scripts/check-profile.mjs && node scripts/check-notable.mjs",
+    "test": "npm run check && node scripts/check-sets.mjs && node scripts/check-notable.mjs --full"
   },
   "engines": {
     "node": ">=20"
