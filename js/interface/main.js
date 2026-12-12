@@ -569,9 +569,9 @@ document.addEventListener('DOMContentLoaded', () => {
     classify(input.value);
   });
 
-  // "Surprise me": a number with many properties (js/notable.js), never the
-  // one that is already in the box.
-  document.getElementById('surprise-btn')?.addEventListener('click', () => {
+  // "Try an example": a number with many properties (js/notable.js), never
+  // the one that is already in the box.
+  document.getElementById('example-btn')?.addEventListener('click', () => {
     const current = Number(input.value);
     const choices = NOTABLE_NUMBERS.filter(([n]) => n !== current);
     const [number] = choices[Math.floor(Math.random() * choices.length)];

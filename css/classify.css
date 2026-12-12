@@ -188,7 +188,7 @@
   line-height: 1.6;
 }
 
-/* The help line and the "Surprise me" button share a row and wrap on phones. */
+/* The help line and the "Try an example" link share a row and wrap on phones. */
 .classify-page .classify-aside {
   display: flex;
   flex-wrap: wrap;
@@ -197,7 +197,7 @@
   gap: 0 1.25rem;
 }
 
-.classify-page .surprise-btn {
+.classify-page .example-btn {
   /* at least 24px tall, the minimum touch target size */
   margin-top: 0.45rem;
   padding: 0.4rem 0;
@@ -214,11 +214,11 @@
   transition: color 160ms ease;
 }
 
-.classify-page .surprise-btn:hover {
+.classify-page .example-btn:hover {
   color: var(--fg);
 }
 
-.classify-page .surprise-btn:focus-visible {
+.classify-page .example-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
@@ -341,7 +341,7 @@
 @media (prefers-reduced-motion: reduce) {
   .classify-page .number-input,
   .classify-page .submit-btn,
-  .classify-page .surprise-btn {
+  .classify-page .example-btn {
     transition: none;
   }
 }
