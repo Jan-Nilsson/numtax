@@ -1,22 +1,30 @@
-export function drawPolar(canvas, members, scanLimit) {
-  const size = canvas.offsetWidth * (window.devicePixelRatio || 1);
+/*
+ * By default the plot is a square. With { cover: true } it fills a canvas of
+ * any shape instead (used by the wide preview cards): the spiral is centred
+ * and cropped by the canvas edges.
+ */
+export function drawPolar(canvas, members, scanLimit, options = {}) {
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.offsetWidth * ratio;
+  const cover = Boolean(options.cover) && canvas.offsetHeight > 0;
+  const height = cover ? canvas.offsetHeight * ratio : width;
 
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = width;
+  canvas.height = height;
 
   const context = canvas.getContext('2d');
-  const cx = size / 2;
-  const cy = size / 2;
-  const scale = (size / 2 - 6) / Math.sqrt(scanLimit);
+  const cx = width / 2;
+  const cy = height / 2;
+  const reach = cover ? Math.max(width, height) / 2 : width / 2;
+  const scale = (reach - 6) / Math.sqrt(scanLimit);
 
   // Dot sizes follow the pixel ratio so the plot looks the same on every
   // screen instead of shrinking to nearly invisible dots on dense displays.
-  const ratio = window.devicePixelRatio || 1;
   const dot = Math.max(1, Math.round(ratio));
   const memberDot = Math.max(2, Math.round(ratio * 1.75));
   const memberOffset = Math.floor(memberDot / 2);
 
-  context.clearRect(0, 0, size, size);
+  context.clearRect(0, 0, width, height);
 
   const theme = document.documentElement.dataset.theme;
   const pointColor =

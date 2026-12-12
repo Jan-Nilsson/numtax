@@ -62,15 +62,46 @@ const RENDERERS = {
 };
 
 /*
- * Shared sample for the six view previews:
- * all primes below 50, using the same scan limit.
+ * The previews on the home screen draw the prime numbers up to a limit that
+ * is chosen per view, so that each picture shows what the view is good at:
+ * the polar spiral needs thousands of points, the number line only a few
+ * hundred.
  */
-const SAMPLE_PRIMES = [
-  2, 3, 5, 7, 11, 13, 17, 19,
-  23, 29, 31, 37, 41, 43, 47
-];
+const PREVIEW_LIMITS = {
+  polar: 12000,
+  'number-line': 250,
+  'square-spiral': 2500,
+  gaps: 700,
+  density: 4000,
+  modular: 3000
+};
 
-const SAMPLE_SCAN_LIMIT = 50;
+const DEFAULT_PREVIEW_LIMIT = 1000;
+const previewSamples = new Map();
+
+function previewLimit(viewKey) {
+  return PREVIEW_LIMITS[viewKey] ?? DEFAULT_PREVIEW_LIMIT;
+}
+
+function previewPrimes(viewKey) {
+  if (!previewSamples.has(viewKey)) {
+    const limit = previewLimit(viewKey);
+    const composite = new Uint8Array(limit + 1);
+    const primes = [];
+
+    for (let n = 2; n <= limit; n += 1) {
+      if (composite[n]) continue;
+      primes.push(n);
+      for (let multiple = n * n; multiple <= limit; multiple += n) {
+        composite[multiple] = 1;
+      }
+    }
+
+    previewSamples.set(viewKey, primes);
+  }
+
+  return previewSamples.get(viewKey);
+}
 
 const PROPERTIES = PROPERTY_REGISTRY.filter(
   property =>
@@ -439,7 +470,7 @@ function viewCards() {
       class="polar-category-card explore-view-card"
       data-view="${escapeHtml(view.key)}"
       type="button"
-      aria-label="${escapeHtml(view.label)}. ${escapeHtml(view.description)} Example preview using prime numbers up to 50."
+      aria-label="${escapeHtml(view.label)}. ${escapeHtml(view.description)} Example preview using prime numbers up to ${previewLimit(view.key).toLocaleString('en-US')}."
     >
       <span
         class="polar-canvas-wrap explore-view-preview ${view.canvasClass}"
@@ -461,7 +492,7 @@ function viewCards() {
       </span>
 
       <span class="explore-view-example">
-        Example · primes ≤ 50
+        Example · primes ≤ ${previewLimit(view.key).toLocaleString('en-US')}
       </span>
 
       <span class="polar-category-arrow" aria-hidden="true">→</span>
@@ -483,7 +514,9 @@ function renderViewPreviews() {
     if (!renderer) return;
 
     try {
-      renderer(canvas, SAMPLE_PRIMES, SAMPLE_SCAN_LIMIT);
+      renderer(canvas, previewPrimes(viewKey), previewLimit(viewKey), {
+        cover: true
+      });
     } catch (error) {
       console.error(`Could not render ${viewKey} preview:`, error);
     }

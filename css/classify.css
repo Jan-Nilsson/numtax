@@ -4,10 +4,33 @@
    ========================================= */
 
 .classify-body {
+  position: relative;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+/* Prime numbers drawn on the polar plot (angle n, radius sqrt(n)), drawn by
+   js/interface/hero-motif.js. It frames the heading and fades out around it. */
+.classify-body > .hero-motif {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: min(1400px, 160vw);
+  height: 900px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  -webkit-mask-image:
+    radial-gradient(ellipse 470px 285px at 50% 40%, transparent 62%, #000 100%),
+    radial-gradient(circle 600px at 50% 40%, #000 55%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 470px 285px at 50% 40%, transparent 62%, #000 100%),
+    radial-gradient(circle 600px at 50% 40%, #000 55%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .classify-body .classify-page {
@@ -17,6 +40,8 @@
   margin: 0 auto;
   padding: clamp(5rem, 12vh, 8rem) 0 4rem;
   box-sizing: border-box;
+  position: relative;
+  z-index: 1;
 }
 
 /* Intro */
@@ -28,8 +53,12 @@
 }
 
 .classify-page .classify-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
   margin: 0 0 1rem;
-  color: var(--fg-muted);
+  color: var(--accent);
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.7rem;
   font-weight: 400;
@@ -56,6 +85,15 @@
   font-size: 0.95rem;
   font-weight: 300;
   line-height: 1.8;
+}
+
+.classify-page .classify-eyebrow::before,
+.classify-page .classify-eyebrow::after {
+  content: "";
+  flex: 0 0 1.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
 }
 
 /* Input form */

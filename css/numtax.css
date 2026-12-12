@@ -18,9 +18,12 @@
   --error-dim:    rgba(248,113,113,0.06);
   --error-border: rgba(248,113,113,0.25);
   --shadow-pop: 0 12px 40px rgba(0,0,0,0.55);
+  --glow:       17%;
+  --surface-sheen:  rgba(255,255,255,0.035);
+  --surface-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 28px rgba(0,0,0,0.28);
   --mono:       'IBM Plex Mono', monospace;
   --sans:       'IBM Plex Sans', sans-serif;
-  --radius:     6px;
+  --radius:     8px;
   --nav-h:      52px;
 
   /* Width of the reading column; every text page lines up on it */
@@ -57,6 +60,9 @@
   --error-dim:    rgba(185,28,28,0.06);
   --error-border: rgba(185,28,28,0.25);
   --shadow-pop: 0 12px 40px rgba(0,0,0,0.18);
+  --glow:       11%;
+  --surface-sheen:  transparent;
+  --surface-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 8px 22px rgba(16,24,40,0.05);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
@@ -71,6 +77,55 @@
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Soft accent light at the top of every page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    64rem 30rem at 50% -9rem,
+    color-mix(in srgb, var(--accent) var(--glow), transparent),
+    transparent 72%
+  );
+}
+
+/* Cards: a faint sheen on top and a soft shadow give them some depth.
+   :where() keeps the specificity at zero so each page can still override. */
+:where(
+  .set-card, .proofs-card, .polar-card, .polar-category-card, .results-full,
+  .categories-card, .categories-notice,
+  .contribute-page .contribute-card, .contribute-page .contribute-channel,
+  .about-page .about-card, .about-page .about-grid > a,
+  .methods-page .methods-grid > [data-method-card],
+  .methods-page #methods-grid > [data-method-card]
+) {
+  background-image: linear-gradient(180deg, var(--surface-sheen), transparent 55%);
+  box-shadow: var(--surface-shadow);
+}
+
+/* Short rule in front of every page eyebrow */
+:where(
+  .sets-eyebrow, .proofs-eyebrow, .explore-eyebrow, .categories-eyebrow,
+  .about-page .eyebrow, .methods-page .eyebrow, .contribute-page .eyebrow
+) {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+:where(
+  .sets-eyebrow, .proofs-eyebrow, .explore-eyebrow, .categories-eyebrow,
+  .about-page .eyebrow, .methods-page .eyebrow, .contribute-page .eyebrow
+)::before {
+  content: "";
+  flex: 0 0 1.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
 }
 
 body {
