@@ -9,30 +9,32 @@
 }
 
 .categories-eyebrow {
-  margin: 0 0 .65rem;
-  color: var(--fg-muted);
+  margin: 0 0 0.75rem;
+  color: var(--accent);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: .68rem;
+  font-size: var(--eyebrow-size);
   font-weight: 400;
-  letter-spacing: .12em;
+  letter-spacing: var(--eyebrow-tracking);
   line-height: 1.5;
   text-transform: uppercase;
 }
 
 .categories-hero h1 {
-  margin: 0 0 .8rem;
+  margin: 0;
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: clamp(1.7rem, 5vw, 2.5rem);
+  font-size: var(--title-size);
   font-weight: 400;
-  letter-spacing: -.045em;
+  letter-spacing: var(--title-tracking);
+  line-height: 1.15;
 }
 
 .categories-intro {
-  max-width: 650px;
+  max-width: 68ch;
+  margin: 0.9rem 0 0;
   color: var(--fg-muted);
-  font-size: .9rem;
+  font-size: var(--intro-size);
   font-weight: 300;
-  line-height: 1.7;
+  line-height: var(--intro-leading);
 }
 
 .categories-notice {
@@ -140,7 +142,7 @@
   border-radius: 999px;
   color: var(--fg-muted);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: .62rem;
+  font-size: 0.65rem;
   letter-spacing: .04em;
   text-transform: uppercase;
 }

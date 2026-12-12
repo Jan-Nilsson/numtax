@@ -306,7 +306,7 @@
   padding-top: 0.4rem;
   color: var(--fg-muted);
   font-family: var(--mono, "IBM Plex Mono", monospace);
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   letter-spacing: 0.035em;
   line-height: 1.5;
 }
@@ -357,9 +357,9 @@
   margin: 0 0 0.75rem;
   color: var(--accent);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.68rem;
+  font-size: var(--eyebrow-size);
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--eyebrow-tracking);
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -367,9 +367,9 @@
 .explore-header h1 {
   margin: 0;
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: clamp(1.8rem, 5vw, 2.35rem);
+  font-size: var(--title-size);
   font-weight: 400;
-  letter-spacing: -0.055em;
+  letter-spacing: var(--title-tracking);
   line-height: 1.15;
 }
 
@@ -377,9 +377,9 @@
   max-width: 68ch;
   margin: 0.9rem 0 0;
   color: var(--fg-muted);
-  font-size: 0.88rem;
+  font-size: var(--intro-size);
   font-weight: 300;
-  line-height: 1.7;
+  line-height: var(--intro-leading);
 }
 
 .explore-search {
@@ -436,7 +436,7 @@
   border-radius: 4px;
   color: var(--fg-muted);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   line-height: 1.4;
   text-align: center;
   pointer-events: none;

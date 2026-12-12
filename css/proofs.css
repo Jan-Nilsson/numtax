@@ -18,9 +18,9 @@
   margin: 0 0 0.75rem;
   color: var(--accent);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.68rem;
+  font-size: var(--eyebrow-size);
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--eyebrow-tracking);
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -28,9 +28,9 @@
 .proofs-header h1 {
   margin: 0;
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: clamp(1.8rem, 5vw, 2.35rem);
+  font-size: var(--title-size);
   font-weight: 400;
-  letter-spacing: -0.055em;
+  letter-spacing: var(--title-tracking);
   line-height: 1.15;
 }
 
@@ -38,9 +38,9 @@
   max-width: 66ch;
   margin: 0.9rem 0 0;
   color: var(--fg-muted);
-  font-size: 0.88rem;
+  font-size: var(--intro-size);
   font-weight: 300;
-  line-height: 1.7;
+  line-height: var(--intro-leading);
 }
 
 /* Search and category filter */
@@ -185,7 +185,7 @@
   border-radius: 999px;
   color: var(--fg-muted);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.58rem;
+  font-size: 0.65rem;
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -269,9 +269,9 @@
 }
 
 .proofs-error {
-  border-color: rgba(248, 113, 113, 0.25);
-  background: rgba(248, 113, 113, 0.06);
-  color: #f87171;
+  border-color: var(--error-border);
+  background: var(--error-dim);
+  color: var(--error);
 }
 
 .proofs-search:focus-visible,
@@ -377,7 +377,7 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
 .proofs-related-label {
   color: var(--fg-muted);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -474,7 +474,7 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
   margin: 0.55rem 0 0.15rem;
   color: var(--accent);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   letter-spacing: 0.06em;
 }
 

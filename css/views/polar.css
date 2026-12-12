@@ -12,7 +12,7 @@
   display: block;
   margin-bottom: .2rem;
   font-family: var(--mono);
-  font-size: .6rem;
+  font-size: 0.65rem;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--fg-muted);
@@ -83,7 +83,7 @@
 .polar-category-count {
   margin-top: .35rem;
   font-family: var(--mono);
-  font-size: .62rem;
+  font-size: 0.65rem;
   letter-spacing: .05em;
   color: var(--fg-muted);
 }
@@ -157,7 +157,7 @@
 
 .polar-card-category {
   font-family: var(--mono);
-  font-size: .6rem;
+  font-size: 0.65rem;
   letter-spacing: .08em;
   color: var(--fg-muted);
   flex-shrink: 0;
@@ -169,7 +169,7 @@
   border-radius: 4px;
   color: var(--fg-muted);
   font-family: var(--mono);
-  font-size: .6rem;
+  font-size: 0.65rem;
   letter-spacing: .06em;
   padding: .2em .5em;
   cursor: pointer;
@@ -246,7 +246,7 @@
 
 .polar-range-label {
   font-family: var(--mono);
-  font-size: .62rem;
+  font-size: 0.65rem;
   letter-spacing: .06em;
   color: var(--fg-muted);
   white-space: nowrap;
@@ -276,7 +276,7 @@
   border-radius: 4px;
   color: var(--fg-muted);
   font-family: var(--mono);
-  font-size: .6rem;
+  font-size: 0.65rem;
   letter-spacing: .06em;
   padding: .25em .6em;
   cursor: pointer;
@@ -295,9 +295,9 @@
   flex-basis: 100%;
   margin: 0;
   font-family: var(--mono);
-  font-size: .62rem;
+  font-size: 0.65rem;
   letter-spacing: .03em;
-  color: #f87171;
+  color: var(--error);
 }
 
 .polar-range-message:empty {

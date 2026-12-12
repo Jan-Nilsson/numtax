@@ -28,13 +28,13 @@
 }
 
 .methods-page .eyebrow {
-  margin: 0 0 1rem;
-  color: var(--fg-muted);
+  margin: 0 0 0.75rem;
+  color: var(--accent);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.72rem;
+  font-size: var(--eyebrow-size);
   font-weight: 400;
-  letter-spacing: 0.09em;
-  line-height: 1.6;
+  letter-spacing: var(--eyebrow-tracking);
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
@@ -48,21 +48,22 @@
 
 .methods-page .page-header h1 {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 2.65rem);
-  letter-spacing: -0.065em;
+  font-size: var(--title-size);
+  letter-spacing: var(--title-tracking);
   line-height: 1.15;
 }
 
-.methods-page .page-header p {
-  max-width: 610px;
+.methods-page .page-header .page-intro {
+  max-width: 68ch;
+  margin: 0.9rem 0 0;
   color: var(--fg-muted);
-  font-size: 0.92rem;
+  font-size: var(--intro-size);
   font-weight: 300;
-  line-height: 1.8;
+  line-height: var(--intro-leading);
 }
 
 .methods-page .page-header .eyebrow {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .methods-page .page-header .page-status {
@@ -242,7 +243,7 @@
   border-radius: 4px;
   color: var(--fg-muted);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.63rem;
+  font-size: 0.65rem;
   line-height: 1.5;
 }
 
