@@ -250,6 +250,33 @@
   }
 }
 
+/* Skip link: off screen until it receives focus */
+.skip-link {
+  position: fixed;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 2000;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius, 6px);
+  background: var(--bg2);
+  color: var(--fg);
+  font-family: var(--mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transform: translateY(-250%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* <main> is only a focus target for the skip link, not a control */
+main:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-nav *,
   .site-nav *::before,

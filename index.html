@@ -86,10 +86,13 @@
       </div>
     </form>
 
+    <!-- A short message for screen readers; the results themselves are not
+         a live region, because they would be read out in full. -->
+    <p id="classify-status" class="visually-hidden" role="status"></p>
+
     <section
       id="results"
       class="results"
-      aria-live="polite"
       aria-label="Classification results"
     ></section>
   </main>

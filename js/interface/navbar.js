@@ -81,6 +81,29 @@
     </header>
   `;
 
+  // "Skip to main content": the first stop for keyboard users. It is built
+  // here so that every page gets it; the page's <main> becomes the target.
+  const main = document.querySelector("main");
+
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    main.setAttribute("tabindex", "-1");
+
+    const skipLink = document.createElement("a");
+    skipLink.className = "skip-link";
+    skipLink.href = `#${main.id}`;
+    skipLink.textContent = "Skip to main content";
+
+    // Move focus without adding a #hash to the address: several pages use
+    // the hash to open an entry.
+    skipLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      main.focus();
+    });
+
+    container.insertAdjacentElement("beforebegin", skipLink);
+  }
+
   const menuButton = container.querySelector(
     ".site-nav__menu-toggle"
   );

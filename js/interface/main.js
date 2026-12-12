@@ -63,8 +63,8 @@ function buildMatchTags(rows, number) {
   const matches = rows.filter(row => row.result === true);
 
   let html =
-    `<p class="results-heading">Properties of ` +
-    `<span class="results-number">${escapeHtml(number)}</span></p>`;
+    `<h2 class="results-heading">Properties of ` +
+    `<span class="results-number">${escapeHtml(number)}</span></h2>`;
 
   if (!matches.length) {
     return html +
@@ -268,7 +268,7 @@ function buildProfile(profile) {
 
   return `
     <section class="profile" aria-labelledby="profile-heading">
-      <h3 class="results-heading" id="profile-heading">Profile</h3>
+      <h2 class="results-heading" id="profile-heading">Profile</h2>
       <dl class="profile-grid">${items}
       </dl>
     </section>`;
@@ -440,6 +440,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('number');
   const results = document.getElementById('results');
   const baseTitle = document.title;
+  const status = document.getElementById('classify-status');
+
+  // Screen readers hear a short sentence instead of the whole results list.
+  // The text is cleared first so that the same sentence is read again.
+  function announce(message) {
+    if (!status) return;
+
+    status.textContent = '';
+    requestAnimationFrame(() => {
+      status.textContent = message;
+    });
+  }
 
   document.addEventListener('click', closeAllPopovers);
 
@@ -478,6 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!Number.isInteger(number)) {
       results.innerHTML =
         '<p class="error-msg">Please enter a valid integer.</p>';
+      announce('Please enter a valid integer.');
       updateAddress(null);
       return;
     }
@@ -488,12 +501,14 @@ document.addEventListener('DOMContentLoaded', () => {
     ) {
       results.innerHTML =
         '<p class="error-msg">Number must be between 0 and 9,007,199,254,740,991 (2⁵³ − 1).</p>';
+      announce('Number must be between 0 and 9,007,199,254,740,991.');
       updateAddress(null);
       return;
     }
 
     results.innerHTML =
       '<p class="loading">Calculating…</p>';
+    announce('Calculating…');
 
     const setLinksReady = loadSetLinks();
 
@@ -562,6 +577,12 @@ document.addEventListener('DOMContentLoaded', () => {
       </details>`;
 
     updateAddress(number);
+
+    const matches = rows.filter(row => row.result === true).length;
+    announce(
+      `${formatNumber(number)} has ${matches} ` +
+      `${matches === 1 ? 'property' : 'properties'}.`
+    );
   }
 
   form.addEventListener('submit', event => {
