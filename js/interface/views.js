@@ -12,43 +12,50 @@ import { drawSquareSpiral } from './views/square-spiral.js';
 import { drawGaps } from './views/gaps.js';
 import { drawDensity } from './views/density.js';
 import { drawModular } from './views/modular.js';
+import { openZoom } from './views/zoom.js';
 
 const VIEWS = [
   {
     key: 'polar',
     label: 'Polar',
     description: 'Integers plotted at angle n and radius √n.',
-    canvasClass: ''
+    canvasClass: '',
+    ratio: 1
   },
   {
     key: 'number-line',
     label: 'Number Line',
     description: 'Set members plotted on a linear number axis.',
-    canvasClass: 'number-line-wrap'
+    canvasClass: 'number-line-wrap',
+    ratio: 3.2
   },
   {
     key: 'square-spiral',
     label: 'Square Spiral',
     description: 'Set members arranged on a square integer spiral.',
-    canvasClass: 'square-spiral-wrap'
+    canvasClass: 'square-spiral-wrap',
+    ratio: 1
   },
   {
     key: 'gaps',
     label: 'Gaps',
     description: 'Distances between consecutive members of the set.',
-    canvasClass: 'gap-chart-wrap'
+    canvasClass: 'gap-chart-wrap',
+    ratio: 2.2
   },
   {
     key: 'density',
     label: 'Density',
     description: 'Cumulative proportion of members up to each integer.',
-    canvasClass: 'density-chart-wrap'
+    canvasClass: 'density-chart-wrap',
+    ratio: 2.2
   },
   {
     key: 'modular',
     label: 'Modular',
     description: 'Distribution of members across residue classes modulo 12.',
-    canvasClass: 'modular-chart-wrap'
+    canvasClass: 'modular-chart-wrap',
+    ratio: 2.2
   }
 ];
 
@@ -842,9 +849,23 @@ function createPropertyCard(property, viewKey) {
         </div>
       </div>
 
-      <button class="polar-exhaustive-btn" type="button">
-        + More
-      </button>
+      <div class="polar-card-actions">
+        <button
+          class="polar-expand-btn"
+          type="button"
+          title="Enlarge"
+          aria-label="Enlarge ${escapeHtml(property.label)} in the ${escapeHtml(view.label)} view"
+          disabled
+        >
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+            <path d="M7.5 1.5h3v3M10.5 1.5 6.5 5.5M4.5 10.5h-3v-3M1.5 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button class="polar-exhaustive-btn" type="button">
+          + More
+        </button>
+      </div>
     </div>
 
     <div class="polar-canvas-wrap ${view.canvasClass}">
@@ -886,6 +907,8 @@ function createPropertyCard(property, viewKey) {
   const loading = card.querySelector('.polar-loading');
   const footer = card.querySelector('.polar-card-footer');
   const moreButton = card.querySelector('.polar-exhaustive-btn');
+  const expandButton = card.querySelector('.polar-expand-btn');
+  const canvasWrap = card.querySelector('.polar-canvas-wrap');
   const rangeForm = card.querySelector('.polar-range');
   const rangeInput = card.querySelector('.polar-range-input');
   const rangeReset = card.querySelector('.polar-range-reset');
@@ -896,13 +919,36 @@ function createPropertyCard(property, viewKey) {
     showingMore: false,
     hasMore: property.defaultCount !== property.exhaustiveCount,
     customRange: null,
-    customJob: null
+    customJob: null,
+    shown: null
   };
 
   function render(members, scanLimit) {
     renderer(canvas, members, scanLimit);
     loading.style.display = 'none';
     updateFooter(footer, members.length, scanLimit);
+
+    state.shown = { members, scanLimit };
+    expandButton.disabled = false;
+    canvasWrap.dataset.zoomable = '';
+  }
+
+  // The enlarged picture shows what the card shows now: same members, same range.
+  function expand() {
+    if (!state.shown) return;
+
+    const { members, scanLimit } = state.shown;
+    const family = FAMILY_REGISTRY[property.family];
+
+    openZoom({
+      title: property.label,
+      subtitle: `${view.label} view · ${family.label} · ${family.subfamilies[property.subfamily]}`,
+      description: view.description,
+      footerHtml: footerHtml(members.length, scanLimit),
+      ratio: view.ratio,
+      draw: target => renderer(target, members, scanLimit),
+      opener: expandButton
+    });
   }
 
   async function loadDefault() {
@@ -1071,6 +1117,9 @@ function createPropertyCard(property, viewKey) {
     render(members, value);
   }
 
+  expandButton.addEventListener('click', expand);
+  canvasWrap.addEventListener('click', expand);
+
   rangeForm.addEventListener('submit', applyCustomRange);
   rangeReset.addEventListener('click', resetToDefault);
 
@@ -1090,15 +1139,18 @@ function createPropertyCard(property, viewKey) {
   return card;
 }
 
-function updateFooter(footer, memberCount, scanned) {
+function footerHtml(memberCount, scanned) {
   const density = scanned
     ? Number((memberCount / scanned * 100).toFixed(2))
     : 0;
 
-  footer.innerHTML =
-    `<span class="polar-count">${memberCount.toLocaleString()}</span> members in first ` +
+  return `<span class="polar-count">${memberCount.toLocaleString()}</span> members in first ` +
     `<span class="polar-count">${scanned.toLocaleString()}</span> integers · ` +
     `<span class="polar-count">${density}%</span> density`;
+}
+
+function updateFooter(footer, memberCount, scanned) {
+  footer.innerHTML = footerHtml(memberCount, scanned);
 }
 
 window.addEventListener('resize', scheduleViewPreviewRender, {

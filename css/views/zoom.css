@@ -1,0 +1,155 @@
+/* Enlarged view of a visualization (js/interface/views/zoom.js) */
+
+html.view-zoom-open { overflow: hidden; }
+
+/* Card header: the expand button sits next to "+ More". */
+
+.polar-card-actions {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-shrink: 0;
+}
+
+.polar-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.4rem;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+
+.polar-expand-btn:hover,
+.polar-expand-btn:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.polar-expand-btn:disabled {
+  opacity: .4;
+  cursor: default;
+  pointer-events: none;
+}
+
+.polar-canvas-wrap[data-zoomable] { cursor: zoom-in; }
+
+/* The dialog */
+
+.view-zoom {
+  box-sizing: border-box;
+  width: min(96vw, 1100px);
+  max-width: none;
+  max-height: 96vh;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.view-zoom::backdrop { background: rgba(0, 0, 0, .66); }
+
+.view-zoom-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.view-zoom-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .7rem 1rem .6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.view-zoom-title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .08em;
+  color: var(--fg);
+}
+
+.view-zoom-subtitle {
+  margin: .2rem 0 0;
+  font-family: var(--mono);
+  font-size: .66rem;
+  letter-spacing: .08em;
+  color: var(--fg-muted);
+}
+
+.view-zoom-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+
+.view-zoom-close:hover,
+.view-zoom-close:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.view-zoom-body {
+  display: flex;
+  justify-content: center;
+  padding: .9rem 1rem;
+  background: var(--bg);
+  overflow: auto;
+}
+
+/* The picture keeps its shape and never needs the page to scroll. */
+.view-zoom-stage {
+  position: relative;
+  width: min(100%, calc((100vh - 12.5rem) * var(--ratio, 1)));
+  width: min(100%, calc((100dvh - 12.5rem) * var(--ratio, 1)));
+  aspect-ratio: var(--ratio, 1);
+}
+
+.view-zoom-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.view-zoom-footer {
+  padding: .55rem 1rem .65rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .04em;
+  color: var(--fg-muted);
+}
+
+.view-zoom-footer p { margin: 0; }
+.view-zoom-description { margin-bottom: .2rem; }
+
+@media (max-width: 600px) {
+  .view-zoom { width: 100vw; max-height: 100vh; max-height: 100dvh; border-radius: 0; }
+  .view-zoom-body { padding: .6rem; }
+}
