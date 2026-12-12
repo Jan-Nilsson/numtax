@@ -88,6 +88,20 @@ function start() {
 
   schedule();
 
+  // The spiral frames the empty landing page. Once there are results (or a
+  // loading message or an error) it fades out so that it never competes with
+  // the tags and tables.
+  const results = document.getElementById('results');
+
+  if (results) {
+    const syncResults = () => {
+      host.classList.toggle('has-results', results.childElementCount > 0);
+    };
+
+    syncResults();
+    new MutationObserver(syncResults).observe(results, { childList: true });
+  }
+
   let lastWidth = window.innerWidth;
   window.addEventListener('resize', () => {
     // Mobile browsers fire resize while the address bar moves: ignore

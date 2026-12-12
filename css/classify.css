@@ -31,6 +31,11 @@
     radial-gradient(ellipse 470px 285px at 50% 40%, transparent 62%, #000 100%),
     radial-gradient(circle 600px at 50% 40%, #000 55%, transparent 100%);
   mask-composite: intersect;
+  transition: opacity 0.5s ease;
+}
+
+.classify-body.has-results > .hero-motif {
+  opacity: 0;
 }
 
 .classify-body .classify-page {
