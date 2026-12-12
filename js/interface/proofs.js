@@ -68,49 +68,37 @@ async function ensureMathSupport() {
   }
 }
 
-function isMathSegment(segment) {
-  return (
-    (segment.startsWith("$$") && segment.endsWith("$$")) ||
-    (segment.startsWith("\\[") && segment.endsWith("\\]")) ||
-    (segment.startsWith("\\(") && segment.endsWith("\\)")) ||
-    (
-      segment.startsWith("$") &&
-      segment.endsWith("$") &&
-      !segment.startsWith("$$")
-    )
-  );
-}
-
 function renderInline(markdown) {
-  // Protect LaTeX from Markdown emphasis transformations.
-  const parts = String(markdown).split(
-    /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g
+  // Protect LaTeX from Markdown emphasis transformations. The formulas are replaced by
+  // placeholders first, so that emphasis may contain a formula (**the set \(A\)**).
+  const math = [];
+
+  const text = String(markdown).replace(
+    /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g,
+    (segment) => `\uE000${math.push(segment) - 1}\uE001`
   );
 
-  return parts.map((part) => {
-    if (isMathSegment(part)) {
-      return escapeHTML(part);
-    }
+  let html = escapeHTML(text);
 
-    let html = escapeHTML(part);
+  html = html.replace(
+    /`([^`]+)`/g,
+    "<code>$1</code>"
+  );
 
-    html = html.replace(
-      /`([^`]+)`/g,
-      "<code>$1</code>"
-    );
+  html = html.replace(
+    /\*\*(.+?)\*\*/g,
+    "<strong>$1</strong>"
+  );
 
-    html = html.replace(
-      /\*\*(.+?)\*\*/g,
-      "<strong>$1</strong>"
-    );
+  html = html.replace(
+    /\*(.+?)\*/g,
+    "<em>$1</em>"
+  );
 
-    html = html.replace(
-      /\*(.+?)\*/g,
-      "<em>$1</em>"
-    );
-
-    return html;
-  }).join("");
+  return html.replace(
+    /\uE000(\d+)\uE001/g,
+    (_, index) => escapeHTML(math[Number(index)])
+  );
 }
 
 function renderMarkdown(markdown) {

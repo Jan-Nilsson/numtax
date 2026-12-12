@@ -8,6 +8,7 @@ Let \(\sigma(n)\) be the sum of the divisors of \(n\). The number \(n\) is **abu
 
 1. There are infinitely many primitive abundant numbers.
 2. Every abundant number is a multiple of a perfect number or of a primitive abundant number.
+3. Every primitive abundant number is abundant, so the primitive abundant numbers are contained in the abundant numbers.
 
 ## Proof
 
@@ -21,7 +22,9 @@ Let \(\sigma(n)\) be the sum of the divisors of \(n\). The number \(n\) is **abu
 
 So \(n=2^kp\) is primitive abundant. The numbers \(2^kp\) for different \(k\) are different (the power of \(2\) differs), hence there are infinitely many. Taking the smallest admissible prime, \(k=2,3,4\) give \(20=4\cdot5\), \(88=8\cdot11\) and \(272=16\cdot17\).
 
-**(2)** Let \(n\) be abundant and let \(d\) be the smallest divisor of \(n\) with \(\sigma(d)\ge 2d\) (it exists because \(n\) qualifies). If \(d\) is perfect, we are done. Otherwise \(d\) is abundant, and every proper divisor of \(d\) is smaller than \(d\) and divides \(n\), so it satisfies \(\sigma<2\cdot\) itself by minimality, that is, it is deficient. So \(d\) is primitive abundant. \(\square\)
+**(2)** Let \(n\) be abundant and let \(d\) be the smallest divisor of \(n\) with \(\sigma(d)\ge 2d\) (it exists because \(n\) qualifies). If \(d\) is perfect, we are done. Otherwise \(d\) is abundant, and every proper divisor of \(d\) is smaller than \(d\) and divides \(n\), so it satisfies \(\sigma<2\cdot\) itself by minimality, that is, it is deficient. So \(d\) is primitive abundant.
+
+**(3)** A primitive abundant number is abundant by definition. \(\square\)
 
 ## Remark
 

@@ -6,7 +6,7 @@ A Dudeney number is a positive integer \(n\) with \(n=s(n)^3\), where \(s(n)\) i
 
 ## Theorem
 
-There are exactly six Dudeney numbers in base \(10\): \(1,\ 512,\ 4913,\ 5832,\ 17576,\ 19683\).
+There are exactly six Dudeney numbers in base \(10\): \(1,\ 512,\ 4913,\ 5832,\ 17576,\ 19683\). Each is the cube of a positive integer, its digit sum, so the Dudeney numbers are contained in the cube numbers.
 
 ## Proof
 
@@ -23,7 +23,9 @@ There are exactly six Dudeney numbers in base \(10\): \(1,\ 512,\ 4913,\ 5832,\ 
 - \(s=26\): \(17576\), digit sum \(1+7+5+7+6=26\);
 - \(s=27\): \(19683\), digit sum \(1+9+6+8+3=27\).
 
-For the other twelve values (\(9,10,19,28,35,36,37,44,45,46,53,54\)) the digit sum of \(s^3\) is different from \(s\). \(\square\)
+For the other twelve values (\(9,10,19,28,35,36,37,44,45,46,53,54\)) the digit sum of \(s^3\) is different from \(s\).
+
+**Cubes.** By definition a Dudeney number is \(n=s(n)^3\) with \(s(n)\ge1\), a cube of a positive integer; the six solutions are \(1^3,8^3,17^3,18^3,26^3,27^3\). \(\square\)
 
 ## Remark
 

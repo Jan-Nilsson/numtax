@@ -54,7 +54,7 @@ for (const p of PROOFS) {
   }
 })(path.join(root, "proofs"));
 
-// Proof ids used by the relations and partitions exist and are about the sets they justify.
+// Every relation and partition names a proof that exists and is about the sets it justifies.
 function involved(relation) {
   switch (relation.type) {
     case "subset": return [relation.from, relation.to];
@@ -66,9 +66,12 @@ function involved(relation) {
 }
 
 for (const relation of [...RELATIONS, ...PARTITIONS]) {
-  if (!relation.proof) continue;
-  const proof = proofById.get(relation.proof);
   const label = relation.id ?? `${relation.type} ${involved(relation).join(" / ")}`;
+
+  // A check on a finite range is not a proof: every relation names the statement that proves it.
+  if (!relation.proof) { fail(`relation ${label}: no proof`); continue; }
+
+  const proof = proofById.get(relation.proof);
 
   if (!proof) { fail(`relation ${label}: unknown proof ${relation.proof}`); continue; }
 

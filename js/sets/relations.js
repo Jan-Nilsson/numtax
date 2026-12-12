@@ -7,10 +7,10 @@
  * sets, and a partition is a decomposition into disjoint pieces.
  *
  * Every relation is machine-checked by `node scripts/check-sets.mjs`, which
- * tests it integer by integer on a large initial range. A relation may carry
+ * tests it integer by integer on a large initial range. Each relation carries
  * the id of the statement in js/proofs/registry.js that proves it (`proof`).
- * A relation with `proof: null` is elementary (immediate from the definitions)
- * or has only been checked on the range above.
+ * Every relation and partition must name one: `node scripts/check-proofs.mjs`
+ * fails otherwise, since a check on a finite range is not a proof.
  *
  * Types
  *   subset     from ⊆ to, apart from the `exceptions` (elements of `from`
@@ -30,10 +30,10 @@
  *   set id.
  */
 
-const subset = (from, to, proof = null, exceptions = []) => ({ type: "subset", from, to, exceptions, proof });
-const disjoint = (a, b, proof = null, overlap = []) => ({ type: "disjoint", a, b, overlap, proof });
-const equal = (set, op, of, proof = null) => ({ type: "equal", set, as: { op, of }, proof });
-const map = (from, to, tex, js, proof = null, { skip = [], missing = [] } = {}) =>
+const subset = (from, to, proof, exceptions = []) => ({ type: "subset", from, to, exceptions, proof });
+const disjoint = (a, b, proof, overlap = []) => ({ type: "disjoint", a, b, overlap, proof });
+const equal = (set, op, of, proof) => ({ type: "equal", set, as: { op, of }, proof });
+const map = (from, to, tex, js, proof, { skip = [], missing = [] } = {}) =>
   ({ type: "map", from, to, via: { tex, js }, skip, missing, proof });
 
 const CENTERED = [
@@ -54,31 +54,31 @@ const PRIME_SUBSETS = [
 
 export const RELATIONS = [
   /* ── inclusions among the primes ── */
-  ...PRIME_SUBSETS.map((id) => subset(id, "prime-numbers")),
-  subset("twin-primes", "chen-primes"),
-  subset("prime-quadruplets", "prime-triplets"),
-  subset("pythagorean-primes", "numbers-1-mod-4"),
-  subset("primes-3-mod-4", "numbers-3-mod-4"),
+  ...PRIME_SUBSETS.map((id) => subset(id, "prime-numbers", "special-primes-inclusions")),
+  subset("twin-primes", "chen-primes", "special-primes-inclusions"),
+  subset("prime-quadruplets", "prime-triplets", "special-primes-inclusions"),
+  subset("pythagorean-primes", "numbers-1-mod-4", "special-primes-inclusions"),
+  subset("primes-3-mod-4", "numbers-3-mod-4", "special-primes-inclusions"),
   subset("pythagorean-primes", "sums-of-two-squares", "sums-of-two-squares"),
-  subset("safe-primes", "numbers-3-mod-4", null, [5]),
-  subset("prime-numbers", "prime-powers"),
-  subset("prime-numbers", "squarefree-numbers"),
+  subset("safe-primes", "numbers-3-mod-4", "special-primes-inclusions", [5]),
+  subset("prime-numbers", "prime-powers", "elementary-factorization-inclusions"),
+  subset("prime-numbers", "squarefree-numbers", "elementary-factorization-inclusions"),
 
   /* ── pseudoprimes and composites ── */
   subset("carmichael-numbers", "fermat-pseudoprimes-base-2", "carmichael-korselt-structure"),
   subset("carmichael-numbers", "squarefree-numbers", "carmichael-korselt-structure"),
-  subset("fermat-pseudoprimes-base-2", "composite-numbers"),
-  disjoint("fermat-pseudoprimes-base-2", "prime-numbers"),
-  disjoint("carmichael-numbers", "prime-numbers"),
+  subset("fermat-pseudoprimes-base-2", "composite-numbers", "special-primes-inclusions"),
+  disjoint("fermat-pseudoprimes-base-2", "prime-numbers", "special-primes-inclusions"),
+  disjoint("carmichael-numbers", "prime-numbers", "special-primes-inclusions"),
 
   /* ── factorization ── */
-  subset("square-numbers", "perfect-powers"),
-  subset("cube-numbers", "perfect-powers"),
+  subset("square-numbers", "perfect-powers", "elementary-factorization-inclusions"),
+  subset("cube-numbers", "perfect-powers", "elementary-factorization-inclusions"),
   subset("perfect-powers", "powerful-numbers", "perfect-powers-count"),
   subset("square-numbers", "powerful-numbers", "powerful-numbers-density"),
-  subset("sphenic-numbers", "squarefree-numbers"),
-  subset("powers-of-two", "prime-powers", null, [1]),
-  subset("powers-of-three", "prime-powers", null, [1]),
+  subset("sphenic-numbers", "squarefree-numbers", "elementary-factorization-inclusions"),
+  subset("powers-of-two", "prime-powers", "elementary-factorization-inclusions", [1]),
+  subset("powers-of-three", "prime-powers", "elementary-factorization-inclusions", [1]),
   subset("powers-of-two", "five-smooth-numbers", "smooth-numbers-count"),
   subset("powers-of-three", "five-smooth-numbers", "smooth-numbers-count"),
   subset("achilles-numbers", "powerful-numbers", "achilles-numbers-infinite"),
@@ -86,7 +86,7 @@ export const RELATIONS = [
   disjoint("squarefree-numbers", "powerful-numbers", "perfect-powers-count", [1]),
 
   /* ── divisors ── */
-  subset("primitive-abundant-numbers", "abundant-numbers"),
+  subset("primitive-abundant-numbers", "abundant-numbers", "primitive-abundant-infinite"),
   subset("highly-composite-numbers", "practical-numbers", "practical-numbers-infinite"),
   subset("superabundant-numbers", "practical-numbers", "practical-numbers-infinite"),
   subset("powers-of-two", "practical-numbers", "practical-numbers-infinite"),
@@ -106,17 +106,17 @@ export const RELATIONS = [
   /* ── figurates ── */
   subset("hexagonal-numbers", "triangular-numbers", "hexagonal-in-triangular"),
   subset("centered-nonagonal-numbers", "triangular-numbers", "centered-polygonal-numbers"),
-  subset("pronic-numbers", "even-numbers"),
+  subset("pronic-numbers", "even-numbers", "pronic-numbers"),
   disjoint("square-numbers", "pronic-numbers", "pronic-numbers"),
   equal("centered-octagonal-numbers", "intersection", ["square-numbers", "odd-numbers"], "centered-polygonal-numbers"),
 
   /* ── digits and binary expansions ── */
-  subset("repunit-numbers", "decimal-palindromes"),
-  subset("dudeney-numbers", "cube-numbers"),
+  subset("repunit-numbers", "decimal-palindromes", "repunits-are-palindromes"),
+  subset("dudeney-numbers", "cube-numbers", "dudeney-numbers-finite"),
   subset("mersenne-numbers", "binary-palindromes", "binary-palindromes-count"),
   subset("powers-of-two", "fibbinary-numbers", "fibbinary-numbers-count"),
   subset("powers-of-two", "odious-numbers", "evil-odious-density-half"),
-  disjoint("twin-primes", "isolated-primes"),
+  disjoint("twin-primes", "isolated-primes", "special-primes-inclusions"),
 
   /* ── maps ── */
   map("sophie-germain-primes", "safe-primes", "x \\mapsto 2x + 1", "x => 2 * x + 1", "sophie-germain-open"),
@@ -124,8 +124,8 @@ export const RELATIONS = [
   map("triangular-numbers", "pronic-numbers", "x \\mapsto 2x", "x => 2 * x", "pronic-numbers"),
   ...CENTERED.map(([to, c]) =>
     map("triangular-numbers", to, `x \\mapsto ${c}x + 1`, `x => ${c} * x + 1`, "centered-polygonal-numbers", { missing: [1] })),
-  map("powers-of-two", "mersenne-numbers", "x \\mapsto x - 1", "x => x - 1", null, { skip: [1] }),
-  map("powers-of-two", "thabit-numbers", "x \\mapsto 3x - 1", "x => 3 * x - 1"),
+  map("powers-of-two", "mersenne-numbers", "x \\mapsto x - 1", "x => x - 1", "powers-of-two-translations", { skip: [1] }),
+  map("powers-of-two", "thabit-numbers", "x \\mapsto 3x - 1", "x => 3 * x - 1", "powers-of-two-translations"),
   map("woodall-numbers", "cullen-numbers", "x \\mapsto x + 2", "x => x + 2", "cullen-woodall-translation", { missing: [1] }),
   map("numbers-1-mod-4", "numbers-3-mod-4", "x \\mapsto x + 2", "x => x + 2", "residue-classes-density"),
   map("even-numbers", "odd-numbers", "x \\mapsto x - 1", "x => x - 1", "residue-classes-density"),
@@ -139,7 +139,7 @@ export const PARTITIONS = [
   { id: "primes-and-composites", whole: "naturals", parts: ["prime-numbers", "composite-numbers"], extra: [1], proof: "primes-composites-partition" },
   { id: "abundancy", whole: "naturals", parts: ["perfect-numbers", "abundant-numbers", "deficient-numbers"], extra: [], proof: "abundant-deficient-infinite" },
   { id: "three-squares", whole: "naturals", parts: ["sums-of-three-squares", "three-squares-exceptions"], extra: [], proof: "sums-of-three-squares" },
-  { id: "totients", whole: "naturals", parts: ["totient-numbers", "nontotient-numbers"], extra: [], proof: null },
+  { id: "totients", whole: "naturals", parts: ["totient-numbers", "nontotient-numbers"], extra: [], proof: "totients-parity" },
   { id: "binary-weight", whole: "naturals0", parts: ["evil-numbers", "odious-numbers"], extra: [], proof: "evil-odious-density-half" },
 ];
 
