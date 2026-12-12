@@ -3,6 +3,7 @@ import {
   FAMILY_REGISTRY
 } from '../registry.js';
 import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
+import { numberProfile, MAX_LISTED_DIVISORS } from '../profile.js';
 
 function escapeHtml(value) {
   return String(value)
@@ -133,6 +134,118 @@ function buildFullTable(rows) {
         ${html}
       </table>
     </div>`;
+}
+
+// Numbers are grouped with commas (1,234,567), like the range message below.
+function formatNumber(value) {
+  return value.toLocaleString('en-US');
+}
+
+function formatFactorization(profile) {
+  if (profile.kind === 'unit') {
+    return '1 is a unit: neither prime nor composite.';
+  }
+
+  if (profile.kind === 'prime') {
+    return `${formatNumber(profile.n)} is prime.`;
+  }
+
+  return profile.factors
+    .map(([prime, exponent]) =>
+      exponent === 1
+        ? formatNumber(prime)
+        : `${formatNumber(prime)}<sup>${exponent}</sup>`
+    )
+    .join(' · ');
+}
+
+function formatDivisors(profile) {
+  const count =
+    `${formatNumber(profile.tau)} ${profile.tau === 1n ? 'divisor' : 'divisors'}`;
+
+  if (!profile.divisors) {
+    return `${count} (more than ${MAX_LISTED_DIVISORS}, so they are not listed)`;
+  }
+
+  return `${count}: ${profile.divisors.map(formatNumber).join(', ')}`;
+}
+
+// Binary in groups of four bits, counted from the right.
+function formatBinary(profile) {
+  const groups = profile.binary.replace(/(?=(?:.{4})+$)/g, ' ').trim();
+  const bits = profile.binary.length;
+
+  return `<span class="profile-mono">${groups}</span>` +
+    `<span class="profile-note"> ${bits} ${bits === 1 ? 'bit' : 'bits'}, ` +
+    `${profile.ones} ${profile.ones === 1 ? 'one' : 'ones'}</span>`;
+}
+
+function formatDigits(profile) {
+  const { count, sum, root, reversed } = profile.digits;
+
+  return `${count} ${count === 1 ? 'digit' : 'digits'}, sum ${sum}, ` +
+    `digital root ${root}, reversed ${formatNumber(reversed)}`;
+}
+
+function formatNeighbours(profile) {
+  const previous = profile.previousPrime === null
+    ? 'none below'
+    : formatNumber(profile.previousPrime);
+
+  return `previous ${previous} · next ${formatNumber(profile.nextPrime)}`;
+}
+
+function buildProfile(profile) {
+  const item = (label, value, { wide = false, title = '' } = {}) => `
+    <div class="profile-item${wide ? ' profile-item-wide' : ''}">
+      <dt${title ? ` title="${escapeHtml(title)}"` : ''}>${label}</dt>
+      <dd>${value}</dd>
+    </div>`;
+
+  let items = '';
+
+  if (profile.kind === 'zero') {
+    items += item(
+      'Factorization',
+      '0 has no prime factorization, and every integer divides 0.',
+      { wide: true }
+    );
+  } else {
+    items += item('Factorization', formatFactorization(profile), { wide: true });
+    items += item('Divisors', formatDivisors(profile), { wide: true });
+    items += item(
+      'Sum of divisors',
+      `${formatNumber(profile.sigma)} <span class="profile-note">σ(n)</span>`,
+      { title: 'The sum of all positive divisors, n included' }
+    );
+    items += item(
+      'Totient',
+      `${formatNumber(profile.phi)} <span class="profile-note">φ(n)</span>`,
+      { title: 'How many integers from 1 to n have no common factor with n' }
+    );
+    items += item(
+      'Proper divisor sum',
+      `${formatNumber(profile.aliquot)} <span class="profile-note">σ(n) − n</span>`,
+      { title: 'The sum of the divisors smaller than n' }
+    );
+    items += item(
+      'Prime factors',
+      `${profile.omega} distinct, ${profile.bigOmega} with multiplicity ` +
+        '<span class="profile-note">ω(n), Ω(n)</span>'
+    );
+  }
+
+  items += item('Binary', formatBinary(profile));
+  items += item('Hexadecimal', `<span class="profile-mono">0x${profile.hex}</span>`);
+  items += item('Decimal digits', formatDigits(profile));
+  items += item('Nearest primes', formatNeighbours(profile));
+
+  return `
+    <section class="profile" aria-labelledby="profile-heading">
+      <h3 class="results-heading" id="profile-heading">Profile</h3>
+      <dl class="profile-grid">${items}
+      </dl>
+    </section>`;
 }
 
 function closeAllPopovers() {
@@ -294,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('num-form');
   const input = document.getElementById('number');
   const results = document.getElementById('results');
+  const baseTitle = document.title;
 
   document.addEventListener('click', closeAllPopovers);
 
@@ -306,16 +420,33 @@ document.addEventListener('DOMContentLoaded', () => {
   results.addEventListener('click', handleTriggerClick);
   results.addEventListener('keydown', handleTriggerKeydown);
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
+  // The address bar always names the number on screen (?n=727), so a result
+  // can be bookmarked or shared. With no number it goes back to the bare page.
+  function updateAddress(number) {
+    const url = new URL(window.location.href);
+
+    if (number === null) {
+      url.searchParams.delete('n');
+      document.title = baseTitle;
+    } else {
+      url.searchParams.set('n', String(number));
+      document.title = `${number} | ${baseTitle}`;
+    }
+
+    window.history.replaceState(null, '', url);
+  }
+
+  async function classify(value) {
     closeAllPopovers();
     results.innerHTML = '';
 
-    const number = Number(input.value);
+    // Number('') is 0, but an empty field is not the number 0.
+    const number = String(value).trim() === '' ? NaN : Number(value);
 
     if (!Number.isInteger(number)) {
       results.innerHTML =
         '<p class="error-msg">Please enter a valid integer.</p>';
+      updateAddress(null);
       return;
     }
 
@@ -325,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ) {
       results.innerHTML =
         '<p class="error-msg">Number must be between 0 and 9,007,199,254,740,991 (2⁵³ − 1).</p>';
+      updateAddress(null);
       return;
     }
 
@@ -373,13 +505,39 @@ document.addEventListener('DOMContentLoaded', () => {
       })
     );
 
+    // The profile is extra context: if it ever fails, the properties above
+    // are still shown.
+    let profileHtml = '';
+
+    try {
+      profileHtml = buildProfile(numberProfile(number));
+    } catch (error) {
+      console.error('Error building the number profile:', error);
+    }
+
     results.innerHTML = `
       <div class="results-matches">
         ${buildMatchTags(rows, number)}
       </div>
+      ${profileHtml}
       <details class="results-full">
         <summary>Full table</summary>
         ${buildFullTable(rows)}
       </details>`;
+
+    updateAddress(number);
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    classify(input.value);
   });
+
+  // A link such as /index.html?n=727 classifies that number straight away.
+  const requested = new URLSearchParams(window.location.search).get('n');
+
+  if (requested !== null && /^\d+$/.test(requested)) {
+    input.value = requested;
+    classify(requested);
+  }
 });

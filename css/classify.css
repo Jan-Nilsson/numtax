@@ -201,6 +201,68 @@
   border-top: 1px solid var(--border);
 }
 
+/* Number profile: factorization, divisor functions, digits */
+
+.classify-page .profile {
+  padding: 1.1rem 1.25rem 1.3rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.classify-page .profile .results-heading {
+  margin: 0 0 1.1rem;
+}
+
+.classify-page .profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.1rem 1.75rem;
+  margin: 0;
+}
+
+.classify-page .profile-item {
+  min-width: 0;
+}
+
+.classify-page .profile-item-wide {
+  grid-column: 1 / -1;
+}
+
+.classify-page .profile-item dt {
+  margin: 0 0 0.3rem;
+  font-family: var(--mono);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.classify-page .profile-item dt[title] {
+  cursor: help;
+}
+
+.classify-page .profile-item dd {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.classify-page .profile-mono {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+
+.classify-page .profile-note {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--fg-muted);
+}
+
 /* Responsive */
 
 @media (max-width: 600px) {

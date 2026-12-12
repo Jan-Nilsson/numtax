@@ -113,6 +113,7 @@ body::before {
    :where() keeps the specificity at zero so each page can still override. */
 :where(
   .set-card, .proofs-card, .polar-card, .polar-category-card, .results-full,
+  .classify-page .profile,
   .categories-card, .categories-notice,
   .contribute-page .contribute-card, .contribute-page .contribute-channel,
   .about-page .about-card, .about-page .about-grid > a,
