@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Site structure, proofs registry, number profile, and every set, relation and
+      # Site structure, proofs registry, generated pages, number profile, every property
+      # against an independent definition, and every set, relation and
       # partition checked against the algorithms (about a minute).
       - run: npm test
