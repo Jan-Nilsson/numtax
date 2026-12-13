@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <script src="js/interface/theme-init.js"></script>
+
+  <meta name="description" content="In base 10 the upper density exceeds 0.18577 and the lower density is below 0.1138.">
+  <title>The happy numbers do not have a natural density — Numtax</title>
+
+  <link rel="icon" href="favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap">
+
+  <link rel="stylesheet" href="css/numtax.css">
+  <link rel="stylesheet" href="css/proofs.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/navbar.css">
+
+  <script src="js/interface/navbar.js" defer></script>
+  <script src="js/interface/theme.js" defer></script>
+  <script src="js/interface/footer.js" defer></script>
+</head>
+
+<body data-section="proofs">
+  <div id="navbar-container"></div>
+
+  <main class="proofs-page page-single">
+    <nav class="page-crumbs" aria-label="Breadcrumb">
+      <a href="proofs.html">Proofs</a>
+      <span aria-hidden="true">/</span>
+      <span>Digits</span>
+    </nav>
+
+    <article class="proofs-card" data-family="digits">
+      <div class="proofs-card-header">
+        <div class="proofs-card-heading">
+          <h1>The happy numbers do not have a natural density</h1>
+          <div class="proofs-card-meta">Digits · Happy numbers · Density</div>
+          <p class="proofs-card-summary">In base 10 the upper density exceeds 0.18577 and the lower density is below 0.1138.</p>
+        </div>
+        <span class="proofs-badge proofs-badge--proved-external" title="A theorem, quoted with its reference; its proof is not reproduced here.">Proved in the literature</span>
+      </div>
+      
+      <div class="proofs-markdown"><h3>Statement</h3>
+<p>For base <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn></mrow><annotation encoding="application/x-tex">10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">10</span></span></span></span></span>, the upper density of the happy numbers is greater than <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.18577</mn></mrow><annotation encoding="application/x-tex">0.18577</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0.18577</span></span></span></span></span> and their lower density is less than <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1138</mn></mrow><annotation encoding="application/x-tex">0.1138</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0.1138</span></span></span></span></span>. Since the two differ, the natural density of the happy numbers does not exist.</p>
+<h3>Status</h3>
+<p>Proved by J. Gilmer (2013) with probabilistic methods plus a computer search for suitable intervals. The proof is not reproduced here.</p>
+<p>Earlier, El-Sedy and Siksek (2000) proved that arbitrarily long runs of consecutive happy numbers exist.</p>
+<h3>In Numtax</h3>
+<p>The proportion of happy numbers up to <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">10^6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span></span></span> is about <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.143</mn></mrow><annotation encoding="application/x-tex">0.143</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0.143</span></span></span></span></span>; this is a measurement on a finite range, and the theorem says the proportion keeps oscillating forever instead of converging.</p></div>
+      <section class="proofs-references" aria-label="References"><h3>References</h3><p class="proofs-references-role">Result established in</p><ul><li><a href="https://math.colgate.edu/~integers/n48/n48.pdf" target="_blank" rel="noopener noreferrer">J. Gilmer, On the density of happy numbers, INTEGERS 13 (2013), #A48</a></li></ul><p class="proofs-references-role">Further reading</p><ul><li>H. El-Sedy and S. Siksek, On happy numbers, Rocky Mountain J. Math. 30 (2000), 565–570</li></ul></section>
+      <nav class="proofs-related" aria-label="Related sets"><span class="proofs-related-label">Sets</span><a class="proofs-related-link" href="sets/happy-numbers/">Happy numbers</a></nav>
+    </article>
+
+    <p class="page-more"><a href="proofs.html#happy-density-does-not-exist">Show it in the list of all proofs →</a></p>
+  </main>
+</body>
+</html>

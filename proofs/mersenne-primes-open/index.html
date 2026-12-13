@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <script src="js/interface/theme-init.js"></script>
+
+  <meta name="description" content="Open; equivalent to the existence of infinitely many even perfect numbers.">
+  <title>Are there infinitely many Mersenne primes? — Numtax</title>
+
+  <link rel="icon" href="favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap">
+
+  <link rel="stylesheet" href="css/numtax.css">
+  <link rel="stylesheet" href="css/proofs.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/navbar.css">
+
+  <script src="js/interface/navbar.js" defer></script>
+  <script src="js/interface/theme.js" defer></script>
+  <script src="js/interface/footer.js" defer></script>
+</head>
+
+<body data-section="proofs">
+  <div id="navbar-container"></div>
+
+  <main class="proofs-page page-single">
+    <nav class="page-crumbs" aria-label="Breadcrumb">
+      <a href="proofs.html">Proofs</a>
+      <span aria-hidden="true">/</span>
+      <span>Primes</span>
+    </nav>
+
+    <article class="proofs-card" data-family="primes">
+      <div class="proofs-card-header">
+        <div class="proofs-card-heading">
+          <h1>Are there infinitely many Mersenne primes?</h1>
+          <div class="proofs-card-meta">Primes · Mersenne primes · Infinitude</div>
+          <p class="proofs-card-summary">Open; equivalent to the existence of infinitely many even perfect numbers.</p>
+        </div>
+        <span class="proofs-badge proofs-badge--open" title="Not known to be true or false. The document records what is known and what is expected.">Open</span>
+      </div>
+      <p class="proofs-expected">Expected: infinitely many</p>
+      <div class="proofs-markdown"><h3>Statement</h3>
+<p>A <strong>Mersenne prime</strong> is a prime of the form <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>p</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^p-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7477em; vertical-align: -0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">1</span></span></span></span></span>. It is not known whether there are infinitely many. By the Euclid–Euler theorem (in this library) the question is equivalent to whether there are infinitely many <strong>even perfect numbers</strong>: the map <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>p</mi></msup><mo>−</mo><mn>1</mn><mo>↦</mo><msup><mn>2</mn><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><msup><mn>2</mn><mi>p</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2^p-1\mapsto2^{p-1}(2^p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7477em; vertical-align: -0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6554em; vertical-align: -0.011em;"></span><span class="mord">1</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">↦</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1.0641em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span></span> is a bijection between the two sets.</p>
+<h3>What is known</h3>
+<ul><li>More than fifty Mersenne primes are known; the search is distributed (GIMPS).</li><li>The Lenstra–Pomerance–Wagstaff heuristic predicts infinitely many, with about <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mi>γ</mi></msup><mi mathvariant="normal">/</mi><mi>ln</mi><mo>⁡</mo><mn>2</mn><mo stretchy="false">)</mo><mi>ln</mi><mo>⁡</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">(e^{\gamma}/\ln2)\ln y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span style="margin-right: 0.0556em;" class="mord mathnormal mtight">γ</span></span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right: 0.1667em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span></span></span></span> Mersenne primes having exponent <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">p\le y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8304em; vertical-align: -0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span></span></span></span>. This is a conjecture.</li><li>A necessary condition that is proved: if <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7477em; vertical-align: -0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">1</span></span></span></span></span> is prime then <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> is prime.</li></ul>
+<h3>Status in Numtax</h3>
+<p>Open. The cardinality of the Mersenne primes, of the Wagstaff primes' analogue, and of the even perfect numbers all stand or fall together.</p></div>
+      <section class="proofs-references" aria-label="References"><h3>References</h3><p class="proofs-references-role">Further reading</p><ul><li><a href="https://www.mersenne.org" target="_blank" rel="noopener noreferrer">Great Internet Mersenne Prime Search (GIMPS)</a></li></ul></section>
+      <nav class="proofs-related" aria-label="Related sets"><span class="proofs-related-label">Sets</span><a class="proofs-related-link" href="sets/mersenne-numbers/">Mersenne numbers</a><a class="proofs-related-link" href="sets/perfect-numbers/">Perfect numbers</a></nav>
+    </article>
+
+    <p class="page-more"><a href="proofs.html#mersenne-primes-open">Show it in the list of all proofs →</a></p>
+  </main>
+</body>
+</html>

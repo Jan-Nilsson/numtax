@@ -55,7 +55,7 @@ function nextPopoverId() {
 function buildPopover(property, id) {
   const setId = setIdByKey.get(property.key);
   const link = setId
-    ? `<a class="popover-link" href="sets.html#${encodeURIComponent(setId)}">` +
+    ? `<a class="popover-link" href="sets/${encodeURIComponent(setId)}/">` +
       'Definition and proofs →</a>'
     : '';
 

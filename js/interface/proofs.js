@@ -471,6 +471,12 @@ function makeCard(proof, markdown, open) {
     article.append(nav);
   }
 
+  const pageLink = document.createElement("a");
+  pageLink.className = "proofs-page-link";
+  pageLink.href = `proofs/${proof.id}/`;
+  pageLink.textContent = "Open this statement as its own page →";
+  article.append(pageLink);
+
   return article;
 }
 

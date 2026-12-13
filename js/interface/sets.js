@@ -411,9 +411,10 @@ function createSetCard(set) {
 
   title.append(set.name);
 
-  const permalink = createElement("a", "set-permalink", "#");
-  permalink.href = `#${set.id}`;
-  permalink.setAttribute("aria-label", `Link to ${set.name}`);
+  const permalink = createElement("a", "set-permalink", "↗");
+  permalink.href = `sets/${set.id}/`;
+  permalink.title = "Open the page of this set";
+  permalink.setAttribute("aria-label", `Open the page of ${set.name}`);
   title.append(" ", permalink);
 
   header.append(title, createElement("span", "set-category", `${set.familyLabel} · ${set.subfamilyLabel}`));

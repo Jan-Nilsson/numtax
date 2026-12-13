@@ -5,10 +5,15 @@
   "type": "module",
   "scripts": {
     "start": "npx serve .",
-    "check": "node scripts/check-site.mjs && node scripts/check-proofs.mjs && node scripts/check-profile.mjs && node scripts/check-notable.mjs",
-    "test": "npm run check && node scripts/check-sets.mjs && node scripts/check-notable.mjs --full"
+    "check": "node scripts/check-site.mjs && node scripts/check-proofs.mjs && node scripts/check-pages.mjs && node scripts/check-profile.mjs && node scripts/check-notable.mjs",
+    "test": "npm run check && node scripts/check-sets.mjs && node scripts/check-notable.mjs --full",
+    "build": "node scripts/build-pages.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "katex": "^0.19.1"
   }
 }

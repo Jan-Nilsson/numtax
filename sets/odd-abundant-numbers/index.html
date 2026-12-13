@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <script src="js/interface/theme-init.js"></script>
+
+  <meta name="description" content="Odd integers n with σ(n) &gt; 2n. The smallest is 945 = 3³ · 5 · 7.">
+  <title>Odd abundant numbers — Numtax</title>
+
+  <link rel="icon" href="favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap">
+
+  <link rel="stylesheet" href="css/numtax.css">
+  <link rel="stylesheet" href="css/sets.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/navbar.css">
+
+  <script src="js/interface/navbar.js" defer></script>
+  <script src="js/interface/theme.js" defer></script>
+  <script src="js/interface/footer.js" defer></script>
+</head>
+
+<body data-section="sets">
+  <div id="navbar-container"></div>
+
+  <main class="sets-page page-single">
+    <nav class="page-crumbs" aria-label="Breadcrumb">
+      <a href="sets.html">Sets</a>
+      <span aria-hidden="true">/</span>
+      <span>Divisors</span>
+      <span aria-hidden="true">/</span>
+      <span>Divisor sums</span>
+    </nav>
+
+    <article class="set-card" id="odd-abundant-numbers" data-family="divisors" data-subfamily="sums"><header class="set-card-header"><h1 class="set-card-title">Odd abundant numbers</h1><span class="set-category">Divisors · Divisor sums</span></header><p class="set-definition">Odd integers n with σ(n) &gt; 2n. The smallest is 945 = 3³ · 5 · 7.</p><div class="set-notation" title="\{\, n \in \mathbb{N} : n \text{ odd},\ \sigma(n) &gt; 2n \,\}"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">{</mo> <mi>n</mi><mo>∈</mo><mi mathvariant="double-struck">N</mi><mo>:</mo><mi>n</mi><mtext>&nbsp;odd</mtext><mo separator="true">,</mo><mtext>&nbsp;</mtext><mi>σ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>2</mn><mi>n</mi> <mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{\, n \in \mathbb{N} : n \text{ odd},\ \sigma(n) &gt; 2n \,\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">{</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6889em;"></span><span class="mord mathbb">N</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal">n</span><span class="mord text"><span class="mord">&nbsp;odd</span></span><span class="mpunct">,</span><span class="mspace">&nbsp;</span><span class="mspace" style="margin-right: 0.1667em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">σ</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord">2</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mclose">}</span></span></span></span></span></div><p class="set-derived"><span class="set-terms-label">Construction</span><span class="set-relation-item"><a class="set-related-link" href="sets/abundant-numbers/">Abundant numbers</a></span><span class="set-relation-op"> ∩ </span><span class="set-relation-item"><a class="set-related-link" href="sets/odd-numbers/">Odd numbers</a></span></p><p class="set-terms"><span class="set-terms-label">Members</span><span class="set-terms-values">945, 1575, 2205, 2835, 3465, 4095, 4725, 5355, 5775, 5985, 6435, 6615, …</span></p><div class="set-density"><p class="set-density-row"><span class="set-density-label">Density</span><span class="set-density-approx">≈ 0.002</span><span class="set-status set-status--empirical" title="Measured on a finite range only">empirical</span></p><p class="set-density-source">Measured up to 2·10⁶ (about 0.00199). Proven: the lower density is at least 1/1890, since every odd multiple of 945 is abundant. The existence of the limit is not claimed here</p></div><p class="set-note">The smallest odd abundant number is 945; an odd abundant number needs at least three distinct prime factors.</p><nav class="set-related" aria-label="Sets related to Odd abundant numbers"><span class="set-related-label">See also</span><a class="set-related-link" href="sets/abundant-numbers/">Abundant numbers</a><a class="set-related-link" href="sets/odd-numbers/">Odd numbers</a><a class="set-related-link" href="sets/odd-perfect-numbers/">Odd perfect numbers</a><a class="set-related-link" href="sets/primitive-abundant-numbers/">Primitive abundant numbers</a></nav><nav class="set-related set-proofs" aria-label="Proofs about Odd abundant numbers"><span class="set-related-label">Proofs</span><a class="set-related-link" href="proofs/odd-abundant-numbers/" title="Proved here">There are infinitely many odd abundant numbers</a></nav><div class="set-keywords" aria-label="Also known as and related keywords"><span class="set-keyword">945</span><span class="set-keyword">odd abundant</span><span class="set-keyword">weird numbers</span><span class="set-keyword">abundant</span></div></article>
+
+    <p class="page-more"><a href="sets.html#odd-abundant-numbers">Show it in the list of all sets →</a></p>
+  </main>
+</body>
+</html>

@@ -392,6 +392,18 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
 
 .proofs-related-link:hover { border-bottom-style: solid; }
 
+.proofs-page-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--accent);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.68rem;
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.proofs-page-link:hover { border-bottom-style: solid; }
+
 @media (prefers-reduced-motion: reduce) {
   .proofs-card-heading h2::before { transition: none; }
 }

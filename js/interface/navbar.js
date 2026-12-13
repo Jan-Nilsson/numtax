@@ -18,9 +18,19 @@
     .split("/")
     .filter(Boolean);
 
-  const currentPage = (
+  // The pages of single proofs and sets (proofs/<id>/, sets/<id>/) belong to
+  // the section of their folder; "/proofs" is the same page as "/proofs.html".
+  const sections = { proofs: "proofs.html", sets: "sets.html" };
+
+  let currentPage = (
     pathParts[pathParts.length - 1] || "index.html"
   ).toLowerCase();
+
+  if (!currentPage.includes(".")) currentPage += ".html";
+
+  if (pathParts.length > 1 && sections[pathParts[0].toLowerCase()]) {
+    currentPage = sections[pathParts[0].toLowerCase()];
+  }
 
   const linksHTML = links.map(({ href, label }) => {
     const current = href.toLowerCase() === currentPage;
