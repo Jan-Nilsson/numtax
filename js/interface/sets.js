@@ -115,24 +115,54 @@ function createElement(tag, className, text) {
 /*
  * Renders LaTeX with KaTeX. If KaTeX is unavailable (offline, blocked CDN)
  * the raw LaTeX is shown instead, so the definition is never lost.
+ *
+ * With 131 cards the formulas alone are more than 20,000 elements, so a
+ * formula is typeset when its card comes near the screen (the raw LaTeX is
+ * there until then, and for readers without JavaScript layout it is short).
+ * Without IntersectionObserver every formula is typeset at once.
  */
-function createMath(tex, className, label, displayMode = true, tag = "div") {
-  const element = createElement(tag, className);
+function typeset(element) {
+  const tex = element.dataset.tex;
+  if (tex === undefined) return;
+  delete element.dataset.tex;
 
   if (window.katex) {
     try {
       window.katex.render(tex, element, {
-        displayMode,
+        displayMode: element.dataset.display === "true",
         throwOnError: false,
         strict: "ignore",
       });
     } catch (error) {
       element.textContent = tex;
     }
-  } else {
-    element.textContent = tex;
   }
+}
 
+const mathObserver =
+  typeof IntersectionObserver === "function"
+    ? new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            mathObserver.unobserve(entry.target);
+            entry.target.querySelectorAll("[data-tex]").forEach(typeset);
+          }
+        },
+        { rootMargin: "600px 0px" }
+      )
+    : null;
+
+function watchMath(card) {
+  if (mathObserver) mathObserver.observe(card);
+  else card.querySelectorAll("[data-tex]").forEach(typeset);
+}
+
+function createMath(tex, className, label, displayMode = true, tag = "div") {
+  const element = createElement(tag, className, tex);
+
+  element.dataset.tex = tex;
+  element.dataset.display = String(displayMode);
   if (label) element.dataset.label = label;
   element.title = tex;
 
@@ -509,6 +539,7 @@ function createSetCard(set) {
     article.append(keywords);
   }
 
+  watchMath(article);
   return article;
 }
 

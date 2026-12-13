@@ -208,6 +208,7 @@ function setPage(set, card) {
   h1.innerHTML = h1.innerHTML.trim();
 
   clone.removeAttribute("tabindex");
+  clone.querySelectorAll("[data-display]").forEach((element) => element.removeAttribute("data-display"));
 
   // "#id" links of the list page: the set itself is this page, the others have pages.
   for (const a of clone.querySelectorAll('a[href^="#"]')) {
