@@ -1771,7 +1771,7 @@ const ENTRIES = [
     terms: [495, 6174, 549945, 631764],
     keywords: ["kaprekar routine", "6174", "495", "digits", "fixed point", "base"],
     related: ["kaprekar-numbers", "happy-numbers"],
-    note: "Shown for base 10. Fixed points exist only for some lengths: 495 (3 digits), 6174 (4 digits), 549945 and 631764 (6 digits), 63317664 and 97508421 (8 digits), and so on. The routine reaches 495 and 6174 from every 3- and 4-digit number whose digits are not all equal.",
+    note: "Shown for base 10. Fixed points exist only for some lengths: 495 (3 digits), 6174 (4 digits), 549945 and 631764 (6 digits), 63317664 and 97508421 (8 digits), and so on; there are infinitely many, since 6 3…3 1 7 6…6 4 is a fixed point for every number of 3s. The routine reaches 495 and 6174 from every 3- and 4-digit number whose digits are not all equal.",
   },
   {
     id: "automorphic-numbers",

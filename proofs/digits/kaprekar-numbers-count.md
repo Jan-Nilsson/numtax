@@ -38,4 +38,4 @@ With this bound the count is at most \(1+2^{40}\cdot2D\cdot10^{2D/4}=1+2^{41}D\,
 
 ## Remark
 
-The Kaprekar constants are known to exist only for some lengths (\(495\) for three digits, \(6174\) for four, \(549945\) and \(631764\) for six, \(63317664\) and \(97508421\) for eight, and none for two, five and seven digits). This document claims nothing about whether there are infinitely many of them. The Kaprekar numbers are unrelated to the constants despite the shared name.
+The Kaprekar constants are known to exist only for some lengths (\(495\) for three digits, \(6174\) for four, \(549945\) and \(631764\) for six, \(63317664\) and \(97508421\) for eight, and none for two, five and seven digits). There are infinitely many of them nevertheless: a family with one constant for every even length is proved in a separate statement. The Kaprekar numbers are unrelated to the constants despite the shared name.
