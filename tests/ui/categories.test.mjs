@@ -1,26 +1,80 @@
-import { loadPage, ok, done, until } from "./setup.mjs";
+import { loadPage, ok, done, until, junk } from "./setup.mjs";
 import { SETS } from "../../js/sets/registry.js";
 
 const w = await loadPage("categories.html", { hash: "#set=twin-primes", script: "js/interface/categories.js" });
 const d = w.document;
-await until(() => d.querySelector("#cat-diagram svg"));
+await until(() => d.querySelector("#cat-diagram svg") && d.querySelector(".cat-map-svg"));
 
+/* Explorer */
 ok(d.querySelectorAll("#cat-set option").length === SETS.length, "every set can be chosen");
 ok(d.querySelector(".cat-node.is-focus title").textContent === "Twin prime pair starts", "the set in the address is in focus");
 const contained = d.querySelector("#cat-detail .cat-block");
-ok(contained && /Contained in/.test(contained.textContent) && /Odd numbers/.test(contained.textContent), "twin primes are shown inside the odd numbers");
+ok(contained && /Contained in/.test(contained.textContent), "the sets containing it are listed first");
 const odd = [...contained.querySelectorAll(".cat-pair")].find((li) => li.querySelector(":scope > a").textContent === "Odd numbers");
-ok(odd.querySelectorAll(".cat-why li").length === 2 && /apart from 2/.test(odd.textContent), "the chain primes ⊆ odd apart from 2 is explained");
+ok(odd && odd.querySelectorAll(".cat-why li").length === 2 && /apart from 2/.test(odd.textContent), "the chain primes ⊆ odd apart from 2 is explained");
 
 const node = [...d.querySelectorAll(".cat-node")].find((g) => g.querySelector("title").textContent === "Prime numbers");
 node.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await until(() => d.querySelector(".cat-node.is-focus title").textContent === "Prime numbers");
 ok(d.getElementById("cat-set").value === "prime-numbers", "clicking a node moves the focus");
 
+// Every set: nothing missing is printed, and undecided pairs say which way they go.
+const select = d.getElementById("cat-set");
+const pick = (id) => { select.value = id; select.dispatchEvent(new w.Event("change")); };
+let clean = 0, directed = true;
+for (const set of SETS) {
+  pick(set.id);
+  if (!junk(d.getElementById("cat-detail")).length) clean++;
+  for (const li of d.querySelectorAll("#cat-detail .cat-block:nth-last-of-type(n) .cat-pair"))
+    if (/\?$/.test(li.textContent.trim()) && !/⊆/.test(li.textContent)) directed = false;
+}
+ok(clean === SETS.length, `the explorer prints no missing value for any set (${clean}/${SETS.length})`);
+ok(directed, "open and undecided pairs are written as statements");
+pick("perfect-numbers");
+const open = [...d.querySelectorAll("#cat-detail .cat-block")].find((b) => /^Open/.test(b.querySelector("summary").textContent));
+ok(open && /Perfect numbers ⊆ Even perfect numbers\?/.test(open.textContent), "an open pair shows both sets in order");
+
 d.getElementById("cat-family").value = "figurates";
 d.getElementById("cat-family").dispatchEvent(new w.Event("change"));
 ok([...d.querySelectorAll("#cat-set option")].every((o) => SETS.find((s) => s.id === o.value).family === "figurates"), "the family filter narrows the list");
 
+/* Map */
+const svg = d.querySelector(".cat-map-svg");
+ok(d.querySelectorAll(".cat-mnode").length === SETS.length, "the map draws every set");
+ok(d.querySelectorAll(".cat-medge").length > 100, "the map draws the Hasse arrows");
+ok(d.querySelectorAll(".cat-map-lanelabel").length === 7, "one labelled lane per family");
+const stage = d.querySelector(".cat-map-stage");
+const twin = [...d.querySelectorAll(".cat-mnode")].find((g) => g.dataset.id === "twin-primes");
+twin.querySelector("rect").dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 10, clientY: 10 }));
+stage.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true, clientX: 10, clientY: 10 }));
+const panel = d.querySelector(".cat-map-panel");
+ok(!panel.hidden && /Twin prime pair starts/.test(panel.querySelector("h3").textContent), "clicking a set opens its panel");
+ok(svg.classList.contains("has-selection") && d.querySelector('.cat-mnode[data-id="odd-numbers"]').classList.contains("is-up"), "the sets containing it light up");
+ok(d.querySelectorAll(".cat-medge.is-on").length >= 2, "and so do the arrows on its chains");
+ok(["chen-primes", "odd-numbers", "nontotient-numbers"].every((id) => panel.querySelector(`.cat-map-jump[data-id="${id}"]`)), "the panel lists its arrows");
+panel.querySelector('.cat-map-jump[data-id="chen-primes"]').click();
+ok(/Chen primes/.test(panel.querySelector("h3").textContent), "an arrow in the panel moves the selection");
+
+const find = d.getElementById("cat-map-find");
+find.value = "fermat numbers";
+find.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+ok(d.querySelector('.cat-mnode[data-id="fermat-numbers"]').classList.contains("is-selected"), "the search box finds a set");
+
+const before = d.querySelector(".cat-map-world").getAttribute("transform");
+d.querySelector('[data-zoom="in"]').click();
+await until(() => d.querySelector(".cat-map-world").getAttribute("transform") !== before, 2000);
+ok(d.querySelector(".cat-map-world").getAttribute("transform") !== before, "the zoom buttons change the view");
+
+d.querySelector(".cat-map-maps").click();
+ok(!d.querySelector(".cat-mmaps").classList.contains("is-hidden") && d.querySelectorAll(".cat-mmap").length >= 10, "correspondences can be shown");
+d.querySelector('.cat-map-fam[data-family="divisors"]').click();
+ok(svg.classList.contains("has-family") && d.querySelector('.cat-mnode[data-id="abundant-numbers"]').classList.contains("is-family"), "a family can be highlighted");
+d.querySelector(".cat-map-expand").click();
+ok(d.getElementById("cat-map").classList.contains("is-expanded"), "the map can fill the window");
+d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+ok(!d.getElementById("cat-map").classList.contains("is-expanded"), "Escape closes it");
+
+/* The rest of the page */
 ok(d.querySelectorAll("#cat-legend li").length === 5, "five statuses are explained");
 ok(d.querySelectorAll("#cat-unknown li").length > 0, "the undecided pairs are listed");
 ok(d.querySelectorAll("#cat-products tbody tr").length >= 18, "products are listed");

@@ -11,6 +11,7 @@ import { SETS } from "../sets/registry.js";
 import { RELATIONS } from "../sets/relations.js";
 import { PROOFS } from "../proofs/registry.js";
 import { FAMILIES, FAMILY_ORDER } from "../families.js";
+import { initMap } from "./categories-map.js";
 
 const SET = new Map(SETS.map((s) => [s.id, s]));
 const PROOF = new Map(PROOFS.map((p) => [p.id, p]));
@@ -45,7 +46,7 @@ function el(tag, attrs = {}, ...children) {
     else if (key === "text") node.textContent = value;
     else node.setAttribute(key, value);
   }
-  for (const child of children.flat()) if (child !== null && child !== undefined && child !== false)
+  for (const child of children.flat(Infinity)) if (child !== null && child !== undefined && child !== false)
     node.append(typeof child === "string" ? document.createTextNode(child) : child);
   return node;
 }
@@ -268,6 +269,12 @@ function pairRow(a, b, code) {
   return li;
 }
 
+/* A pair shown as a full statement, for lists that mix both directions. */
+function statementRow(a, b, code) {
+  const side = (id) => (id === focusId ? el("strong", {}, setName(id)) : setLink(id));
+  return el("li", { class: "cat-pair" }, badge(code), " ", side(a), " ⊆ ", side(b), "?");
+}
+
 let focusId = null;
 function focus(id, updateHash) {
   focusId = id;
@@ -292,11 +299,11 @@ function focus(id, updateHash) {
     if (out === "R") refuted.push([id, b, out]);
   }
   const byName = (list, other) => list.sort((p, q) => setName(p[other]).localeCompare(setName(q[other])));
-  const block = (title, list, note, open = true) => list.length
+  const block = (title, list, note, open = true, row = pairRow) => list.length
     ? el("details", { class: "cat-block", open: open ? "" : null },
         el("summary", {}, `${title} `, el("span", { class: "cat-count" }, String(list.length))),
         note ? el("p", { class: "cat-note" }, note) : null,
-        el("ul", { class: "cat-pairs" }, list.map(([a, b, c]) => pairRow(a, b, c))))
+        el("ul", { class: "cat-pairs" }, list.map(([a, b, c]) => row(a, b, c))))
     : null;
 
   const set = SET.get(id);
@@ -309,19 +316,20 @@ function focus(id, updateHash) {
       data.possiblyEmpty[id] ? [" · ", proofLink(data.possiblyEmpty[id], "Not known to be non-empty")] : null,
       data.completeFinite[id] ? [" · ", proofLink(data.completeFinite[id].proof, `Complete list: ${data.completeFinite[id].members.map(fmt).join(", ")}`)] : null));
 
-  document.getElementById("cat-detail").replaceChildren(
+  // replaceChildren(null) would print "null": empty blocks are dropped.
+  document.getElementById("cat-detail").replaceChildren(...[
     header,
     block(`Contained in`, byName(above, 1)),
     block(`Contains`, byName(below, 0)),
     block(`Open`, byName(openUp, 1).concat(byName(openDown, 0)),
-      "These inclusions hold if and only if no odd perfect number exists, or would follow from it.", false),
+      "Each of these inclusions depends on whether an odd perfect number exists.", false, statementRow),
     block(`Not established`, byName(unknownUp, 1).concat(byName(unknownDown, 0)),
-      "Neither a proof nor a counterexample is known here; the first set of each pair is the candidate subset.", false),
+      "Neither a proof nor a counterexample is known here.", false, statementRow),
     notes.length ? el("div", { class: "cat-block cat-footnotes" },
       el("p", { class: "cat-note" }, "Inclusions with exceptions, which are not arrows:"),
       el("ul", {}, notes.map((r) => el("li", {}, setLink(r.from), " ⊆ ", setLink(r.to), ` apart from ${r.except.join(", ")} · `, proofLink(r.by, "proof"))))) : null,
     block(`Not contained in`, byName(refuted, 1), "Each line shows a counterexample.", false),
-  );
+  ].filter(Boolean));
   if (updateHash) history.replaceState(null, "", `#set=${id}`);
 }
 
@@ -406,6 +414,13 @@ async function start() {
   renderPairs();
   renderLimits();
   renderMaps();
+  initMap(document.getElementById("cat-map"), {
+    data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, typeset,
+    onExplore: (id) => {
+      focus(id, true);
+      document.getElementById("explorer").scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+  });
   typeset(document.getElementById("functors"));
   window.addEventListener("hashchange", () => {
     const id = location.hash.match(/^#set=([\w-]+)/)?.[1];

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/numtax.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/categories.css">
+  <link rel="stylesheet" href="css/categories-map.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/navbar.css">
 
@@ -45,6 +46,7 @@
 
     <nav class="categories-toc" aria-label="On this page">
       <a href="#category">The category</a>
+      <a href="#map">Map</a>
       <a href="#explorer">Explorer</a>
       <a href="#pairs">Pairs of sets</a>
       <a href="#limits">Products and coproducts</a>
@@ -84,9 +86,53 @@
       </dl>
     </section>
 
-    <!-- ───────────────────────── 02 Explorer ───────────────────────── -->
+    <!-- ───────────────────────── 02 Map ───────────────────────── -->
+    <section id="map" aria-labelledby="map-heading">
+      <p class="section-label">02 / Map</p>
+      <h2 id="map-heading">The whole category</h2>
+
+      <p>
+        Every set of the catalogue, in one lane per family. An arrow <var>A</var> → <var>B</var> means that
+        <var>A</var> ⊆ <var>B</var> is established and that no catalogued set is known to lie strictly between
+        them; every other inclusion is a chain of arrows. Arrows always point right: the column of a set is its
+        <em>height</em>, the length of the longest chain of established inclusions below it, and the first
+        column holds the sets with no arrow yet. Select a set to light up everything comparable with it.
+      </p>
+
+      <div class="cat-map" id="cat-map">
+        <div class="cat-map-bar">
+          <label class="visually-hidden" for="cat-map-find">Find a set</label>
+          <input id="cat-map-find" class="cat-map-find" type="search" list="cat-map-names"
+            placeholder="Find a set…" autocomplete="off" spellcheck="false">
+          <datalist id="cat-map-names"></datalist>
+          <span class="cat-map-status" role="status"></span>
+          <label class="cat-map-toggle">
+            <input type="checkbox" class="cat-map-maps"> Correspondences
+          </label>
+          <div class="cat-map-buttons" role="group" aria-label="View">
+            <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" data-zoom="fit">Fit</button>
+            <button type="button" class="cat-map-expand" aria-pressed="false">Expand</button>
+          </div>
+        </div>
+
+        <div class="cat-map-stage" tabindex="0" role="group" aria-roledescription="map"
+          aria-label="Map of the category of sets" aria-describedby="cat-map-help">
+          <p class="cat-map-loading">Loading the map…</p>
+        </div>
+
+        <p class="cat-map-help" id="cat-map-help">
+          Drag to move; zoom with the buttons, a pinch, Ctrl + scroll or the + and − keys; double-click to zoom in.
+          Click a set to select it and Escape to clear. The explorer below gives the same information as text.
+        </p>
+        <div class="cat-map-legend"></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 03 Explorer ───────────────────────── -->
     <section id="explorer" aria-labelledby="explorer-heading">
-      <p class="section-label">02 / Explorer</p>
+      <p class="section-label">03 / Explorer</p>
       <h2 id="explorer-heading">Around one set</h2>
 
       <p>
@@ -115,9 +161,9 @@
       <div class="cat-detail" id="cat-detail"></div>
     </section>
 
-    <!-- ───────────────────────── 03 Pairs ───────────────────────── -->
+    <!-- ───────────────────────── 04 Pairs ───────────────────────── -->
     <section id="pairs" aria-labelledby="pairs-heading">
-      <p class="section-label">03 / Pairs of sets</p>
+      <p class="section-label">04 / Pairs of sets</p>
       <h2 id="pairs-heading">What is known about each inclusion</h2>
 
       <p>
@@ -139,9 +185,9 @@
       </details>
     </section>
 
-    <!-- ───────────────────────── 04 Products and coproducts ───────────────────────── -->
+    <!-- ───────────────────────── 05 Products and coproducts ───────────────────────── -->
     <section id="limits" aria-labelledby="limits-heading">
-      <p class="section-label">04 / Products and coproducts</p>
+      <p class="section-label">05 / Products and coproducts</p>
       <h2 id="limits-heading">Intersections, unions and partitions</h2>
 
       <p>
@@ -160,9 +206,9 @@
       <div class="cat-table-wrap"><table class="cat-table" id="cat-coproducts"></table></div>
     </section>
 
-    <!-- ───────────────────────── 05 Correspondences ───────────────────────── -->
+    <!-- ───────────────────────── 06 Correspondences ───────────────────────── -->
     <section id="maps" aria-labelledby="maps-heading">
-      <p class="section-label">05 / Correspondences</p>
+      <p class="section-label">06 / Correspondences</p>
       <h2 id="maps-heading">Functions between sets</h2>
 
       <p>
@@ -174,9 +220,9 @@
       <div class="cat-table-wrap"><table class="cat-table" id="cat-maps"></table></div>
     </section>
 
-    <!-- ───────────────────────── 06 Functors ───────────────────────── -->
+    <!-- ───────────────────────── 07 Functors ───────────────────────── -->
     <section id="functors" aria-labelledby="functors-heading">
-      <p class="section-label">06 / Divisibility functors</p>
+      <p class="section-label">07 / Divisibility functors</p>
       <h2 id="functors-heading">Sequences that respect divisibility</h2>
 
       <p>
@@ -244,9 +290,9 @@
       </p>
     </section>
 
-    <!-- ───────────────────────── 07 Method ───────────────────────── -->
+    <!-- ───────────────────────── 08 Method ───────────────────────── -->
     <section id="method" aria-labelledby="method-heading">
-      <p class="section-label">07 / Method</p>
+      <p class="section-label">08 / Method</p>
       <h2 id="method-heading">How each answer is reached</h2>
 
       <p>

@@ -26,6 +26,7 @@ import {
   computeCategory, justify, hasse, products, coproducts,
   SCAN_LIMIT, GENERATOR_TERMS, POSSIBLY_EMPTY, COMPLETE_FINITE,
 } from "./lib/categories.mjs";
+import { layoutMap, checkLayout } from "./lib/categories-map.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(root, "js/categories/data.json");
@@ -72,6 +73,15 @@ function compactStep(s) {
 const refutations = status.map((row, i) => [...row].flatMap((ch, j) => (ch === "R" ? [witnesses[i][ids[j]]] : [])));
 
 const diagram = hasse(ids, all);
+
+/* The map: a layered drawing of the Hasse diagram. Equal sets would share a
+   class; none are known, and the map assumes so. */
+for (const members of diagram.classes)
+  if (members.length > 1) fail(`equal sets ${members.join(" = ")}: the map draws one box per set`);
+const coverIds = diagram.covers.map(([a, b]) => [diagram.classes[a][0], diagram.classes[b][0]]);
+const map = layoutMap(ids, coverIds);
+const FAMILY = new Map(SETS.map((s) => [s.id, s.family]));
+for (const problem of checkLayout(map, ids, coverIds, (id) => FAMILY.get(id))) fail(`map: ${problem}`);
 const counts = {};
 for (const row of status) for (const ch of row) if (ch !== "=") counts[ch] = (counts[ch] || 0) + 1;
 
@@ -90,6 +100,7 @@ const data = {
   refutations,
   justifications,
   hasse: diagram,
+  map,
   counts,
   arrows: arrows.length,
   products: products(),
@@ -147,6 +158,7 @@ console.log(
   `OK: ${ids.length} objects, ${arrows.length} generating arrows, ` +
   `${(counts.T || 0) + (counts.C || 0)} inclusions established (${counts.C || 0} via cited results), ` +
   `${counts.R || 0} refuted, ${counts.O || 0} open, ${counts.U || 0} not established; ` +
-  `${diagram.covers.length} Hasse edges; functors checked to ${FUNCTOR_LIMIT} ` +
+  `${diagram.covers.length} Hasse edges (map ${map.width}×${map.height}, ${map.crossings} crossings); ` +
+  `functors checked to ${FUNCTOR_LIMIT} ` +
   `(${((Date.now() - started) / 1000).toFixed(1)} s)${write ? "; data written" : ""}`,
 );

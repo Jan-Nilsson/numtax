@@ -25,7 +25,24 @@ export function ok(condition, message) {
   }
 }
 
+/* Text that a page should never show: a value that went missing on the way. */
+export function junk(rootNode) {
+  const found = [];
+  const walker = rootNode.ownerDocument.createTreeWalker(rootNode, 4 /* NodeFilter.SHOW_TEXT */);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.closest("pre, code, script, style, .katex-mathml")) continue;
+    if (/\b(null|undefined|NaN)\b|\[object /.test(node.textContent)) found.push(node.textContent.trim().slice(0, 60));
+  }
+  return found;
+}
+
+let current = null;
+
 export function done(name) {
+  if (current) {
+    const found = junk(current.document.body);
+    ok(!found.length, `no missing values printed in the page${found.length ? `: ${found.slice(0, 3).join(" | ")}` : ""}`);
+  }
   console.log(`${failed ? "FAIL" : "ok  "} ${name}: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }
@@ -46,6 +63,7 @@ export async function loadPage(file, { search = "", hash = "", script } = {}) {
   const html = fs.readFileSync(path.join(root, file), "utf8");
   const dom = new JSDOM(html, { url: `https://numtax.test/${file}${search}${hash}`, pretendToBeVisual: true });
   const w = dom.window;
+  current = w;
 
   w.katex = katex;
   w.renderMathInElement = renderMathInElement;
