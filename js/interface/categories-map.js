@@ -13,8 +13,8 @@
  */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const MIN_SCALE = 0.1;
-const MAX_SCALE = 2.4;
+const MAX_SCALE = 2.2;
+const SLACK = 40;
 const FAR_SCALE = 0.55;
 const LANDMARKS = 8;
 const STEP = 1.3;
@@ -183,13 +183,46 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
   /* ── view ── */
   const view = { k: 1, x: 0, y: 0 };
   let pristine = true;
-  let frame = 0, animation = 0;
+  let frame = 0, animation = 0, momentum = 0;
   const size = () => ({ w: stage.clientWidth || 960, h: stage.clientHeight || 600 });
+  const zoomOutButton = root.querySelector('[data-zoom="out"]');
+  const zoomInButton = root.querySelector('[data-zoom="in"]');
 
-  function clampView() {
-    const { w, h } = size(), keep = 90;
-    view.x = clamp(view.x, keep - M.width * view.k, w - keep);
-    view.y = clamp(view.y, keep - M.height * view.k, h - keep);
+  /* The part of the stage that the side panel leaves visible. */
+  function room() {
+    const { w, h } = size();
+    if (panel.hidden) return { w, h };
+    return w > 700
+      ? { w: Math.max(240, w - panel.offsetWidth - 24), h }
+      : { w, h: Math.max(160, h - panel.offsetHeight - 8) };
+  }
+  /* Never smaller than the whole map in the stage. */
+  const minScale = () => {
+    const { w, h } = size();
+    return Math.min(MAX_SCALE, Math.min(w / M.width, h / M.height) * 0.97);
+  };
+  /* The view brought inside its bounds: along an axis where the map fits in
+     the visible area it stays centred; where it is larger, it moves only
+     until its edge reaches the edge of the area (plus a small margin). */
+  function bounded({ k, x, y }) {
+    const r = room();
+    const scale = clamp(k, minScale(), MAX_SCALE);
+    const axis = (pos, extent, space) =>
+      extent <= space ? (space - extent) / 2 : clamp(pos, space - extent - SLACK, SLACK);
+    return { k: scale, x: axis(x, M.width * scale, r.w), y: axis(y, M.height * scale, r.h) };
+  }
+  function setView(next) {
+    Object.assign(view, bounded(next));
+    schedule();
+  }
+  function stopMotion() {
+    window.cancelAnimationFrame?.(animation);
+    window.cancelAnimationFrame?.(momentum);
+    animation = momentum = 0;
+  }
+  function updateButtons() {
+    if (zoomOutButton) zoomOutButton.disabled = view.k <= minScale() * 1.002;
+    if (zoomInButton) zoomInButton.disabled = view.k >= MAX_SCALE * 0.998;
   }
   function apply() {
     world.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
@@ -198,6 +231,7 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     svg.style.setProperty("--inv", (1 / view.k).toFixed(4));
     if (far) placeFarLabels();
     placeOverlay();
+    updateButtons();
   }
   /* Far out, label the selected set and then the busiest ones, skipping any
      name that would overlap one already shown. */
@@ -239,13 +273,14 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
   }
   function fitView() {
     const { w, h } = size();
-    const k = clamp(Math.min(w / M.width, h / M.height) * 0.97, MIN_SCALE, MAX_SCALE);
-    return { k, x: (w - M.width * k) / 2, y: (h - M.height * k) / 2 };
+    const k = minScale();
+    return bounded({ k, x: (w - M.width * k) / 2, y: (h - M.height * k) / 2 });
   }
   const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  function animateTo(target) {
-    window.cancelAnimationFrame?.(animation);
-    const finish = () => { Object.assign(view, target); clampView(); apply(); };
+  function animateTo(goal) {
+    stopMotion();
+    const target = bounded(goal);
+    const finish = () => { Object.assign(view, target); apply(); };
     if (reducedMotion() || typeof performance === "undefined") return finish();
     const from = { ...view }, start = performance.now(), duration = 300;
     const step = (now) => {
@@ -259,20 +294,38 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     animation = requestAnimationFrame(step);
   }
   function zoomAt(px, py, factor, animate = false) {
-    const k = clamp(view.k * factor, MIN_SCALE, MAX_SCALE), f = k / view.k;
+    const k = clamp(view.k * factor, minScale(), MAX_SCALE), f = k / view.k;
     const target = { k, x: px - (px - view.x) * f, y: py - (py - view.y) * f };
     pristine = false;
-    if (animate) animateTo(target); else { Object.assign(view, target); clampView(); schedule(); }
+    if (animate) animateTo(target);
+    else { stopMotion(); setView(target); }
   }
-  const zoomCentre = (factor) => { const { w, h } = size(); zoomAt(w / 2, h / 2, factor, true); };
-  function centreOn(id, minScale = 0.95) {
-    const { w, h } = size();
-    const k = Math.max(view.k, minScale);
-    const panelWide = !panel.hidden && w > 700 ? panel.offsetWidth + 24 : 0;
-    const panelTall = !panel.hidden && w <= 700 ? panel.offsetHeight : 0;
+  /* The buttons and keys zoom around the selected set when it is in view,
+     otherwise around the centre of the visible area. */
+  function zoomCentre(factor) {
+    const r = room();
+    let px = r.w / 2, py = r.h / 2;
+    if (selected) {
+      const [x, y] = M.nodes[selected];
+      const sx = view.x + (x + W / 2) * view.k, sy = view.y + (y + H / 2) * view.k;
+      if (sx >= 0 && sx <= r.w && sy >= 0 && sy <= r.h) { px = sx; py = sy; }
+    }
+    zoomAt(px, py, factor, true);
+  }
+  function centreOn(id, readable = 0.95) {
+    const r = room();
+    const k = Math.max(view.k, readable);
     const [x, y] = M.nodes[id];
     pristine = false;
-    animateTo({ k, x: (w - panelWide) / 2 - (x + W / 2) * k, y: (h - panelTall) / 2 - (y + H / 2) * k });
+    animateTo({ k, x: r.w / 2 - (x + W / 2) * k, y: r.h / 2 - (y + H / 2) * k });
+  }
+  /* Keep the selected set out from under the panel. */
+  function reveal(id) {
+    const r = room(), [x, y] = M.nodes[id];
+    const left = view.x + x * view.k, top = view.y + y * view.k;
+    const right = left + W * view.k, bottom = top + H * view.k;
+    if (left < 0 || top < 0 || right > r.w - 8 || bottom > r.h - 8) centreOn(id, view.k);
+    else animateTo(view);
   }
 
   /* ── selection ── */
@@ -301,7 +354,7 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     for (const path of mapEls) path.classList.toggle("is-on", path.dataset.from === id || path.dataset.to === id);
     renderPanel(id, up, down);
     updateLegend();
-    if (centre) centreOn(id); else schedule();
+    if (centre) centreOn(id); else reveal(id);
   }
 
   function clearSelection() {
@@ -311,7 +364,7 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     for (const path of edgeEls) { path.classList.remove("is-on"); path.setAttribute("marker-end", "url(#cat-arrow)"); }
     for (const path of mapEls) path.classList.remove("is-on");
     panel.hidden = true;
-    schedule();
+    animateTo(view);
   }
 
   function showFamily(key) {
@@ -459,15 +512,15 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
       expandButton.textContent = on ? "Close" : "Expand";
     }
     requestAnimationFrame(() => {
+      stopMotion();
       if (pristine) Object.assign(view, fitView());
       else {
         const { w: w2, h: h2 } = size();
-        view.x = w2 / 2 - centre.x * view.k;
-        view.y = h2 / 2 - centre.y * view.k;
+        Object.assign(view, bounded({ k: view.k, x: w2 / 2 - centre.x * view.k, y: h2 / 2 - centre.y * view.k }));
       }
-      clampView();
       apply();
       stage.focus({ preventScroll: true });
+      if (on) flash("Scroll or pinch to zoom · drag to move · Escape to close");
     });
   }
   expandButton?.addEventListener("click", () => setExpanded(!expanded));
@@ -488,6 +541,40 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
   /* ── pointer: drag to pan, pinch to zoom, tap to select ── */
   const pointers = new Map();
   let gesture = null;
+
+  /* A quick drag keeps the map gliding for a moment, slowing down and
+     stopping at the edges. */
+  const samples = [];
+  function track(p) {
+    const t = performance.now();
+    samples.push({ t, x: p.x, y: p.y });
+    while (samples.length > 2 && t - samples[0].t > 100) samples.shift();
+  }
+  function fling() {
+    if (samples.length < 2 || reducedMotion()) return;
+    const a = samples[0], b = samples[samples.length - 1], span = b.t - a.t;
+    if (span <= 0 || performance.now() - b.t > 60) return;
+    let vx = (b.x - a.x) / span, vy = (b.y - a.y) / span;
+    const speed = Math.hypot(vx, vy);
+    if (speed < 0.35) return;
+    if (speed > 2.5) { vx *= 2.5 / speed; vy *= 2.5 / speed; }
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(40, now - last);
+      last = now;
+      const want = { k: view.k, x: view.x + vx * dt, y: view.y + vy * dt };
+      const got = bounded(want);
+      if (Math.abs(got.x - want.x) > 0.5) vx = 0;
+      if (Math.abs(got.y - want.y) > 0.5) vy = 0;
+      Object.assign(view, got);
+      apply();
+      const decay = Math.exp(-dt / 300);
+      vx *= decay;
+      vy *= decay;
+      momentum = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(step) : 0;
+    };
+    momentum = requestAnimationFrame(step);
+  }
   const local = (event) => {
     const rect = stage.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -496,6 +583,8 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     if (event.target.closest?.(".cat-map-panel")) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     try { stage.setPointerCapture?.(event.pointerId); } catch { /* not capturable */ }
+    stopMotion();
+    samples.length = 0;
     pointers.set(event.pointerId, local(event));
     if (pointers.size === 1) {
       const p = local(event);
@@ -521,26 +610,21 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
       gesture.moved = true;
       pristine = false;
       stage.classList.add("is-dragging");
-      view.x = gesture.vx + dx;
-      view.y = gesture.vy + dy;
-      clampView();
-      schedule();
+      track(p);
+      setView({ k: view.k, x: gesture.vx + dx, y: gesture.vy + dy });
     } else if (pointers.size >= 2) {
       const [p, q] = [...pointers.values()];
       const d = Math.hypot(p.x - q.x, p.y - q.y) || 1, mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
-      const k = clamp(gesture.k * d / gesture.d, MIN_SCALE, MAX_SCALE), f = k / gesture.k;
+      const k = clamp(gesture.k * d / gesture.d, minScale(), MAX_SCALE), f = k / gesture.k;
       pristine = false;
-      view.k = k;
-      view.x = mx - (gesture.mx - gesture.vx) * f;
-      view.y = my - (gesture.my - gesture.vy) * f;
-      clampView();
-      schedule();
+      setView({ k, x: mx - (gesture.mx - gesture.vx) * f, y: my - (gesture.my - gesture.vy) * f });
     }
   });
   function release(event, cancelled) {
     if (!pointers.has(event.pointerId)) return;
     pointers.delete(event.pointerId);
     stage.classList.remove("is-dragging");
+    if (gesture?.type === "pan" && gesture.moved && !cancelled && !pointers.size) fling();
     if (gesture?.type === "pan" && !gesture.moved && !cancelled) {
       if (gesture.node) select(gesture.node);
       else if (selected || shownFamily) { if (selected) clearSelection(); if (shownFamily) showFamily(shownFamily); }
@@ -569,25 +653,28 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
   });
   stage.addEventListener("wheel", (event) => {
     if (event.target.closest?.(".cat-map-panel")) return;
-    const zoom = event.ctrlKey || event.metaKey;
-    if (!zoom && !expanded) { flash(`Hold ${isMac ? "⌘" : "Ctrl"} and scroll to zoom the map`); return; }
+    // In the page, a plain wheel scrolls the page; in full window it zooms,
+    // as on any map. A sideways scroll moves the map sideways.
+    const pinch = event.ctrlKey || event.metaKey;
+    if (!pinch && !expanded) { flash(`Hold ${isMac ? "⌘" : "Ctrl"} and scroll to zoom the map`); return; }
     event.preventDefault();
+    stopMotion();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
-    if (zoom) {
-      const p = local(event);
-      zoomAt(p.x, p.y, Math.exp(-event.deltaY * unit * 0.0022));
-    } else {
+    const dx = event.deltaX * unit, dy = event.deltaY * unit;
+    if (!pinch && Math.abs(dx) > Math.abs(dy)) {
       pristine = false;
-      view.x -= event.deltaX * unit;
-      view.y -= event.deltaY * unit;
-      clampView();
-      schedule();
+      setView({ k: view.k, x: view.x - dx, y: view.y });
+      return;
     }
+    // Trackpads send many small steps, a mouse wheel few large ones.
+    const rate = Math.abs(dy) >= 40 ? 0.0022 : pinch ? 0.012 : 0.005;
+    const p = local(event);
+    zoomAt(p.x, p.y, Math.exp(-dy * rate));
   }, { passive: false });
 
   stage.addEventListener("keydown", (event) => {
     if (event.target !== stage) return;
-    const pan = (dx, dy) => { pristine = false; view.x += dx; view.y += dy; clampView(); schedule(); };
+    const pan = (dx, dy) => { stopMotion(); pristine = false; setView({ k: view.k, x: view.x + dx, y: view.y + dy }); };
     const handled = {
       ArrowLeft: () => pan(80, 0), ArrowRight: () => pan(-80, 0),
       ArrowUp: () => pan(0, 80), ArrowDown: () => pan(0, -80),
@@ -639,8 +726,8 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
       const now = `${w}x${h}`;
       if (now === last) return;
       last = now;
-      if (pristine) Object.assign(view, fitView());
-      clampView();
+      stopMotion();
+      Object.assign(view, pristine ? fitView() : bounded(view));
       apply();
     }).observe(stage);
   }

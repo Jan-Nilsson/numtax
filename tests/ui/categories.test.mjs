@@ -1,4 +1,5 @@
-import { loadPage, ok, done, until, junk } from "./setup.mjs";
+import fs from "node:fs";
+import { loadPage, ok, done, until, junk, sleep } from "./setup.mjs";
 import { SETS } from "../../js/sets/registry.js";
 
 const w = await loadPage("categories.html", { hash: "#set=twin-primes", script: "js/interface/categories.js" });
@@ -64,6 +65,27 @@ const before = d.querySelector(".cat-map-world").getAttribute("transform");
 d.querySelector('[data-zoom="in"]').click();
 await until(() => d.querySelector(".cat-map-world").getAttribute("transform") !== before, 2000);
 ok(d.querySelector(".cat-map-world").getAttribute("transform") !== before, "the zoom buttons change the view");
+
+// The map cannot be dragged away: its edges stop at the edges of the stage.
+const transform = () => d.querySelector(".cat-map-world").getAttribute("transform").match(/[-\d.]+/g).map(Number);
+const drag = (dx, dy) => {
+  stage.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 300, clientY: 300 }));
+  stage.dispatchEvent(new w.MouseEvent("pointermove", { bubbles: true, clientX: 300 + dx, clientY: 300 + dy }));
+  stage.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true, clientX: 300 + dx, clientY: 300 + dy }));
+};
+const { map: layout } = JSON.parse(fs.readFileSync(new URL("../../js/categories/data.json", import.meta.url), "utf8"));
+for (let i = 0; i < 8 && transform()[2] < 0.9; i++) { d.querySelector('[data-zoom="in"]').click(); await sleep(450); }
+drag(5000, 5000);
+await until(() => { const [x, y] = transform(); return x <= 41 && y <= 41; }, 2000);
+let [tx, ty, tk] = transform();
+ok(tx <= 41 && ty <= 41, `dragging right and down stops at the top-left corner of the map (${tx}, ${ty}, ${tk})`);
+drag(-20000, -20000);
+await until(() => { const [x, y, k] = transform(); return x + layout.width * k >= 500; }, 2000);
+[tx, ty, tk] = transform();
+ok(tx + layout.width * tk >= 500 && ty + layout.height * tk >= 300, "dragging left and up stops at the bottom-right corner");
+for (let i = 0; i < 12; i++) d.querySelector('[data-zoom="out"]').click();
+await until(() => d.querySelector('[data-zoom="out"]').disabled, 3000);
+ok(d.querySelector('[data-zoom="out"]').disabled, "zooming out stops when the whole map is in view");
 
 d.querySelector(".cat-map-maps").click();
 ok(!d.querySelector(".cat-mmaps").classList.contains("is-hidden") && d.querySelectorAll(".cat-mmap").length >= 10, "correspondences can be shown");
