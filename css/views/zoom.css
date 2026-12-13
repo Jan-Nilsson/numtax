@@ -153,3 +153,12 @@ html.view-zoom-open { overflow: hidden; }
   .view-zoom { width: 100vw; max-height: 100vh; max-height: 100dvh; border-radius: 0; }
   .view-zoom-body { padding: .6rem; }
 }
+
+/* Touch targets */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .polar-expand-btn {
+    width: 2.25rem;
+    height: 2rem;
+  }
+}

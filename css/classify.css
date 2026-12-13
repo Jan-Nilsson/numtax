@@ -14,11 +14,22 @@
 
 /* Prime numbers drawn on the polar plot (angle n, radius sqrt(n)), drawn by
    js/interface/hero-motif.js. It frames the heading and fades out around it. */
-.classify-body > .hero-motif {
+.classify-body > .hero-motif-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: min(900px, 100%);
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.hero-motif-frame > .hero-motif {
   position: absolute;
   top: 0;
   left: 50%;
-  z-index: 0;
   width: min(1400px, 160vw);
   height: 900px;
   transform: translateX(-50%);
@@ -31,10 +42,9 @@
     radial-gradient(ellipse 470px 285px at 50% 40%, transparent 62%, #000 100%),
     radial-gradient(circle 600px at 50% 40%, #000 55%, transparent 100%);
   mask-composite: intersect;
-  transition: opacity 0.5s ease;
 }
 
-.classify-body.has-results > .hero-motif {
+.classify-body.has-results > .hero-motif-frame {
   opacity: 0;
 }
 
@@ -302,6 +312,12 @@
 /* Responsive */
 
 @media (max-width: 600px) {
+  /* On a phone the frame is narrower than the empty centre of the motif, so
+     only a few stray dots would show. */
+  .classify-body > .hero-motif-frame {
+    display: none;
+  }
+
   .classify-body .classify-page {
     width: calc(100% - 2rem);
     padding-top: 4.5rem;
@@ -343,5 +359,13 @@
   .classify-page .submit-btn,
   .classify-page .example-btn {
     transition: none;
+  }
+}
+
+/* Touch targets */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .classify-page .example-btn {
+    min-height: 2.25rem;
   }
 }

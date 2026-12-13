@@ -628,3 +628,22 @@
   text-transform: uppercase;
 }
 .set-relation-proof:hover { color: var(--accent); border-color: var(--accent); }
+
+/* The arrow that opens the page of a set is a small target: on a touch
+   screen it gets a larger area without moving. */
+@media (pointer: coarse) {
+  .set-permalink {
+    padding: 0.6rem 0.5rem;
+    margin: -0.6rem -0.35rem;
+  }
+}
+
+/* On the narrowest phones a long category label wraps instead of widening the
+   card (and with it the page). */
+@media (max-width: 400px) {
+  .set-category {
+    max-width: 100%;
+    border-radius: 0.8rem;
+    white-space: normal;
+  }
+}

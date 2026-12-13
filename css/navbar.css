@@ -284,3 +284,13 @@ main:focus {
     transition-duration: 0.01ms;
   }
 }
+
+/* Touch targets */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .site-nav__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+}

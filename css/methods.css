@@ -838,3 +838,11 @@
     transition: none;
   }
 }
+
+/* Touch targets */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .methods-page .methods-toggle {
+    min-height: 2.25rem;
+  }
+}

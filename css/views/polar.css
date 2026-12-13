@@ -314,3 +314,17 @@
     min-height: 120px;
   }
 }
+
+/* Touch targets */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .polar-exhaustive-btn {
+    min-height: 2rem;
+    padding-inline: 0.7rem;
+  }
+
+  .polar-range-input,
+  .polar-range-apply {
+    min-height: 2.25rem;
+  }
+}

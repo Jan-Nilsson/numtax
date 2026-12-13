@@ -68,6 +68,20 @@ async function ensureMathSupport() {
   }
 }
 
+// Inline math cannot break inside a list of numbers, so a long one (the first
+// terms of a sequence) would widen the whole page on a phone. A break is
+// allowed after each comma of such a list.
+function allowBreaks(segment) {
+  const match = /^\\\(([\s\S]*)\\\)$/.exec(segment);
+
+  // Short lists fit on any line.
+  if (!match || match[1].length < 30 || !/^(?:[\d.\s]|,|\\,|\\ |\\!|\\dots|\\ldots|\\cdots)+$/.test(match[1])) {
+    return segment;
+  }
+
+  return `\\(${match[1].replace(/(?<!\\),/g, ",\\allowbreak ")}\\)`;
+}
+
 function renderInline(markdown) {
   // Protect LaTeX from Markdown emphasis transformations. The formulas are replaced by
   // placeholders first, so that emphasis may contain a formula (**the set \(A\)**).
@@ -75,7 +89,7 @@ function renderInline(markdown) {
 
   const text = String(markdown).replace(
     /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$)/g,
-    (segment) => `\uE000${math.push(segment) - 1}\uE001`
+    (segment) => `\uE000${math.push(allowBreaks(segment)) - 1}\uE001`
   );
 
   let html = escapeHTML(text);

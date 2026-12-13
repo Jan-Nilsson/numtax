@@ -110,8 +110,16 @@ function start() {
 
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-motif';
-  canvas.setAttribute('aria-hidden', 'true');
-  host.prepend(canvas);
+
+  // The canvas is wider than a phone or a tablet. It lives in a frame that
+  // clips it: clipping the page itself does not stop mobile browsers from
+  // scrolling sideways, and a canvas taller than a short page would let the
+  // page scroll below its footer.
+  const frame = document.createElement('div');
+  frame.className = 'hero-motif-frame';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.append(canvas);
+  host.prepend(frame);
 
   let animation = null;
 

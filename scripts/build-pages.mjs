@@ -114,6 +114,8 @@ function shell({ title, description, section, stylesheet, main }) {
   <div id="navbar-container"></div>
 
 ${main}
+
+  <div id="footer-container"></div>
 </body>
 </html>
 `;

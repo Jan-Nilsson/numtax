@@ -448,3 +448,16 @@ body {
   background: var(--accent);
   color: var(--bg);
 }
+
+/* Touch targets: the tags and the names in the table are the main controls of
+   the classifier. */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .match-trigger {
+    min-height: 2.25rem;
+  }
+
+  .set-name-btn {
+    min-height: 2rem;
+  }
+}

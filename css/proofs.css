@@ -504,3 +504,11 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
   .proofs-tools { grid-template-columns: 1fr; }
   .proofs-legend > div { grid-template-columns: 1fr; }
 }
+
+/* Touch targets */
+
+@media (max-width: 600px), (pointer: coarse) {
+  .proofs-toggle-all {
+    min-height: 2.25rem;
+  }
+}

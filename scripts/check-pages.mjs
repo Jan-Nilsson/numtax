@@ -52,6 +52,9 @@ if (!manifest) {
     if (!/<title>[^<]+ — Numtax<\/title>/.test(html)) fail(`${file}: no title`);
     if (!/<meta name="description" content="[^"]+">/.test(html)) fail(`${file}: no description`);
     if (html.includes("katex-error")) fail(`${file}: a formula did not typeset`);
+    for (const id of ["navbar-container", "footer-container"]) {
+      if (!html.includes(`id="${id}"`)) fail(`${file}: no #${id}`);
+    }
 
     const text = html.replace(/<span class="katex-mathml">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, " ");
     if (/\*\*|\\\(|\\\[|\$\$/.test(text)) fail(`${file}: markup that was not interpreted`);
