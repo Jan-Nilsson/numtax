@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { root, MANIFEST, inputHash, readManifest } from "./lib/pages.mjs";
+import { root, MANIFEST, BUNDLE, bundleContent, inputHash, readManifest } from "./lib/pages.mjs";
 
 const problems = [];
 const fail = (message) => problems.push(message);
@@ -17,6 +17,14 @@ const { PROOFS } = await import(pathToFileURL(path.join(root, "js/proofs/registr
 const { SETS } = await import(pathToFileURL(path.join(root, "js/sets/registry.js")).href);
 
 const manifest = readManifest();
+
+{
+  const file = path.join(root, BUNDLE);
+  if (!fs.existsSync(file)) fail(`${BUNDLE} is missing: run \`npm run build\``);
+  else if (fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n") !== bundleContent(PROOFS)) {
+    fail(`${BUNDLE} does not match the proof documents: run \`npm run build\``);
+  }
+}
 
 if (!manifest) {
   fail(`${MANIFEST} is missing: run \`npm run build\``);

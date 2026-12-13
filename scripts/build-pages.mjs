@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { root, MANIFEST, inputHash, readManifest } from "./lib/pages.mjs";
+import { root, MANIFEST, BUNDLE, bundleContent, inputHash, readManifest } from "./lib/pages.mjs";
 
 let JSDOM;
 try {
@@ -58,7 +58,7 @@ async function renderPage(file, script, ready) {
   w.fetch = async (url) => {
     const target = path.join(root, decodeURIComponent(new URL(url).pathname));
     return fs.existsSync(target)
-      ? { ok: true, status: 200, text: async () => fs.readFileSync(target, "utf8") }
+      ? { ok: true, status: 200, text: async () => fs.readFileSync(target, "utf8"), json: async () => JSON.parse(fs.readFileSync(target, "utf8")) }
       : { ok: false, status: 404 };
   };
 
@@ -142,12 +142,12 @@ function retarget(root_) {
 
 /* ───────────── proofs ───────────── */
 
-function demoteHeadings(html) {
-  // The page has its own h1: the headings of the document start one level lower.
+function promoteHeadings(html) {
+  // In the list the card title is an h2 and the document starts at h3; here
+  // the title is the h1, so the document starts at h2.
   return html
-    .replace(/<(\/?)h3>/g, "<$1h4>")
-    .replace(/<(\/?)h2>/g, "<$1h3>")
-    .replace(/<(\/?)h1>/g, "<$1h2>");
+    .replace(/<(\/?)h3>/g, "<$1h2>")
+    .replace(/<(\/?)h4>/g, "<$1h3>");
 }
 
 function proofPage(proof, card) {
@@ -158,11 +158,7 @@ function proofPage(proof, card) {
   const related = pick(".proofs-related")?.cloneNode(true);
   if (related) retarget(related);
 
-  // The document opens with its title, which the page heading already shows.
-  const title = escapeHtml(proof.title).replace(/&#39;/g, "'");
-  const body = demoteHeadings(pick(".proofs-markdown").innerHTML)
-    .replace(/^<h2>([\s\S]*?)<\/h2>\s*/, (heading, text) =>
-      text.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'") === title ? "" : heading);
+  const body = promoteHeadings(pick(".proofs-markdown").innerHTML);
 
   const main = `  <main class="proofs-page page-single">
     <nav class="page-crumbs" aria-label="Breadcrumb">
@@ -246,6 +242,10 @@ function setPage(set, card) {
 
 /* ───────────── build ───────────── */
 
+// The Proofs page reads this bundle, so it is written before the page runs.
+fs.mkdirSync(path.dirname(path.join(root, BUNDLE)), { recursive: true });
+fs.writeFileSync(path.join(root, BUNDLE), bundleContent(PROOFS));
+
 const outputs = new Map(); // path (relative, forward slashes) -> html
 
 for (const proof of PROOFS) {
@@ -256,9 +256,12 @@ for (const proof of PROOFS) {
   const doc = await renderPage("proofs.html", "js/interface/proofs.js", (d) =>
     d.querySelectorAll("#proofs-list details.proofs-card").length === PROOFS.length || d.querySelector(".proofs-error"));
 
+  // The list renders a card's body when it is opened: open them all.
+  doc.getElementById("proofs-toggle-all").click();
+
   for (const proof of PROOFS) {
     const card = doc.getElementById(proof.id);
-    if (!card || card.querySelector(".proofs-error") || !card.querySelector(".proofs-markdown")) {
+    if (!card || card.querySelector(".proofs-error") || !card.querySelector(".proofs-markdown")?.children.length) {
       throw new Error(`proof ${proof.id}: the card could not be rendered`);
     }
     outputs.set(`proofs/${proof.id}/index.html`, proofPage(proof, card));

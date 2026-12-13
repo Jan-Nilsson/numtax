@@ -278,7 +278,9 @@ function renderMarkdown(markdown) {
       flushList();
       flushQuote();
 
-      const level = heading[1].length;
+      // The page title is the h1 and the card title an h2, so the headings
+      // of a document start at h3.
+      const level = heading[1].length + 1;
 
       output.push(
         `<h${level}>${renderInline(heading[2])}</h${level}>`
@@ -400,6 +402,29 @@ function makeReferences(references) {
   return section;
 }
 
+// A document opens with its own title ("# ..."), which the card already
+// shows as its heading.
+function stripTitle(markdown) {
+  return String(markdown).replace(/^\s*#[ \t]+[^\n]*\n?/, "");
+}
+
+// The body of a card (Markdown and formulas) is built the first time the
+// card is opened: with 100 statements, rendering every formula up front
+// produced more than 100,000 elements.
+function renderCardBody(article) {
+  if (article.dataset.rendered) return;
+
+  const content = article.querySelector(".proofs-markdown");
+  if (!content) return;
+
+  article.dataset.rendered = "true";
+  content.innerHTML = renderMarkdown(stripTitle(content.__markdown ?? ""));
+  delete content.__markdown;
+
+  // Crucial: render the LaTeX after the Markdown HTML exists.
+  renderMath(content);
+}
+
 function makeCard(proof, markdown, open) {
   const article = document.createElement("details");
   article.className = "proofs-card";
@@ -441,10 +466,7 @@ function makeCard(proof, markdown, open) {
 
   const content = document.createElement("div");
   content.className = "proofs-markdown";
-  content.innerHTML = renderMarkdown(markdown);
-
-  // Crucial: render the LaTeX after the Markdown HTML exists.
-  renderMath(content);
+  content.__markdown = markdown;
 
   article.append(header);
 
@@ -507,6 +529,21 @@ function showMessage(
   element.textContent = message;
 
   list.appendChild(element);
+}
+
+// All the documents in one file, written by `npm run build`. If it cannot be
+// read, each document is fetched on its own.
+const BUNDLE = "js/generated/proof-documents.json";
+
+async function loadBundle() {
+  try {
+    const response = await fetch(new URL(BUNDLE, document.baseURI).href);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.warn("Numtax Proofs: the bundle of documents could not be loaded.", error);
+    return null;
+  }
 }
 
 async function loadProofDocument(proof) {
@@ -616,9 +653,9 @@ function renderProofList(proofs) {
     }
 
     // A short list opens by itself; a long one stays collapsed.
-    list.appendChild(
-      makeCard(proof, proof.markdown, filtered.length <= 2)
-    );
+    const card = makeCard(proof, proof.markdown, filtered.length <= 2);
+    list.appendChild(card);
+    if (card.open) renderCardBody(card);
   }
 
   updateToggleAll();
@@ -676,6 +713,7 @@ function showProofFromHash() {
   if (!card || !card.matches("details.proofs-card")) return;
 
   card.open = true;
+  renderCardBody(card);
   card.scrollIntoView({ block: "start" });
   updateToggleAll();
 }
@@ -713,8 +751,14 @@ async function initializeProofs() {
   // Load KaTeX before rendering the Markdown documents.
   await ensureMathSupport();
 
+  const bundle = await loadBundle();
+
   const proofs = await Promise.all(
-    PROOFS.map(loadProofDocument)
+    PROOFS.map((proof) =>
+      typeof bundle?.[proof.id] === "string"
+        ? { ...proof, markdown: bundle[proof.id], loadError: false }
+        : loadProofDocument(proof)
+    )
   );
 
   searchInput.addEventListener("input", () => {
@@ -737,13 +781,17 @@ async function initializeProofs() {
 
       for (const card of list.querySelectorAll("details.proofs-card")) {
         card.open = open;
+        if (open) renderCardBody(card);
       }
 
       updateToggleAll();
     });
   }
 
-  list.addEventListener("toggle", updateToggleAll, true);
+  list.addEventListener("toggle", (event) => {
+    if (event.target.open) renderCardBody(event.target);
+    updateToggleAll();
+  }, true);
   window.addEventListener("hashchange", showProofFromHash);
 
   renderProofList(proofs);

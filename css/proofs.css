@@ -212,9 +212,8 @@
 .proofs-markdown > :first-child { margin-top: 0; }
 .proofs-markdown > :last-child { margin-bottom: 0; }
 
-.proofs-markdown h1,
-.proofs-markdown h2,
-.proofs-markdown h3 {
+.proofs-markdown h3,
+.proofs-markdown h4 {
   margin: 1.45rem 0 0.55rem;
   color: var(--fg);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
@@ -222,9 +221,8 @@
   line-height: 1.45;
 }
 
-.proofs-markdown h1 { font-size: 1rem; }
-.proofs-markdown h2 { font-size: 0.88rem; }
-.proofs-markdown h3 { font-size: 0.8rem; }
+.proofs-markdown h3 { font-size: 0.88rem; }
+.proofs-markdown h4 { font-size: 0.8rem; }
 .proofs-markdown p { margin: 0.65rem 0; }
 .proofs-markdown ol,
 .proofs-markdown ul { padding-left: 1.4rem; }
