@@ -63,36 +63,43 @@
 
 
     <section class="proofs-tools" aria-label="Filter proofs">
-      <label class="proofs-search-label proofs-search-wide" for="proof-search">Search statements</label>
-      <input id="proof-search" class="proofs-search proofs-search-wide" type="search"
-        placeholder="Search by title, set, author or idea…" autocomplete="off">
+      <div class="proofs-field proofs-field-wide">
+        <label class="proofs-search-label" for="proof-search">Search statements</label>
+        <input id="proof-search" class="proofs-search" type="search"
+          placeholder="Search by title, set, author or idea…" autocomplete="off">
+      </div>
 
-      <label class="proofs-search-label" for="proof-status">Status</label>
-      <label class="proofs-search-label" for="proof-kind">Statement</label>
-      <label class="proofs-search-label" for="proof-family">Family</label>
+      <div class="proofs-field">
+        <label class="proofs-search-label" for="proof-status">Status</label>
+        <select id="proof-status" class="proofs-select">
+          <option value="all">Any status</option>
+          <option value="proved">Proved here</option>
+          <option value="proved-external">Proved in the literature</option>
+          <option value="open">Open</option>
+        </select>
+      </div>
 
-      <select id="proof-status" class="proofs-select">
-        <option value="all">Any status</option>
-        <option value="proved">Proved here</option>
-        <option value="proved-external">Proved in the literature</option>
-        <option value="open">Open</option>
-      </select>
+      <div class="proofs-field">
+        <label class="proofs-search-label" for="proof-kind">Statement</label>
+        <select id="proof-kind" class="proofs-select">
+          <option value="all">Any statement</option>
+          <option value="infinite">Infinitude</option>
+          <option value="finite">Finiteness</option>
+          <option value="count">Exact count</option>
+          <option value="density">Density</option>
+          <option value="inclusion">Inclusion</option>
+          <option value="intersection">Intersection</option>
+          <option value="equinumerous">Equal cardinality</option>
+          <option value="structure">Structure</option>
+        </select>
+      </div>
 
-      <select id="proof-kind" class="proofs-select">
-        <option value="all">Any statement</option>
-        <option value="infinite">Infinitude</option>
-        <option value="finite">Finiteness</option>
-        <option value="count">Exact count</option>
-        <option value="density">Density</option>
-        <option value="inclusion">Inclusion</option>
-        <option value="intersection">Intersection</option>
-        <option value="equinumerous">Equal cardinality</option>
-        <option value="structure">Structure</option>
-      </select>
-
-      <select id="proof-family" class="proofs-select">
-        <option value="all">All families</option>
-      </select>
+      <div class="proofs-field">
+        <label class="proofs-search-label" for="proof-family">Family</label>
+        <select id="proof-family" class="proofs-select">
+          <option value="all">All families</option>
+        </select>
+      </div>
     </section>
 
     <div class="proofs-results-line">

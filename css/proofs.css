@@ -62,7 +62,15 @@
   text-transform: uppercase;
 }
 
-.proofs-search-wide { grid-column: 1 / -1; }
+/* A label with its control. The search spans the whole row. */
+.proofs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.proofs-field-wide { grid-column: 1 / -1; }
 
 .proofs-search,
 .proofs-select {
@@ -310,13 +318,6 @@
 
 @media (max-width: 600px) {
   .proofs-page { padding: 2rem 1rem 4rem; }
-  .proofs-tools { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-  .proofs-search-label[for="proof-search"],
-  .proofs-search-label[for="proof-family"] { grid-column: 1; }
-  .proofs-search-label[for="proof-search"] { grid-row: 1; }
-  .proofs-search { grid-row: 2; }
-  .proofs-search-label[for="proof-family"] { grid-row: 3; margin-top: 0.35rem; }
-  .proofs-select { grid-row: 4; }
   .proofs-card { padding: 0.9rem; }
   .proofs-results-line { align-items: flex-start; flex-direction: column; }
 }
@@ -450,6 +451,7 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
 
 .proofs-summary {
   margin: 0;
+  text-wrap: balance;
   color: var(--fg-muted);
   font-family: var(--mono, 'IBM Plex Mono', monospace);
   font-size: 0.65rem;
@@ -500,8 +502,13 @@ details.proofs-card[open] .proofs-card-heading h2::before { transform: rotate(90
 
 .proofs-references a { color: var(--accent); }
 
+/* The three selects need about 210px each for "Proved in the literature": below
+   that they stack. */
+@media (max-width: 760px) {
+  .proofs-tools { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+
 @media (max-width: 640px) {
-  .proofs-tools { grid-template-columns: 1fr; }
   .proofs-legend > div { grid-template-columns: 1fr; }
 }
 
