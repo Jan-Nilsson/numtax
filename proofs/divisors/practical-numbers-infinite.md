@@ -28,7 +28,7 @@ A positive integer \(n\) is **practical** if every integer \(m\) with \(1\le m\l
 *Application.* Let \(n=2^{a_1}3^{a_2}\cdots p_k^{a_k}\) with all \(a_i\ge1\). The number \(2^{a_1}\) is strongly practical by (1). Suppose \(n_{i-1}=2^{a_1}\cdots p_{i-1}^{a_{i-1}}\) is strongly practical. Since each \(a_j\ge 1\), \(\sigma(n_{i-1})\ge\prod_{j<i}(1+p_j)\). We claim \(p_i\le\sigma(n_{i-1})+1\):
 
 - for \(i=2\), \(p_2=3\le\sigma(2^{a_1})+1=2^{a_1+1}\), true because \(a_1\ge1\);
-- for \(i\ge3\), \(\prod_{j<i}(1+p_j)\ge(1+2)(1+p_{i-1})>2p_{i-1}>p_i\) by Bertrand's postulate.
+- for \(i\ge3\), \(\prod_{j<i}(1+p_j)\ge(1+2)(1+p_{i-1})>2p_{i-1}>p_i\) by Bertrand's postulate: for every \(m\ge1\) there is a prime \(q\) with \(m<q\le2m\), so with \(m=p_{i-1}\) we get \(p_i\le2p_{i-1}\), and equality is impossible because \(2p_{i-1}\) is even and larger than \(2\). Bertrand's postulate is quoted here, not proved (Chebyshev, 1852; a short elementary proof is due to Erdős, 1932).
 
 The lemma then gives that \(n_i\) is strongly practical, and by induction so is \(n\). The highly composite and superabundant numbers have this shape (see their statement), so they are practical. \(\square\)
 

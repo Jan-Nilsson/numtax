@@ -2138,7 +2138,7 @@ const DENSITY = {
 
   "disarium-numbers": zero("Finite set: fewer than 23 digits in base 10"),
   "dudeney-numbers": zero("Finite set: the digit sum is at most 9 per digit"),
-  "factorions": zero("Finite set: n is smaller than the sum of the digit factorials once it has 8 digits"),
+  "factorions": zero("Finite set: from 8 digits on, n is larger than the sum of the factorials of its digits"),
   "harshad-numbers": zero("De Koninck–Doyon–Kátai (2003) and Mauduit–Pomerance–Sárközy (2005): about c·x/ln x members up to x"),
   "evil-numbers": {
     value: "\\dfrac{1}{2}", approx: 0.5, status: "proven", kind: "natural",

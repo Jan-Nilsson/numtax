@@ -12,4 +12,4 @@ A **Mersenne prime** is a prime of the form \(2^p-1\). It is not known whether t
 
 ## Status in Numtax
 
-Open. The cardinality of the Mersenne primes, of the Wagstaff primes' analogue, and of the even perfect numbers all stand or fall together.
+Open. The Mersenne primes and the even perfect numbers have the same cardinality, so they are finite or infinite together. The Wagstaff primes \((2^q+1)/3\) are an analogous family with the same restriction to prime exponents, but no equivalence with the Mersenne primes is known: their infinitude is a separate open question.

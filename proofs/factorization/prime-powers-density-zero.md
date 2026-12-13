@@ -18,4 +18,4 @@ A **prime power** is a number \(p^k\) with \(p\) prime and \(k\ge 1\). There are
 
 ## Remark
 
-The powers of a fixed prime are the sparsest part: there are only \(\lfloor\log_p x\rfloor\) powers of \(p\) up to \(x\). Prime powers are exactly the numbers with exactly one distinct prime factor, so every power of two, three or five is a prime power, but a power of ten is not (it has the two prime factors \(2\) and \(5\)).
+The powers of a fixed prime are the sparsest part: there are only \(\lfloor\log_p x\rfloor\) powers of \(p\) up to \(x\). Prime powers are exactly the numbers with exactly one distinct prime factor, so every power of two, three or five with a positive exponent is a prime power (\(1=2^0\) is not), but a power of ten is not (it has the two prime factors \(2\) and \(5\)).

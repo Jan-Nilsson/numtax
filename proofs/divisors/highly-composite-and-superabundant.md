@@ -36,6 +36,6 @@ The right-hand side is \(x^{o(1)}\), so divided by \(x\) it tends to \(0\). \(\s
 
 ## Remarks
 
-- **The two sets are different.** \(7560=2^3\cdot3^3\cdot5\cdot7\) is highly composite but not superabundant, and \(1163962800\) is superabundant but not highly composite. Numtax therefore states no inclusion between them. Up to \(2^{53}-1\) there are \(134\) highly composite and \(93\) superabundant numbers.
+- **The two sets are different.** \(7560=2^3\cdot3^3\cdot5\cdot7\) is highly composite but not superabundant, and \(1163962800\) is superabundant but not highly composite. Numtax therefore states no inclusion between them. Up to \(2^{53}-1\) there are \(135\) highly composite and \(94\) superabundant numbers, counting \(1\) in both.
 - **Sharper results.** Erdős (1944) showed that the number \(Q(x)\) of highly composite numbers up to \(x\) satisfies \(Q(x)\ge(\ln x)^{1+c}\), and Nicolas (1971) that \(Q(x)\le(\ln x)^{c'}\). Alaoglu and Erdős (1944) and Erdős and Nicolas (1975) studied the superabundant numbers.
 - **Both sets lie inside the practical numbers**, see the statement on practical numbers.

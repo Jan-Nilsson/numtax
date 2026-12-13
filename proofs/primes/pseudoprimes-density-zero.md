@@ -12,7 +12,7 @@ Erdős (1950) proved that
 P(x)<x\exp\!\left(-c\,(\ln x)^{1/4}\right)
 \]
 
-for a constant \(c>0\) and all large \(x\), and in 1956 he sharpened this to \(P(x)<x\exp(-c\,\ln x\ln\ln\ln x/\ln\ln x)\) and proved the same bound for \(C(x)\). Pomerance (1981) improved it further, to \(P(x)\le x\,L(x)^{-1/2}\) with \(L(x)=\exp(\ln x\ln\ln\ln x/\ln\ln x)\). Since \(L(x)\to\infty\), the density is \(0\).
+for a constant \(c>0\) and all large \(x\), and in 1956 he sharpened this to \(P(x)<x\exp\bigl(-c\sqrt{\ln x\ln\ln x}\bigr)\) and proved the stronger bound \(C(x)<x\exp(-c\,\ln x\ln\ln\ln x/\ln\ln x)\) for the Carmichael numbers. Pomerance (1981) obtained a bound of that strength for all pseudoprimes, \(P(x)\le x\,L(x)^{-1/2}\) with \(L(x)=\exp(\ln x\ln\ln\ln x/\ln\ln x)\). Since \(L(x)\to\infty\), the density is \(0\).
 
 The inclusion \(C(x)\le P(x)\) holds because every Carmichael number is a pseudoprime to base 2 (see Korselt's criterion in this library), so the bound for \(P(x)\) already gives the density of the Carmichael numbers.
 
