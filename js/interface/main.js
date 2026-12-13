@@ -44,7 +44,15 @@ async function loadSetLinks() {
   }
 }
 
-function buildPopover(property) {
+// Each popover has its own id, so that its button can point at it.
+let popoverCount = 0;
+
+function nextPopoverId() {
+  popoverCount += 1;
+  return `popover-${popoverCount}`;
+}
+
+function buildPopover(property, id) {
   const setId = setIdByKey.get(property.key);
   const link = setId
     ? `<a class="popover-link" href="sets.html#${encodeURIComponent(setId)}">` +
@@ -52,7 +60,7 @@ function buildPopover(property) {
     : '';
 
   return `
-    <div class="popover">
+    <div class="popover" id="${id}">
       <div class="popover-formula">${renderFormula(property.formula)}</div>
       <p class="popover-desc">${escapeHtml(property.description)}</p>
       ${link}
@@ -75,12 +83,15 @@ function buildMatchTags(rows, number) {
 
   for (const row of matches) {
     const family = FAMILY_REGISTRY[row.property.family];
+    const id = nextPopoverId();
 
     html += `
-      <li class="match-tag" tabindex="0" role="button" aria-expanded="false" aria-haspopup="true">
-        <span class="match-category">${escapeHtml(family.label)}</span>
-        <span class="match-name">${escapeHtml(row.property.label)}</span>
-        ${buildPopover(row.property)}
+      <li class="match-tag">
+        <button class="popover-trigger match-trigger" type="button" aria-expanded="false" aria-controls="${id}">
+          <span class="match-category">${escapeHtml(family.label)}</span>
+          <span class="match-name">${escapeHtml(row.property.label)}</span>
+        </button>
+        ${buildPopover(row.property, id)}
       </li>`;
   }
 
@@ -135,12 +146,14 @@ function buildFullTable(rows) {
               ? '–'
               : escapeHtml(row.result);
 
+        const id = nextPopoverId();
+
         html += `
           <tr class="${state}">
             <td>
-              <span class="set-name-wrap" tabindex="0" role="button" aria-expanded="false" aria-haspopup="true">
-                ${escapeHtml(row.property.label)}
-                ${buildPopover(row.property)}
+              <span class="set-name-wrap">
+                <button class="popover-trigger set-name-btn" type="button" aria-expanded="false" aria-controls="${id}">${escapeHtml(row.property.label)}</button>
+                ${buildPopover(row.property, id)}
               </span>
             </td>
             <td>${value}</td>
@@ -274,12 +287,22 @@ function buildProfile(profile) {
     </section>`;
 }
 
-function closeAllPopovers() {
+// A popover is a disclosure: a real button shows and hides the panel that
+// follows it, so keyboard users reach the panel's link with the next Tab.
+// With restoreFocus, focus that is inside the closing popover goes back to
+// its button instead of being lost.
+function closeAllPopovers({ restoreFocus = false } = {}) {
   document
     .querySelectorAll('.match-tag.open, .set-name-wrap.open')
-    .forEach(trigger => {
-      trigger.classList.remove('open');
-      trigger.setAttribute('aria-expanded', 'false');
+    .forEach(wrap => {
+      const button = wrap.querySelector('.popover-trigger');
+
+      if (restoreFocus && wrap.contains(document.activeElement)) {
+        button.focus();
+      }
+
+      wrap.classList.remove('open');
+      button.setAttribute('aria-expanded', 'false');
     });
 
   if (activeScrollCleanup) {
@@ -353,22 +376,13 @@ function placePopover(trigger) {
   )}px`;
 }
 
-function openPopover(trigger) {
+function openPopover(wrap) {
   closeAllPopovers();
 
-  trigger.classList.add('open');
-  trigger.setAttribute('aria-expanded', 'true');
+  wrap.classList.add('open');
+  wrap.querySelector('.popover-trigger').setAttribute('aria-expanded', 'true');
 
-  const popover = trigger.querySelector('.popover');
-  if (!popover) return;
-
-  popover.setAttribute('role', 'tooltip');
-
-  const id = `popover-${Math.random().toString(36).slice(2)}`;
-  popover.id = id;
-  trigger.setAttribute('aria-describedby', id);
-
-  const update = () => placePopover(trigger);
+  const update = () => placePopover(wrap);
 
   update();
   window.addEventListener('scroll', update, { passive: true });
@@ -394,44 +408,37 @@ function handleTriggerClick(event) {
   // A click on the link inside a popover just follows the link.
   if (event.target.closest('a')) return;
 
-  const trigger = event.target.closest(
-    '.match-tag, .set-name-wrap'
-  );
+  // A click elsewhere in the popover keeps it open, so its text can be selected.
+  if (event.target.closest('.popover')) {
+    event.stopPropagation();
+    return;
+  }
 
-  if (!trigger) return;
+  const button = event.target.closest('.popover-trigger');
+
+  if (!button) return;
 
   event.stopPropagation();
 
-  const wasOpen = trigger.classList.contains('open');
+  const wrap = button.closest('.match-tag, .set-name-wrap');
+  const wasOpen = wrap.classList.contains('open');
 
   closeAllPopovers();
 
   if (!wasOpen) {
-    openPopover(trigger);
+    openPopover(wrap);
   }
 }
 
-function handleTriggerKeydown(event) {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
+// Tabbing out of an open popover closes it. Focus that simply disappears
+// (a click on the popover's text) leaves it open.
+function handleFocusOut(event) {
+  const wrap = event.target.closest('.match-tag, .set-name-wrap');
 
-  // The link inside a popover keeps its own keyboard behaviour.
-  if (event.target.closest('a')) return;
+  if (!wrap || !wrap.classList.contains('open')) return;
 
-  const trigger = event.target.closest(
-    '.match-tag, .set-name-wrap'
-  );
-
-  if (!trigger) return;
-
-  event.preventDefault();
-  event.stopPropagation();
-
-  const wasOpen = trigger.classList.contains('open');
-
-  closeAllPopovers();
-
-  if (!wasOpen) {
-    openPopover(trigger);
+  if (event.relatedTarget && !wrap.contains(event.relatedTarget)) {
+    closeAllPopovers();
   }
 }
 
@@ -453,16 +460,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  document.addEventListener('click', closeAllPopovers);
+  document.addEventListener('click', () => closeAllPopovers());
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      closeAllPopovers();
+      closeAllPopovers({ restoreFocus: true });
     }
   });
 
   results.addEventListener('click', handleTriggerClick);
-  results.addEventListener('keydown', handleTriggerKeydown);
+  results.addEventListener('focusout', handleFocusOut);
 
   // The address bar always names the number on screen (?n=727), so a result
   // can be bookmarked or shared. With no number it goes back to the bare page.

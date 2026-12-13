@@ -197,8 +197,12 @@ body {
 .results-heading { font-family: var(--mono); font-size: .7rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-muted); margin-bottom: 1rem; }
 .results-number { color: var(--accent); }
 .match-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.match-tag { display: inline-flex; align-items: center; gap: .4rem; background: var(--yes-dim); border: 1px solid var(--yes-border); border-radius: 99px; padding: .3em .85em; font-size: .78rem; transition: background .15s; position: relative; cursor: pointer; }
+.match-tag { display: inline-flex; background: var(--yes-dim); border: 1px solid var(--yes-border); border-radius: 99px; font-size: .78rem; transition: background .15s; position: relative; }
 .match-tag:hover { background: var(--yes-hover); }
+
+/* The trigger of a popover is a real button that looks like its container. */
+.popover-trigger { display: inline-flex; align-items: center; gap: .4rem; margin: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.match-trigger { padding: .3em .85em; border-radius: 99px; }
 .match-category { font-family: var(--mono); font-size: .65rem; color: var(--fg-muted); letter-spacing: .06em; }
 .match-name { color: var(--yes); font-weight: 500; }
 .no-matches { font-size: .85rem; color: var(--fg-muted); font-style: italic; }
@@ -250,10 +254,11 @@ body {
 .row-error td:last-child { font-family: var(--mono); font-size: .75rem; color: var(--error); }
 
 /* ── Popover trigger (table) ── */
-.set-name-wrap { display: inline-flex; align-items: center; gap: .4em; cursor: pointer; position: relative; }
-.set-name-wrap::after { content: '?'; font-size: 0.65rem; font-family: var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 50%; width: 1.3em; height: 1.3em; display: inline-flex; align-items: center; justify-content: center; opacity: .45; transition: opacity .15s, border-color .15s, color .15s; flex-shrink: 0; line-height: 1; }
-.set-name-wrap:hover::after,
-.set-name-wrap.open::after { opacity: 1; border-color: var(--accent); color: var(--accent); }
+.set-name-wrap { display: inline-flex; position: relative; }
+.set-name-btn { gap: .4em; }
+.set-name-btn::after { content: '?'; font-size: 0.65rem; font-family: var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 50%; width: 1.3em; height: 1.3em; display: inline-flex; align-items: center; justify-content: center; opacity: .45; transition: opacity .15s, border-color .15s, color .15s; flex-shrink: 0; line-height: 1; }
+.set-name-btn:hover::after,
+.set-name-wrap.open .set-name-btn::after { opacity: 1; border-color: var(--accent); color: var(--accent); }
 
 /* ── Popover ── */
 .popover {
@@ -365,12 +370,13 @@ body {
   transform: none;
 }
 
-.match-tag:focus-visible,
-.set-name-wrap:focus-visible {
+.popover-trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 3px;
 }
+
+.match-trigger:focus-visible { border-radius: 99px; }
 
 /* Respect the reduced-motion preference everywhere, including the pages
    that do not define their own rule. */
