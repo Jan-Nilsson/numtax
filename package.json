@@ -6,7 +6,7 @@
   "scripts": {
     "start": "npx serve .",
     "check": "node scripts/check-site.mjs && node scripts/check-proofs.mjs && node scripts/check-pages.mjs && node scripts/check-methods.mjs && node scripts/check-explain.mjs && node scripts/check-profile.mjs && node scripts/check-notable.mjs",
-    "test": "npm run check && node scripts/check-oracle.mjs && node scripts/check-sets.mjs && node scripts/check-notable.mjs --full",
+    "test": "npm run check && node scripts/check-oracle.mjs && node scripts/check-sets.mjs && node scripts/check-categories.mjs && node scripts/check-notable.mjs --full",
     "build": "node scripts/build-methods.mjs && node scripts/build-pages.mjs",
     "test:ui": "node tests/ui/run.mjs"
   },

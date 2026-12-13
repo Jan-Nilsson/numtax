@@ -7,7 +7,7 @@
  * handled by the algorithms, not here.
  *
  * Fields
- *   id, title, family, familyLabel (the families of js/families.js, plus "foundations")
+ *   id, title, family, familyLabel (the families of js/families.js, plus "foundations" and "categories")
  *   property     the set(s) the statement is about
  *   summary      one-sentence statement shown when the card is collapsed
  *   kind         the type of statement, see KINDS
@@ -61,6 +61,7 @@ import { FAMILIES } from "../families.js";
 /* Family key -> label. "foundations" holds statements that are about no single family. */
 export const PROOF_FAMILIES = {
   foundations: "Foundations",
+  categories: "Categories",
   ...Object.fromEntries(Object.entries(FAMILIES).map(([key, family]) => [key, family.label])),
 };
 
@@ -1116,7 +1117,7 @@ export const PROOFS = [
       {cite:"N. C. Ankeny, Sums of three squares, Proc. Amer. Math. Soc. 8 (1957), 316–319",role:"result"},
     ],
     path: "proofs/congruences/sums-of-three-squares.md",
-    sets: ["sums-of-three-squares", "three-squares-exceptions", "sums-of-two-squares"],
+    sets: ["sums-of-three-squares", "three-squares-exceptions", "sums-of-two-squares", "numbers-1-mod-4", "cullen-numbers", "fermat-numbers", "wagstaff-primes"],
   },
   {
     id: "centered-polygonal-numbers",
@@ -1379,7 +1380,7 @@ export const PROOFS = [
     status: "proved",
     references: [],
     path: "proofs/factorization/elementary-factorization-inclusions.md",
-    sets: ["prime-numbers", "prime-powers", "squarefree-numbers", "sphenic-numbers", "square-numbers", "cube-numbers", "perfect-powers", "powers-of-two", "powers-of-three"],
+    sets: ["prime-numbers", "prime-powers", "squarefree-numbers", "sphenic-numbers", "square-numbers", "cube-numbers", "perfect-powers", "powers-of-two", "powers-of-three", "primorials", "semiprime-numbers", "achilles-numbers", "composite-numbers"],
   },
   {
     id: "powers-of-two-translations",
@@ -1566,7 +1567,113 @@ export const PROOFS = [
     status: "proved",
     references: [],
     path: "proofs/digits/kaprekar-constants-infinite.md",
-    sets: ["kaprekar-constants"],
+    sets: ["kaprekar-constants", "composite-numbers"],
+  },
+  {
+    id: "deficient-and-composite-inclusions",
+    title: "Prime powers are deficient; perfect, abundant, amicable and betrothed numbers are composite",
+    family: "divisors",
+    familyLabel: "Divisors",
+    property: "Deficient and composite numbers",
+    summary: "Every prime power is deficient, so perfect, abundant, amicable and betrothed numbers are all composite.",
+    kind: "inclusion",
+    status: "proved",
+    references: [],
+    path: "proofs/divisors/deficient-and-composite-inclusions.md",
+    sets: ["prime-powers", "powers-of-two", "powers-of-three", "deficient-numbers", "perfect-numbers", "abundant-numbers", "amicable-numbers", "betrothed-numbers", "multiperfect-numbers", "composite-numbers"],
+  },
+  {
+    id: "parities-and-residues-of-sequences",
+    title: "Parities and residues modulo 4 of special sequences",
+    family: "congruences",
+    familyLabel: "Congruences",
+    property: "Odd numbers and residues mod 4",
+    summary: "Odd primes and many special sequences are odd; centered square and star numbers are 1 mod 4, Woodall numbers 7 mod 8 and Wagstaff primes 3 mod 8.",
+    kind: "inclusion",
+    status: "proved",
+    references: [],
+    path: "proofs/congruences/parities-and-residues-of-sequences.md",
+    sets: ["prime-numbers", "odd-numbers", "mersenne-numbers", "woodall-numbers", "cullen-numbers", "leonardo-numbers", "powers-of-three", "centered-hexagonal-numbers", "centered-cube-numbers", "fermat-pseudoprimes-base-2", "centered-square-numbers", "star-numbers", "centered-octagonal-numbers", "numbers-1-mod-4", "wagstaff-primes", "numbers-3-mod-4", "sums-of-two-squares", "sums-of-three-squares", "powers-of-two", "fermat-numbers", "repunit-numbers", "delannoy-numbers", "fubini-numbers", "evil-numbers", "binary-palindromes", "three-squares-exceptions", "jacobsthal-numbers"],
+  },
+  {
+    id: "inclusions-thin-category",
+    title: "The sets of Numtax form a thin category under inclusion",
+    family: "categories",
+    familyLabel: "Categories",
+    property: "The category of sets",
+    summary: "Under inclusion the catalogued sets form a thin category; the proved inclusions generate a subcategory with the same objects, never inferred from a finite check.",
+    kind: "structure",
+    status: "proved",
+    references: [],
+    path: "proofs/categories/inclusions-thin-category.md",
+    sets: ["perfect-numbers", "even-perfect-numbers", "odd-perfect-numbers", "fermat-pseudoprimes-base-2", "squarefree-numbers"],
+  },
+  {
+    id: "products-coproducts-of-sets",
+    title: "Products, coproducts and partitions of sets",
+    family: "categories",
+    familyLabel: "Categories",
+    property: "Products and coproducts",
+    summary: "Intersections and unions of catalogued sets are products and coproducts under inclusion, and a partition is a coproduct of sets.",
+    kind: "structure",
+    status: "proved",
+    references: [],
+    path: "proofs/categories/products-coproducts-of-sets.md",
+    sets: ["mersenne-primes", "perfect-numbers", "even-perfect-numbers", "odd-perfect-numbers", "even-numbers", "odd-numbers"],
+  },
+  {
+    id: "mersenne-divisibility-functor",
+    title: "The Mersenne numbers preserve divisibility and greatest common divisors",
+    family: "categories",
+    familyLabel: "Categories",
+    property: "n ↦ 2ⁿ − 1",
+    summary: "If m divides n then 2ᵐ − 1 divides 2ⁿ − 1, and gcd(2ᵐ − 1, 2ⁿ − 1) = 2^gcd(m, n) − 1; least common multiples are not preserved.",
+    kind: "structure",
+    status: "proved",
+    references: [],
+    path: "proofs/categories/mersenne-divisibility-functor.md",
+    sets: ["mersenne-numbers", "mersenne-primes"],
+  },
+  {
+    id: "fibonacci-divisibility-functor",
+    title: "The Fibonacci numbers preserve divisibility and greatest common divisors",
+    family: "categories",
+    familyLabel: "Categories",
+    property: "n ↦ Fₙ",
+    summary: "If m divides n then Fₘ divides Fₙ, and gcd(Fₘ, Fₙ) = F_gcd(m, n); least common multiples are not preserved.",
+    kind: "structure",
+    status: "proved",
+    references: [],
+    path: "proofs/categories/fibonacci-divisibility-functor.md",
+    sets: ["fibonacci-numbers", "fibonacci-primes"],
+  },
+  {
+    id: "totient-divisibility-functor",
+    title: "Euler's totient preserves divisibility but not greatest common divisors",
+    family: "categories",
+    familyLabel: "Categories",
+    property: "n ↦ φ(n)",
+    summary: "If m divides n then φ(m) divides φ(n), but φ(gcd(4, 6)) = 1 while gcd(φ(4), φ(6)) = 2.",
+    kind: "structure",
+    status: "proved",
+    references: [],
+    path: "proofs/categories/totient-divisibility-functor.md",
+    sets: ["totient-numbers", "nontotient-numbers"],
+  },
+  {
+    id: "lucas-sequences-strong-divisibility",
+    title: "Strong divisibility of Lucas sequences",
+    family: "categories",
+    familyLabel: "Categories",
+    property: "Lucas sequences",
+    summary: "For a Lucas sequence with coprime parameters, gcd(Uₘ, Uₙ) = |U_gcd(m, n)|; this covers the Fibonacci, Pell, Jacobsthal and Mersenne numbers.",
+    kind: "structure",
+    status: "proved-external",
+    references: [
+      {cite:"É. Lucas, Théorie des fonctions numériques simplement périodiques, Amer. J. Math. 1 (1878), 184–240 and 289–321",role:"result",url:"https://doi.org/10.2307/2369308"},
+    ],
+    path: "proofs/categories/lucas-sequences-strong-divisibility.md",
+    sets: ["fibonacci-numbers", "pell-numbers", "jacobsthal-numbers", "mersenne-numbers"],
   },
 ];
 

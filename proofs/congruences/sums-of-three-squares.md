@@ -24,6 +24,15 @@ and \(d(\mathcal{S}_3)=1-1/6=5/6\) once the partition is known.
 
 Sufficiency, namely that every positive integer not of the form \(4^a(8b+7)\) is a sum of three squares, is the theorem of Legendre (1798, with a gap filled by Gauss) and is much harder than Lagrange's four-square theorem. Short modern proofs use Dirichlet's theorem on primes in arithmetic progressions together with the geometry of numbers (Ankeny, 1957). It is quoted here and not reproved.
 
+## Consequences used in the catalogue
+
+Several inclusions of the Sets catalogue follow from the theorem, and are therefore as settled as the theorem itself. An integer of the form \(4^a(8b+7)\) with \(a\ge1\) is even, and with \(a=0\) it is \(\equiv7\pmod8\). So every odd number that is not \(\equiv7\pmod8\) is a sum of three squares. This covers:
+
+- the numbers \(\equiv1\pmod4\);
+- the Cullen numbers \(k\,2^k+1\), which are \(1,3,9\) for \(k=0,1,2\) and \(\equiv1\pmod8\) for \(k\ge3\), since then \(8\mid k\,2^k\);
+- the Fermat numbers \(2^{2^k}+1\), which are \(3\) and \(5\) for \(k=0,1\) and \(\equiv1\pmod8\) for \(k\ge2\);
+- the Wagstaff primes, which are \(\equiv3\pmod8\) (see the statement on parities and residues of special sequences).
+
 ## Remark
 
 By Lagrange's four-square theorem every positive integer is a sum of four squares, so \(\mathcal{E}\) consists of the numbers that need all four. The identity \(\mathcal{S}_3\sqcup\mathcal{E}=\mathbb{N}\) is a partition in the Sets catalogue: the exceptions of the three-square theorem and its solutions together exhaust the positive integers.

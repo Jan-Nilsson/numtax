@@ -95,6 +95,7 @@ export const RELATIONS = [
   subset("odd-numbers", "nontotient-numbers", "totients-parity", [1]),
   subset("powers-of-two", "totient-numbers", "totients-parity"),
   subset("even-perfect-numbers", "hexagonal-numbers", "even-perfect-numbers-triangular-hexagonal"),
+  equal("perfect-numbers", "union", ["even-perfect-numbers", "odd-perfect-numbers"], "products-coproducts-of-sets"),
 
   /* ── congruences and squares ── */
   subset("numbers-1-mod-4", "odd-numbers", "residue-classes-density"),
@@ -117,6 +118,41 @@ export const RELATIONS = [
   subset("powers-of-two", "fibbinary-numbers", "fibbinary-numbers-count"),
   subset("powers-of-two", "odious-numbers", "evil-odious-density-half"),
   disjoint("twin-primes", "isolated-primes", "special-primes-inclusions"),
+
+  /* ── parities, residues and sums of squares ── */
+  subset("prime-numbers", "odd-numbers", "parities-and-residues-of-sequences", [2]),
+  ...["mersenne-numbers", "woodall-numbers", "cullen-numbers", "leonardo-numbers", "powers-of-three",
+    "centered-hexagonal-numbers", "centered-cube-numbers", "fermat-pseudoprimes-base-2",
+    "fermat-numbers", "repunit-numbers", "delannoy-numbers", "fubini-numbers"]
+    .map((id) => subset(id, "odd-numbers", "parities-and-residues-of-sequences")),
+  ...["centered-square-numbers", "star-numbers", "centered-octagonal-numbers"]
+    .map((id) => subset(id, "numbers-1-mod-4", "parities-and-residues-of-sequences")),
+  subset("wagstaff-primes", "numbers-3-mod-4", "parities-and-residues-of-sequences"),
+  subset("wagstaff-primes", "jacobsthal-numbers", "parities-and-residues-of-sequences"),
+  ...["mersenne-numbers", "woodall-numbers", "repunit-numbers"]
+    .map((id) => subset(id, "numbers-3-mod-4", "parities-and-residues-of-sequences", [1])),
+  subset("woodall-numbers", "three-squares-exceptions", "parities-and-residues-of-sequences", [1]),
+  subset("repunit-numbers", "three-squares-exceptions", "parities-and-residues-of-sequences", [1, 11]),
+  subset("fermat-numbers", "binary-palindromes", "parities-and-residues-of-sequences"),
+  subset("fermat-numbers", "evil-numbers", "parities-and-residues-of-sequences"),
+  subset("centered-square-numbers", "sums-of-two-squares", "parities-and-residues-of-sequences"),
+  subset("powers-of-two", "sums-of-two-squares", "parities-and-residues-of-sequences"),
+  subset("powers-of-three", "sums-of-three-squares", "parities-and-residues-of-sequences"),
+  subset("numbers-1-mod-4", "sums-of-three-squares", "sums-of-three-squares"),
+  subset("cullen-numbers", "sums-of-three-squares", "sums-of-three-squares"),
+  subset("fermat-numbers", "sums-of-three-squares", "sums-of-three-squares"),
+  subset("wagstaff-primes", "sums-of-three-squares", "sums-of-three-squares"),
+
+  /* ── deficient and composite numbers ── */
+  ...["prime-powers", "powers-of-two", "powers-of-three"]
+    .map((id) => subset(id, "deficient-numbers", "deficient-and-composite-inclusions")),
+  subset("multiperfect-numbers", "abundant-numbers", "deficient-and-composite-inclusions"),
+  subset("kaprekar-constants", "composite-numbers", "kaprekar-constants-infinite"),
+  ...["perfect-numbers", "abundant-numbers", "amicable-numbers", "betrothed-numbers"]
+    .map((id) => subset(id, "composite-numbers", "deficient-and-composite-inclusions")),
+  subset("primorials", "squarefree-numbers", "elementary-factorization-inclusions"),
+  ...["semiprime-numbers", "sphenic-numbers", "achilles-numbers"]
+    .map((id) => subset(id, "composite-numbers", "elementary-factorization-inclusions")),
 
   /* ── maps ── */
   map("sophie-germain-primes", "safe-primes", "x \\mapsto 2x + 1", "x => 2 * x + 1", "sophie-germain-open"),

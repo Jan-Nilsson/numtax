@@ -1,27 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="js/interface/theme-init.js"></script>
 
+  <title>Categories | Numtax</title>
   <meta
     name="description"
-    content="A future formal map of mathematical structures in Numtax."
+    content="The sets of Numtax as a category: an arrow for every proved inclusion, products and coproducts, correspondences between sets, and functors on divisibility."
   >
-  <title>Categories — Numtax</title>
 
   <link rel="icon" href="favicon.ico">
 
   <link rel="stylesheet" href="css/fonts.css">
 
   <link rel="stylesheet" href="css/numtax.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/categories.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/navbar.css">
 
   <script src="js/interface/navbar.js" defer></script>
   <script src="js/interface/theme.js" defer></script>
+  <script src="vendor/katex/katex.min.js" defer></script>
   <script src="js/interface/footer.js" defer></script>
   <script type="module" src="js/interface/categories.js"></script>
 </head>
@@ -29,44 +31,257 @@
 <body>
   <div id="navbar-container"></div>
 
-  <main class="main categories-main">
-    <header class="categories-hero">
-      <p class="categories-eyebrow">NUMTAX / MATHEMATICAL STRUCTURE</p>
+  <main class="main categories-page">
+    <header class="page-header">
+      <p class="eyebrow">NUMTAX / CATEGORIES</p>
       <h1>Categories</h1>
 
-      <p class="categories-intro">
-        A future formal map of the objects, morphisms and compositions connecting
-        Numtax's mathematical structures.
+      <p class="page-intro">
+        The sets of Numtax as a category, with an arrow <var>A</var> → <var>B</var> for every proved inclusion
+        <var>A</var> ⊆ <var>B</var>. Every arrow rests on a proof; a pair of sets without one is shown as
+        refuted, open or not established, never guessed.
       </p>
     </header>
 
-    <section class="categories-notice" aria-label="Development status">
-      <span class="categories-status-dot" aria-hidden="true"></span>
-      <div>
-        <h2>Work in progress</h2>
-        <p>This section is a placeholder. No categorical relationships are asserted yet.</p>
-      </div>
+    <nav class="categories-toc" aria-label="On this page">
+      <a href="#category">The category</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#pairs">Pairs of sets</a>
+      <a href="#limits">Products and coproducts</a>
+      <a href="#maps">Correspondences</a>
+      <a href="#functors">Divisibility functors</a>
+      <a href="#method">Method</a>
+    </nav>
+
+    <!-- ───────────────────────── 01 The category ───────────────────────── -->
+    <section id="category" aria-labelledby="category-heading">
+      <p class="section-label">01 / The category</p>
+      <h2 id="category-heading">Sets and inclusions</h2>
+
+      <p>
+        The <strong>objects</strong> are the sets of the <a href="sets.html">Sets</a> catalogue, each a subset
+        of ℕ₀ = {0, 1, 2, …} fixed by its mathematical definition, not by the code that tests membership.
+        There is one <strong>arrow</strong> <var>A</var> → <var>B</var> when <var>A</var> ⊆ <var>B</var> and none
+        otherwise. The identity of <var>A</var> is <var>A</var> ⊆ <var>A</var>, and arrows compose because
+        inclusion is transitive. This category, 𝐒, has at most one arrow between two objects: it is
+        <em>thin</em>, a preorder.
+      </p>
+      <p>
+        What this page draws is 𝐒⁺: the arrows obtained from inclusions proved in this library, by composition
+        and by the universal properties of intersections and unions. Every arrow of 𝐒⁺ is an arrow of 𝐒, but not
+        conversely: a true inclusion that nobody has proved here is missing. So the absence of an arrow is never
+        read as “not contained”; that needs a counterexample.
+        <a href="proofs/inclusions-thin-category/">Proof that 𝐒 and 𝐒⁺ are categories</a>.
+      </p>
+      <p>
+        Two objects are isomorphic exactly when they are the same set. Two differently defined sets can be equal
+        without this being known: the perfect numbers equal the even perfect numbers if and only if there is no
+        odd perfect number, which is <a href="proofs/odd-perfect-numbers-open/">an open problem</a>.
+      </p>
+
+      <dl class="cat-stats" id="cat-stats" aria-live="polite">
+        <div><dt>Objects</dt><dd>…</dd></div>
+      </dl>
     </section>
 
-    <section class="categories-section" aria-labelledby="map-title">
-      <div class="categories-section-heading">
-        <div>
-          <p class="categories-eyebrow">OVERVIEW</p>
-          <h2 id="map-title">Formal map</h2>
+    <!-- ───────────────────────── 02 Explorer ───────────────────────── -->
+    <section id="explorer" aria-labelledby="explorer-heading">
+      <p class="section-label">02 / Explorer</p>
+      <h2 id="explorer-heading">Around one set</h2>
+
+      <p>
+        Choose a set to see the part of the Hasse diagram of 𝐒⁺ around it: the sets that contain it above, the
+        sets it contains below, with an edge for each inclusion that has nothing in between. Click a set in the
+        diagram to move to it. Dashed edges use a result quoted from the literature; solid edges are proved here.
+      </p>
+
+      <div class="cat-tools">
+        <div class="cat-field">
+          <label class="cat-label" for="cat-family">Family</label>
+          <select id="cat-family" class="cat-input">
+            <option value="all">All families</option>
+          </select>
         </div>
-
-        <span class="categories-count" id="categories-count">0 components</span>
+        <div class="cat-field cat-field-wide">
+          <label class="cat-label" for="cat-set">Set</label>
+          <select id="cat-set" class="cat-input"></select>
+        </div>
       </div>
 
-      <div class="categories-grid" id="categories-list" aria-live="polite">
-        <p class="categories-empty">Loading placeholder…</p>
-      </div>
+      <figure class="cat-diagram" id="cat-diagram" aria-live="polite">
+        <p class="cat-empty">Loading the category…</p>
+      </figure>
+
+      <div class="cat-detail" id="cat-detail"></div>
     </section>
 
-    <p class="categories-footnote">
-      The visual map will be added after the objects, morphisms, identity laws and
-      composition rules have been defined precisely.
-    </p>
+    <!-- ───────────────────────── 03 Pairs ───────────────────────── -->
+    <section id="pairs" aria-labelledby="pairs-heading">
+      <p class="section-label">03 / Pairs of sets</p>
+      <h2 id="pairs-heading">What is known about each inclusion</h2>
+
+      <p>
+        For every ordered pair of different sets, the question “is <var>A</var> ⊆ <var>B</var>?” has one of five
+        answers.
+      </p>
+
+      <ul class="cat-legend" id="cat-legend"></ul>
+
+      <p>
+        The pairs below are the ones still undecided here: no proof of the inclusion and no counterexample among
+        the integers that were searched. Some are true and unproved, some are false with every counterexample out
+        of reach, and some are genuinely open questions.
+      </p>
+
+      <details class="cat-disclosure" id="cat-unknown">
+        <summary>Inclusions not established</summary>
+        <div class="cat-disclosure-body"></div>
+      </details>
+    </section>
+
+    <!-- ───────────────────────── 04 Products and coproducts ───────────────────────── -->
+    <section id="limits" aria-labelledby="limits-heading">
+      <p class="section-label">04 / Products and coproducts</p>
+      <h2 id="limits-heading">Intersections, unions and partitions</h2>
+
+      <p>
+        In a thin category the <strong>product</strong> of <var>A</var> and <var>B</var> is the largest object
+        contained in both, and the <strong>coproduct</strong> the smallest containing both. When the intersection
+        <var>A</var> ∩ <var>B</var> is itself a catalogued set, it is their product; when the union is, it is
+        their coproduct. A <strong>partition</strong> says more than a union, that the pieces are disjoint, and
+        is a coproduct in the category of all sets and functions.
+        <a href="proofs/products-coproducts-of-sets/">Proof</a>.
+      </p>
+
+      <h3 class="section-subheading">Products</h3>
+      <div class="cat-table-wrap"><table class="cat-table" id="cat-products"></table></div>
+
+      <h3 class="section-subheading">Coproducts and partitions</h3>
+      <div class="cat-table-wrap"><table class="cat-table" id="cat-coproducts"></table></div>
+    </section>
+
+    <!-- ───────────────────────── 05 Correspondences ───────────────────────── -->
+    <section id="maps" aria-labelledby="maps-heading">
+      <p class="section-label">05 / Correspondences</p>
+      <h2 id="maps-heading">Functions between sets</h2>
+
+      <p>
+        Some sets are images of others under a simple formula. Each map below is an injective function
+        between two catalogued sets, a morphism in the category 𝐒𝐞𝐭 of all sets and functions rather than an
+        arrow of 𝐒. Where it is not onto, the elements it misses are listed.
+      </p>
+
+      <div class="cat-table-wrap"><table class="cat-table" id="cat-maps"></table></div>
+    </section>
+
+    <!-- ───────────────────────── 06 Functors ───────────────────────── -->
+    <section id="functors" aria-labelledby="functors-heading">
+      <p class="section-label">06 / Divisibility functors</p>
+      <h2 id="functors-heading">Sequences that respect divisibility</h2>
+
+      <p>
+        Divisibility is another thin category, 𝐃: its objects are the positive integers, with an arrow
+        <var>m</var> → <var>n</var> when <var>m</var> divides <var>n</var>. Its product is the greatest common
+        divisor, its coproduct the least common multiple, and 1 is an initial object. A map <var>f</var> is a
+        <strong>functor</strong> 𝐃 → 𝐃 when <var>m</var> | <var>n</var> implies <var>f</var>(<var>m</var>) |
+        <var>f</var>(<var>n</var>). Several sequences of the catalogue are functors, and they differ in which
+        limits they keep.
+      </p>
+
+      <div class="cat-table-wrap">
+        <table class="cat-table cat-functors">
+          <thead>
+            <tr>
+              <th scope="col">Functor</th>
+              <th scope="col">Divisibility</th>
+              <th scope="col">gcd</th>
+              <th scope="col">lcm</th>
+              <th scope="col">Proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto 2^n-1"></span> <span class="cat-muted">Mersenne</span></th>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="M_6=63,\ \operatorname{lcm}(M_2,M_3)=21"></span></td>
+              <td><a href="proofs/mersenne-divisibility-functor/">Proved</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto F_n"></span> <span class="cat-muted">Fibonacci</span></th>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="F_{12}=144,\ \operatorname{lcm}(F_3,F_4)=6"></span></td>
+              <td><a href="proofs/fibonacci-divisibility-functor/">Proved</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto U_n(P,Q)"></span> <span class="cat-muted">Lucas sequences, gcd(<var>P</var>, <var>Q</var>) = 1: Pell, Jacobsthal</span></th>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark no">Not preserved</span></td>
+              <td><a href="proofs/lucas-sequences-strong-divisibility/">Lucas, 1878</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto\varphi(n)"></span> <span class="cat-muted">Euler's totient</span></th>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="\varphi(\gcd(4,6))=1,\ \gcd(\varphi(4),\varphi(6))=2"></span></td>
+              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="\varphi(12)=4,\ \operatorname{lcm}(\varphi(3),\varphi(4))=2"></span></td>
+              <td><a href="proofs/totient-divisibility-functor/">Proved</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The first consequence is classical: since <var>m</var> | <var>n</var> gives 2<sup><var>m</var></sup> − 1 |
+        2<sup><var>n</var></sup> − 1, a Mersenne number can be prime only when its exponent is prime, and in the
+        same way a Fibonacci number <var>F</var><sub><var>n</var></sub> with <var>n</var> ≠ 4 can be prime only
+        when <var>n</var> is. The test suite also checks the identities gcd(<var>U</var><sub><var>m</var></sub>,
+        <var>U</var><sub><var>n</var></sub>) = <var>U</var><sub>gcd(<var>m</var>, <var>n</var>)</sub> for the
+        Mersenne, Fibonacci, Pell and Jacobsthal numbers for all <var>m</var>, <var>n</var> ≤
+        <span id="cat-functor-limit">200</span> with exact arithmetic; that guards the code, and the proofs are
+        the reason.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 07 Method ───────────────────────── -->
+    <section id="method" aria-labelledby="method-heading">
+      <p class="section-label">07 / Method</p>
+      <h2 id="method-heading">How each answer is reached</h2>
+
+      <p>
+        <strong>Arrows.</strong> The starting arrows are the inclusions of the Sets catalogue, each tied to a
+        statement in <a href="proofs.html">Proofs</a>; the trivial inclusions <var>A</var> ∩ <var>B</var> ⊆
+        <var>A</var> of the sets defined as intersections; and the pieces of a union or a partition inside the
+        whole. From these, an inclusion is <em>established</em> by composition, by the product rule (a set inside
+        both <var>A</var> and <var>B</var> is inside <var>A</var> ∩ <var>B</var>) and by the coproduct rule (if
+        every piece of a union is inside <var>B</var>, so is the union). For the few sets whose complete list of
+        members is proved, such as the four factorions, an inclusion is decided by checking each member.
+      </p>
+      <p>
+        <strong>Exceptions.</strong> Some inclusions hold apart from a few listed integers, for example every
+        prime except 2 is odd. Such an arrow is used from <var>A</var> only when none of its exceptions lies in
+        <var>A</var>, which is decided exactly: every twin prime is odd, because 2 is not a twin prime.
+      </p>
+      <p>
+        <strong>Counterexamples.</strong> An inclusion is <em>refuted</em> by an explicit integer of <var>A</var>
+        that is not in <var>B</var>, searched among 0, …, <span id="cat-scan-limit">100,000</span> and among the
+        first <span id="cat-generator-terms">400</span> terms of the sparse sets that have a generating formula,
+        up to 2<sup>53</sup>. The algorithms that decide membership are exact (see
+        <a href="methods.html">Methods</a>), so a counterexample is a proof that the inclusion fails.
+      </p>
+      <p>
+        <strong>What a search cannot do.</strong> A search that finds nothing proves nothing. Every Fermat
+        pseudoprime to base 2 below 10<sup>6</sup> is squarefree, yet 1093<sup>2</sup> = 1,194,649 is a Fermat
+        pseudoprime to base 2, because 1093 is a Wieferich prime. That is why a pair with no proof and no
+        counterexample is reported as not established.
+      </p>
+      <p>
+        <strong>Verification.</strong> The script <code>scripts/check-categories.mjs</code> recomputes everything
+        on this page on each change. It fails if an established inclusion has a counterexample, if an arrow cites
+        an open statement, or if the data shown here are out of date.
+      </p>
+    </section>
   </main>
 
   <div id="footer-container"></div>

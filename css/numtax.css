@@ -429,7 +429,7 @@ body {
 }
 
 /* Section label, e.g. "01 / WAYS TO HELP" */
-:where(.about-page, .contribute-page, .methods-page) .section-label {
+:where(.about-page, .contribute-page, .methods-page, .categories-page) .section-label {
   margin: 0 0 0.8rem;
   color: var(--fg-muted);
   font-family: var(--mono);

@@ -34,3 +34,7 @@ The first minus the second is the third, so \(\operatorname{desc}(n_j)-\operator
 ## Remark
 
 The family gives one constant for each even length \(2j+4\). Other lengths behave differently: there is \(495\) with three digits, but none with two, five or seven digits. The Kaprekar constants still have natural density \(0\) (see the statement on Kaprekar numbers and constants), so the set is infinite but sparse.
+
+## Every Kaprekar constant is a composite multiple of 9
+
+Rearranging the digits of \(n\) does not change its residue modulo \(9\), because \(10\equiv1\pmod9\) makes every number congruent to its digit sum. So \(\operatorname{desc}(n)\equiv\operatorname{asc}(n)\pmod9\), and a fixed point \(n=\operatorname{desc}(n)-\operatorname{asc}(n)\) is a multiple of \(9\). It is not \(9\) itself (a one-digit number has all its digits equal), so it is a multiple of \(9\) larger than \(9\), and therefore composite.
