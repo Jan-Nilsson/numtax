@@ -12,7 +12,7 @@ const summaryLine = document.getElementById("proofs-summary");
 const toggleAll = document.getElementById("proofs-toggle-all");
 
 const KATEX_BASE =
-  "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/";
+  new URL("vendor/katex/", document.baseURI).href;
 
 const MATH_DELIMITERS = [
   { left: "$$", right: "$$", display: true },
