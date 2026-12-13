@@ -16,3 +16,6 @@ jobs:
       # against an independent definition, and every set, relation and
       # partition checked against the algorithms (about a minute).
       - run: npm test
+      # The pages themselves, run in jsdom with KaTeX (development dependencies).
+      - run: npm ci
+      - run: npm run test:ui
