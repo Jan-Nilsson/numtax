@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { root, MANIFEST, BUNDLE, bundleContent, inputHash, readManifest } from "./lib/pages.mjs";
+import { SEARCH_INDEX, buildSearchIndex } from "./lib/search-index.mjs";
 
 const problems = [];
 const fail = (message) => problems.push(message);
@@ -17,6 +18,14 @@ const { PROOFS } = await import(pathToFileURL(path.join(root, "js/proofs/registr
 const { SETS } = await import(pathToFileURL(path.join(root, "js/sets/registry.js")).href);
 
 const manifest = readManifest();
+
+{
+  const file = path.join(root, SEARCH_INDEX);
+  if (!fs.existsSync(file)) fail(`${SEARCH_INDEX} is missing: run \`npm run build\``);
+  else if (fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n") !== (await buildSearchIndex())) {
+    fail(`${SEARCH_INDEX} does not match the registries: run \`npm run build\``);
+  }
+}
 
 {
   const file = path.join(root, BUNDLE);

@@ -17,6 +17,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { root, MANIFEST, BUNDLE, bundleContent, inputHash, readManifest } from "./lib/pages.mjs";
+import { SEARCH_INDEX, buildSearchIndex } from "./lib/search-index.mjs";
 
 let JSDOM;
 try {
@@ -262,6 +263,7 @@ function setPage(set, card) {
 // The Proofs page reads this bundle, so it is written before the page runs.
 fs.mkdirSync(path.dirname(path.join(root, BUNDLE)), { recursive: true });
 fs.writeFileSync(path.join(root, BUNDLE), bundleContent(PROOFS));
+fs.writeFileSync(path.join(root, SEARCH_INDEX), await buildSearchIndex());
 
 const outputs = new Map(); // path (relative, forward slashes) -> html
 

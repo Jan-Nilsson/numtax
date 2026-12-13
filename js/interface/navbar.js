@@ -77,6 +77,19 @@
         </button>
 
         <button
+          class="site-nav__search"
+          type="button"
+          aria-label="Search Numtax"
+          title="Search (Ctrl+K)"
+          data-search-open
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button
           id="theme-toggle"
           class="theme-toggle site-nav__theme-toggle"
           type="button"
@@ -164,6 +177,24 @@
     if (event.key === "Escape" && isOpen) {
       setMenuOpen(false);
       menuButton.focus();
+    }
+  });
+
+  // Site-wide search: the code is loaded the first time it is opened.
+  const searchButton = container.querySelector("[data-search-open]");
+
+  function openSearch(from) {
+    import(new URL("js/interface/search.js", document.baseURI).href)
+      .then((module) => module.openSearch(from))
+      .catch((error) => console.error("Numtax: the search could not be loaded.", error));
+  }
+
+  searchButton.addEventListener("click", () => openSearch(searchButton));
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      openSearch(document.activeElement);
     }
   });
 
