@@ -1,0 +1,6 @@
+# Text files are stored with LF in the repository; Git converts them to the
+# platform's line endings on checkout.
+* text=auto
+
+*.woff2 binary
+*.ico binary
