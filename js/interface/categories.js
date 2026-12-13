@@ -167,16 +167,26 @@ function drawDiagram(id) {
   const keys = [...rows.keys()].sort((a, b) => a - b);
   for (const k of keys) rows.get(k).sort((a, b) => setName(data.sets[a]).localeCompare(setName(data.sets[b])));
 
-  const NODE_W = 168, NODE_H = 34, GAP_X = 18, GAP_Y = 58;
-  const widest = Math.max(...keys.map((k) => rows.get(k).length));
-  const width = Math.max(widest * (NODE_W + GAP_X) - GAP_X, NODE_W) + 24;
-  const height = keys.length * (NODE_H + GAP_Y) - GAP_Y + 24;
-  const pos = new Map();
-  keys.forEach((k, r) => {
+  const NODE_W = 168, NODE_H = 34, GAP_X = 18, GAP_Y = 58, WRAP_Y = 14;
+  // A long level wraps onto several lines, as many nodes per line as fit.
+  const room = Math.max((figure.clientWidth || 960) - 36, NODE_W);
+  const perLine = Math.max(2, Math.min(8, Math.floor((room + GAP_X) / (NODE_W + GAP_X))));
+  const lines = [];
+  for (const k of keys) {
     const row = rows.get(k);
-    const total = row.length * (NODE_W + GAP_X) - GAP_X;
-    row.forEach((j, c) => pos.set(j, { x: (width - total) / 2 + c * (NODE_W + GAP_X), y: 12 + r * (NODE_H + GAP_Y) }));
+    for (let c = 0; c < row.length; c += perLine) lines.push({ nodes: row.slice(c, c + perLine), first: c === 0 });
+  }
+  const widest = Math.max(...lines.map((l) => l.nodes.length));
+  const width = Math.max(widest * (NODE_W + GAP_X) - GAP_X, NODE_W) + 24;
+  const pos = new Map();
+  let y = 12;
+  lines.forEach((line, r) => {
+    if (r) y += line.first ? GAP_Y : WRAP_Y;
+    const total = line.nodes.length * (NODE_W + GAP_X) - GAP_X;
+    line.nodes.forEach((j, c) => pos.set(j, { x: (width - total) / 2 + c * (NODE_W + GAP_X), y }));
+    y += NODE_H;
   });
+  const height = y + 12;
 
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);

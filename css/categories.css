@@ -252,7 +252,7 @@
 
 .cat-diagram svg {
   display: inline-block;
-  max-width: none;
+  max-width: 100%;
   height: auto;
 }
 

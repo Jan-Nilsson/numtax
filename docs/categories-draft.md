@@ -1,5 +1,7 @@
 # Teoría de categorías en Numtax: borrador de definiciones
 
+> Estado (diciembre de 2026): implementado. La página es `categories.html`; los datos los genera y vigila `scripts/check-categories.mjs` (con `scripts/lib/categories.mjs`), y las demostraciones están en la familia «Categories» de Proofs. Este documento queda como registro del plan.
+
 Borrador para revisar **antes de tocar la web**. Nada de esto está implementado.
 Los números salen de los datos reales del repositorio (131 conjuntos, 81 relaciones,
 8 particiones), calculados con las mismas funciones que usa `check-sets`.
