@@ -1,0 +1,300 @@
+/* Numtax — Methods: the catalogue of algorithms and the building blocks
+   (rendered by js/interface/methods.js). */
+
+/* Tools */
+
+.algo-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.algo-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+
+.algo-label {
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.algo-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+select.algo-input { font-family: var(--mono); font-size: 0.72rem; }
+
+.algo-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-dim); }
+
+.algo-results-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.algo-count {
+  margin: 0;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Cards */
+
+.algo-list { display: grid; gap: 0.45rem; }
+
+.algo-group {
+  margin: 1.4rem 0 0.3rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.algo-group:first-child { margin-top: 0.4rem; }
+
+.algo-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  transition: border-color 160ms ease;
+}
+
+.algo-card:hover,
+.algo-card[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+.algo-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0.95rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.algo-summary::-webkit-details-marker { display: none; }
+
+.algo-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+
+.algo-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; min-width: 0; }
+
+.algo-name::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1em;
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+
+.algo-card[open] .algo-name::before { transform: rotate(90deg); }
+
+.algo-name { color: var(--fg); font-size: 0.88rem; }
+
+.methods-page .algo-fn { padding: 0; background: none; color: var(--fg-muted); font-size: 0.7rem; }
+
+.algo-time {
+  flex: 0 1 auto;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-align: right;
+}
+
+.algo-body {
+  padding: 0.2rem 1.1rem 1.1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.algo-body h4 {
+  margin: 1.1rem 0 0.35rem;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.algo-definition p { margin: 0.7rem 0 0.2rem; }
+.algo-formula { color: var(--accent); overflow-x: auto; }
+
+/* Cost */
+
+.algo-cost {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.algo-cost > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.6rem; }
+.algo-cost dt { color: var(--fg-muted); font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; padding-top: 0.15em; }
+.algo-cost dd { margin: 0; }
+
+.algo-builds { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.6rem 0; }
+
+.algo-builds-label {
+  margin-right: 0.2rem;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.algo-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.8rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-decoration: none;
+}
+
+.algo-chip:hover, .algo-chip:focus-visible { border-color: var(--accent); }
+
+/* Code */
+
+.algo-code-figure, .algo-helper { margin: 0.6rem 0; }
+
+.algo-code-figure figcaption,
+.algo-helper > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--bg3);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+
+.algo-helper > summary { cursor: pointer; border-bottom: 1px solid var(--border); border-radius: var(--radius); }
+.algo-helper[open] > summary { border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+.algo-helper > summary::before { content: "+ "; color: var(--accent); }
+.algo-helper[open] > summary::before { content: "− "; }
+
+.algo-code-name { color: var(--fg); }
+
+.algo-code-file { color: var(--fg-muted); text-decoration: none; }
+.algo-code-file:hover { color: var(--accent); }
+
+.methods-page .algo-code {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bg);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.methods-page .algo-code code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+
+.tok-comment { color: var(--fg-muted); font-style: italic; }
+.tok-string { color: var(--yes); }
+.tok-number { color: var(--accent); }
+.tok-keyword { color: color-mix(in srgb, var(--accent) 55%, var(--fg)); font-weight: 500; }
+
+.algo-helpers-label {
+  margin: 1rem 0 0.2rem;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.algo-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin: 1rem 0 0; font-family: var(--mono); font-size: 0.72rem; }
+.algo-links a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent); }
+.algo-links a:hover { border-bottom-style: solid; }
+
+/* Building blocks */
+
+.block-list { display: grid; gap: 0.9rem; margin-top: 1.2rem; }
+
+.block-card {
+  padding: 1rem 1.15rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  scroll-margin-top: 5rem;
+}
+
+.block-header h3 { margin: 0; font-family: var(--mono); font-size: 0.95rem; font-weight: 400; }
+.block-summary { margin: 0.35rem 0 0.6rem; color: var(--fg-muted); }
+.block-correct { margin: 0.7rem 0; }
+
+.block-code, .block-users { margin-top: 0.6rem; }
+
+.block-code > summary,
+.block-users > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.block-users p { margin: 0.5rem 0 0; font-size: 0.8rem; }
+.block-users a { color: var(--fg); }
+
+.algo-card { scroll-margin-top: 5rem; }
+
+/* Appendix */
+
+.methods-appendix .appendix-details > summary { cursor: pointer; list-style: none; }
+.methods-appendix .appendix-details > summary::-webkit-details-marker { display: none; }
+.methods-appendix .appendix-details > summary h2 { display: inline; }
+.methods-appendix .appendix-details > summary h2::after { content: " +"; color: var(--accent); }
+.methods-appendix .appendix-details[open] > summary h2::after { content: " −"; }
+
+@media (max-width: 760px) {
+  .algo-tools { grid-template-columns: minmax(0, 1fr); }
+  .algo-summary { flex-direction: column; align-items: flex-start; }
+  .algo-time { text-align: left; padding-left: 1.1em; }
+  .algo-cost > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+@media (pointer: coarse) {
+  .algo-summary { min-height: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .algo-name::before { transition: none; }
+}

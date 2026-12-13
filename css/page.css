@@ -66,3 +66,44 @@
 .page-single .proofs-markdown h4 { font-size: 0.8rem; }
 
 .page-single .set-card:hover { border-color: var(--border); }
+
+/* How Numtax decides membership (set pages) */
+
+.set-method {
+  margin: 1.1rem 0 0;
+  padding: 0.8rem 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.set-method p { margin: 0.4rem 0; }
+
+.set-method-title {
+  margin: 0 0 0.3rem;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.set-method-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  color: var(--fg-muted);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.72rem;
+}
+
+.set-method-limit { color: var(--fg-muted); font-size: 0.8rem; }
+
+.set-method-link a {
+  color: var(--accent);
+  font-family: var(--mono, 'IBM Plex Mono', monospace);
+  font-size: 0.72rem;
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent);
+}

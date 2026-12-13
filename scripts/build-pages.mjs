@@ -32,6 +32,7 @@ const renderMathInElement = require("katex/dist/contrib/auto-render.js");
 
 const { PROOFS, PROOF_FAMILIES } = await import(pathToFileURL(path.join(root, "js/proofs/registry.js")).href);
 const { SETS } = await import(pathToFileURL(path.join(root, "js/sets/registry.js")).href);
+const { ALGORITHMS } = await import(pathToFileURL(path.join(root, "js/methods/registry.js")).href);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeHtml = (value) =>
@@ -214,6 +215,23 @@ function setPage(set, card) {
     a.setAttribute("href", `sets/${id}/`);
   }
   retarget(clone);
+
+  // How the site decides membership, from the Methods page.
+  const algorithm = set.key ? ALGORITHMS[set.key] : null;
+  if (algorithm) {
+    const text = (value) => escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+    const section = doc.createElement("section");
+    section.className = "set-method";
+    section.setAttribute("aria-labelledby", `method-${set.id}`);
+    section.innerHTML =
+      `<h2 class="set-method-title" id="method-${set.id}">How Numtax decides membership</h2>` +
+      `<p>${text(algorithm.how)}</p>` +
+      `<p class="set-method-cost"><span>Time: ${text(algorithm.time)}</span><span>Memory: ${text(algorithm.space)}</span></p>` +
+      (algorithm.limit ? `<p class="set-method-limit">${text(algorithm.limit)}</p>` : "") +
+      `<p class="set-method-link"><a href="methods.html#${set.key}">The algorithm and its code →</a></p>`;
+    const before = clone.querySelector(".set-related, .set-keywords");
+    if (before) before.before(section); else clone.append(section);
+  }
 
   const main = `  <main class="sets-page page-single">
     <nav class="page-crumbs" aria-label="Breadcrumb">

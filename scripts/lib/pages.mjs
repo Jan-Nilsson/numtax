@@ -15,7 +15,7 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const MANIFEST = "scripts/generated-pages.json";
 
 const ENTRY_POINTS = ["js/interface/proofs.js", "js/interface/sets.js"];
-const EXTRA_INPUTS = ["proofs.html", "sets.html", "scripts/build-pages.mjs", "scripts/lib/pages.mjs"];
+const EXTRA_INPUTS = ["proofs.html", "sets.html", "scripts/build-pages.mjs", "scripts/lib/pages.mjs", "js/methods/registry.js"];
 
 const normalise = (text) => text.replace(/\r\n/g, "\n");
 const readText = (relative) => normalise(fs.readFileSync(path.join(root, relative), "utf8"));
