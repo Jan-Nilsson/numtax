@@ -71,7 +71,7 @@ export function drawDensity(canvas, members, scanLimit) {
     ctx,
     area,
     '1',
-    limit.toLocaleString(),
+    limit.toLocaleString("en-US"),
     colors
   );
 

@@ -5,6 +5,7 @@ import {
 import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
 import { numberProfile, MAX_LISTED_DIVISORS } from '../profile.js';
 import { NOTABLE_NUMBERS } from '../notable.js';
+import { explain } from '../explain.js';
 
 function escapeHtml(value) {
   return String(value)
@@ -52,17 +53,24 @@ function nextPopoverId() {
   return `popover-${popoverCount}`;
 }
 
-function buildPopover(property, id) {
+// For a property the number has, the popover also says why (js/explain.js).
+function buildPopover(property, id, number = null) {
   const setId = setIdByKey.get(property.key);
   const link = setId
     ? `<a class="popover-link" href="sets/${encodeURIComponent(setId)}/">` +
       'Definition and proofs →</a>'
     : '';
 
+  const reason = number === null ? null : explain(property.key, number);
+  const why = reason
+    ? `<p class="popover-why"><span class="popover-why-label">Why ${escapeHtml(number.toLocaleString('en-US'))}</span>${escapeHtml(reason)}</p>`
+    : '';
+
   return `
     <div class="popover" id="${id}">
       <div class="popover-formula">${renderFormula(property.formula)}</div>
       <p class="popover-desc">${escapeHtml(property.description)}</p>
+      ${why}
       ${link}
     </div>`;
 }
@@ -91,14 +99,14 @@ function buildMatchTags(rows, number) {
           <span class="match-category">${escapeHtml(family.label)}</span>
           <span class="match-name">${escapeHtml(row.property.label)}</span>
         </button>
-        ${buildPopover(row.property, id)}
+        ${buildPopover(row.property, id, number)}
       </li>`;
   }
 
   return html + '</ul>';
 }
 
-function buildFullTable(rows) {
+function buildFullTable(rows, number) {
   let html = '';
 
   for (const familyKey of FAMILY_ORDER) {
@@ -153,7 +161,7 @@ function buildFullTable(rows) {
             <td>
               <span class="set-name-wrap">
                 <button class="popover-trigger set-name-btn" type="button" aria-expanded="false" aria-controls="${id}">${escapeHtml(row.property.label)}</button>
-                ${buildPopover(row.property, id)}
+                ${buildPopover(row.property, id, row.result === true ? number : null)}
               </span>
             </td>
             <td>${value}</td>
@@ -612,7 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
     full.addEventListener('toggle', () => {
       if (full.open && !full.dataset.built) {
         full.dataset.built = 'true';
-        full.insertAdjacentHTML('beforeend', buildFullTable(rows));
+        full.insertAdjacentHTML('beforeend', buildFullTable(rows, number));
       }
     });
 

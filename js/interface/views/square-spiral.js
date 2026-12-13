@@ -88,7 +88,7 @@ export function drawSquareSpiral(canvas, members, scanLimit) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText(
-    `${included.length.toLocaleString()} members`,
+    `${included.length.toLocaleString("en-US")} members`,
     10,
     8
   );

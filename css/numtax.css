@@ -310,6 +310,29 @@ body {
   line-height: 1.55;
 }
 
+/* Why the number has the property (js/explain.js) */
+.popover-why {
+  margin: .6rem 0 0;
+  padding: .5rem .6rem;
+  border-left: 2px solid var(--yes-border);
+  border-radius: 0 4px 4px 0;
+  background: var(--yes-dim);
+  color: var(--fg);
+  font-size: .76rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.popover-why-label {
+  display: block;
+  margin-bottom: .15rem;
+  color: var(--yes);
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
 .popover-link {
   display: inline-block;
   margin-top: .65rem;

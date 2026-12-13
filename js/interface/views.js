@@ -1144,8 +1144,8 @@ function footerHtml(memberCount, scanned) {
     ? Number((memberCount / scanned * 100).toFixed(2))
     : 0;
 
-  return `<span class="polar-count">${memberCount.toLocaleString()}</span> members in first ` +
-    `<span class="polar-count">${scanned.toLocaleString()}</span> integers · ` +
+  return `<span class="polar-count">${memberCount.toLocaleString("en-US")}</span> members in first ` +
+    `<span class="polar-count">${scanned.toLocaleString("en-US")}</span> integers · ` +
     `<span class="polar-count">${density}%</span> density`;
 }
 

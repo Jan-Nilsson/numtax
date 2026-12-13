@@ -48,7 +48,7 @@ export function drawNumberLine(canvas, members, scanLimit) {
         ? 'right'
         : 'center';
 
-    context.fillText(value.toLocaleString(), x, axisY + 22 * ratio);
+    context.fillText(value.toLocaleString("en-US"), x, axisY + 22 * ratio);
   });
 
   context.strokeStyle = accent;
