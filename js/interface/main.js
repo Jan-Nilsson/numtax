@@ -442,6 +442,33 @@ function handleFocusOut(event) {
   }
 }
 
+// Reads what was typed: digits only, with an optional "+" and spaces or
+// underscores between groups of digits ("1 000 000"). Decimals, exponents
+// ("1e3") and other bases are refused, so that what is classified is always
+// exactly what was written. The range is checked on the digits, before any
+// rounding to a floating-point number could happen.
+const MAX_DIGITS = String(Number.MAX_SAFE_INTEGER);
+
+function parseInteger(value) {
+  const text = String(value).trim();
+
+  if (/^-\s*\d/.test(text)) return { error: 'range' };
+
+  const match = /^\+?(\d[\d _\u00a0\u202f]*)$/.exec(text);
+  if (!match || /[ _\u00a0\u202f]$/.test(match[1])) return { error: 'invalid' };
+
+  const digits = match[1].replace(/[ _\u00a0\u202f]/g, '').replace(/^0+(?=\d)/, '');
+
+  if (
+    digits.length > MAX_DIGITS.length ||
+    (digits.length === MAX_DIGITS.length && digits > MAX_DIGITS)
+  ) {
+    return { error: 'range' };
+  }
+
+  return { number: Number(digits) };
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('num-form');
   const input = document.getElementById('number');
@@ -491,21 +518,17 @@ document.addEventListener('DOMContentLoaded', () => {
     closeAllPopovers();
     results.innerHTML = '';
 
-    // Number('') is 0, but an empty field is not the number 0.
-    const number = String(value).trim() === '' ? NaN : Number(value);
+    const { number, error } = parseInteger(value);
 
-    if (!Number.isInteger(number)) {
+    if (error === 'invalid') {
       results.innerHTML =
-        '<p class="error-msg">Please enter a valid integer.</p>';
-      announce('Please enter a valid integer.');
+        '<p class="error-msg">Please enter a non-negative integer, written with digits only.</p>';
+      announce('Please enter a non-negative integer, written with digits only.');
       updateAddress(null);
       return;
     }
 
-    if (
-      number < 0 ||
-      number > Number.MAX_SAFE_INTEGER
-    ) {
+    if (error === 'range') {
       results.innerHTML =
         '<p class="error-msg">Number must be between 0 and 9,007,199,254,740,991 (2⁵³ − 1).</p>';
       announce('Number must be between 0 and 9,007,199,254,740,991.');
@@ -580,8 +603,18 @@ document.addEventListener('DOMContentLoaded', () => {
       ${profileHtml}
       <details class="results-full">
         <summary>Full table</summary>
-        ${buildFullTable(rows)}
       </details>`;
+
+    // The full table has more than a hundred rows, each with its popover:
+    // it is built the first time it is opened.
+    const full = results.querySelector('.results-full');
+
+    full.addEventListener('toggle', () => {
+      if (full.open && !full.dataset.built) {
+        full.dataset.built = 'true';
+        full.insertAdjacentHTML('beforeend', buildFullTable(rows));
+      }
+    });
 
     updateAddress(number);
 
@@ -600,7 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // "Try an example": a number with many properties (js/notable.js), never
   // the one that is already in the box.
   document.getElementById('example-btn')?.addEventListener('click', () => {
-    const current = Number(input.value);
+    const current = parseInteger(input.value).number;
     const choices = NOTABLE_NUMBERS.filter(([n]) => n !== current);
     const [number] = choices[Math.floor(Math.random() * choices.length)];
 
