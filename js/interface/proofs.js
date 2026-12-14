@@ -79,7 +79,9 @@ function allowBreaks(segment) {
     return segment;
   }
 
-  return `\\(${match[1].replace(/(?<!\\),/g, ",\\allowbreak ")}\\)`;
+  // A comma after a backslash is the thin space \, and stays as it is. (No
+  // lookbehind in the pattern: Safari before 16.4 cannot parse one.)
+  return `\\(${match[1].replace(/\\?,/g, (comma) => (comma === "," ? ",\\allowbreak " : comma))}\\)`;
 }
 
 function renderInline(markdown) {

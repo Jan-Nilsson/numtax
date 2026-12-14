@@ -112,8 +112,8 @@
         <article class="about-card">
           <h3>Categories</h3>
           <p>
-            Explore the planned organization of mathematical concepts
-            and the relationships between them.
+            See which sets of the catalogue contain which, each answer
+            backed by a proof, a counterexample or a citation.
           </p>
           <a href="categories.html">Explore Categories</a>
         </article>
@@ -171,25 +171,52 @@
       </p>
 
       <p>
-        As the project develops, its documentation will distinguish
-        between definitions, computed results, implementation details,
-        and formal mathematical arguments.
+        Numtax keeps the two apart. Every statement in the
+        <a href="proofs.html">library of proofs</a> is marked
+        <strong>Proved here</strong> when a complete proof is written out,
+        <strong>Proved in the literature</strong> when it is quoted from a
+        cited source, or <strong>Open</strong> when the answer is not known.
+        A search through the integers is used to find examples and
+        counterexamples, never as a proof.
       </p>
     </section>
 
-    <section class="about-section">
-      <h2>Current status</h2>
+    <section class="about-section" id="who">
+      <h2>Who makes Numtax</h2>
 
       <p>
-        Numtax is a work in progress. Features, explanations, tests,
-        and documentation will evolve as the implementations are
-        reviewed and expanded.
+        Numtax is the work of one developer. It began with a few dozen
+        properties of the integers, each written by hand. Writing every
+        definition, test, proof and explanation that way could not keep up
+        with the catalogue, so it has since been extended with the help of
+        AI tools.
       </p>
 
       <p>
-        This page will be updated with more information about the
-        project's development, its maintainers, and ways to contribute
-        as those details are established.
+        For that reason nothing on the site is taken on trust, whoever
+        drafted it. An automated test suite runs on every change:
+      </p>
+
+      <ul>
+        <li>every membership test must agree, number by number, with an
+          independent definition of its property, from 0 to 100,000 for
+          almost all of them;</li>
+        <li>the members listed for every set are recomputed with those tests,
+          and every relation between sets is checked on a long initial range
+          of integers;</li>
+        <li>every counterexample on the <a href="categories.html">Categories</a>
+          page is recomputed, and every inclusion it calls proved is tested
+          against the numbers as well;</li>
+        <li>the profile of a number on the classifier is compared with a
+          brute-force computation up to 200,000 and with an independent
+          library for larger numbers.</li>
+      </ul>
+
+      <p>
+        A computation cannot check the reasoning of a proof, so the proofs
+        are written to be read and verified, and everything that is not
+        proved here is cited. Mistakes remain possible. If you find one,
+        please <a href="contribute.html">report it</a>.
       </p>
     </section>
 

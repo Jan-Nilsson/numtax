@@ -90,6 +90,20 @@
   margin-top: 0.85rem;
 }
 
+.about-page .about-section > ul {
+  max-width: 70ch;
+  margin: 0.85rem 0 0;
+  padding-left: 1.15rem;
+  color: var(--fg-muted);
+  font-size: var(--body-size);
+  font-weight: 300;
+  line-height: var(--body-leading);
+}
+
+.about-page .about-section > ul > li + li {
+  margin-top: 0.3rem;
+}
+
 .about-page strong {
   color: var(--fg);
   font-weight: 500;

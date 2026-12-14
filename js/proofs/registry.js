@@ -811,7 +811,7 @@ export const PROOFS = [
     status: "open",
     expected: "Expected: infinitely many",
     references: [
-      {cite:"Primes whose decimal representation consists only of ones (repunit primes), OEIS A004023",role:"background",url:"https://oeis.org/A004023"},
+      {cite:"Indices of prime repunits: numbers k such that (10^k - 1)/9 is prime, OEIS A004023",role:"background",url:"https://oeis.org/A004023"},
     ],
     path: "proofs/primes/repunit-primes-open.md",
     sets: ["repunit-primes", "repunit-numbers"],

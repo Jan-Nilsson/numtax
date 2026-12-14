@@ -184,6 +184,7 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
   const view = { k: 1, x: 0, y: 0 };
   let pristine = true;
   let frame = 0, animation = 0, momentum = 0;
+  let destination = null; // where the running animation is going
   const size = () => ({ w: stage.clientWidth || 960, h: stage.clientHeight || 600 });
   const zoomOutButton = root.querySelector('[data-zoom="out"]');
   const zoomInButton = root.querySelector('[data-zoom="in"]');
@@ -219,6 +220,7 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     window.cancelAnimationFrame?.(animation);
     window.cancelAnimationFrame?.(momentum);
     animation = momentum = 0;
+    destination = null;
   }
   function updateButtons() {
     if (zoomOutButton) zoomOutButton.disabled = view.k <= minScale() * 1.002;
@@ -280,17 +282,22 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
   function animateTo(goal) {
     stopMotion();
     const target = bounded(goal);
-    const finish = () => { Object.assign(view, target); apply(); };
-    if (reducedMotion() || typeof performance === "undefined") return finish();
-    const from = { ...view }, start = performance.now(), duration = 300;
+    const finish = () => { destination = null; Object.assign(view, target); apply(); };
+    if (reducedMotion()) return finish();
+    // Time is measured on the clock of the animation frames alone: their
+    // timestamps can be earlier than performance.now() in the same frame.
+    const from = { ...view }, duration = 300;
+    let start = null;
     const step = (now) => {
-      const t = Math.min(1, (now - start) / duration), e = 1 - (1 - t) ** 3;
+      if (start === null) start = now;
+      const t = Math.min(1, Math.max(0, (now - start) / duration)), e = 1 - (1 - t) ** 3;
       view.k = from.k * (target.k / from.k) ** e;
       view.x = from.x + (target.x - from.x) * e;
       view.y = from.y + (target.y - from.y) * e;
       apply();
       if (t < 1) animation = requestAnimationFrame(step); else finish();
     };
+    destination = target;
     animation = requestAnimationFrame(step);
   }
   function zoomAt(px, py, factor, animate = false) {
@@ -301,16 +308,20 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     else { stopMotion(); setView(target); }
   }
   /* The buttons and keys zoom around the selected set when it is in view,
-     otherwise around the centre of the visible area. */
+     otherwise around the centre of the visible area. A step taken while the
+     previous one is still moving starts from where that one is going, so
+     quick clicks add up. */
   function zoomCentre(factor) {
-    const r = room();
+    const r = room(), from = destination ?? view;
     let px = r.w / 2, py = r.h / 2;
     if (selected) {
       const [x, y] = M.nodes[selected];
-      const sx = view.x + (x + W / 2) * view.k, sy = view.y + (y + H / 2) * view.k;
+      const sx = from.x + (x + W / 2) * from.k, sy = from.y + (y + H / 2) * from.k;
       if (sx >= 0 && sx <= r.w && sy >= 0 && sy <= r.h) { px = sx; py = sy; }
     }
-    zoomAt(px, py, factor, true);
+    const k = clamp(from.k * factor, minScale(), MAX_SCALE), f = k / from.k;
+    pristine = false;
+    animateTo({ k, x: px - (px - from.x) * f, y: py - (py - from.y) * f });
   }
   function centreOn(id, readable = 0.95) {
     const r = room();
@@ -560,9 +571,9 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     const speed = Math.hypot(vx, vy);
     if (speed < 0.35) return;
     if (speed > 2.5) { vx *= 2.5 / speed; vy *= 2.5 / speed; }
-    let last = performance.now();
+    let last = null;
     const step = (now) => {
-      const dt = Math.min(40, now - last);
+      const dt = last === null ? 16 : Math.min(40, Math.max(0, now - last));
       last = now;
       const want = { k: view.k, x: view.x + vx * dt, y: view.y + vy * dt };
       const got = bounded(want);

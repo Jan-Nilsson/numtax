@@ -133,6 +133,15 @@
   gap: 0.4rem;
 }
 
+/* Room for the family chips before the script draws them (two rows of
+   chips, three on a narrow phone), and for the catalogue before it loads,
+   so that nothing below them jumps when they appear. */
+#set-families:empty { min-height: calc(2 * 2rem + 0.4rem); }
+@media (max-width: 460px) {
+  #set-families:empty { min-height: calc(3 * 2rem + 2 * 0.4rem); }
+}
+.sets-list > p.sets-state { min-height: 100vh; }
+
 .sets-chip {
   display: inline-flex;
   align-items: center;
@@ -163,7 +172,6 @@
 
 .sets-chip-count {
   font-size: 0.65rem;
-  opacity: 0.75;
 }
 
 .sets-chip:focus-visible,
@@ -352,7 +360,7 @@
 .set-permalink:hover { color: var(--accent); }
 
 @media (hover: none) {
-  .set-permalink { opacity: 0.6; }
+  .set-permalink { opacity: 1; }
 }
 
 .set-terms {
@@ -426,7 +434,6 @@
   border-color: transparent;
   padding-left: 0;
   color: var(--fg-muted);
-  opacity: 0.8;
 }
 
 .set-status--conjectured,

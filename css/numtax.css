@@ -62,7 +62,7 @@
   --fg-muted:   #5b6370;
   --accent:     #0369a1;
   --accent-dim: rgba(3,105,161,0.08);
-  --yes:        #147a38;
+  --yes:        #117035;
   --yes-dim:    rgba(20,122,56,0.08);
   --yes-border: rgba(20,122,56,0.25);
   --yes-hover:  rgba(20,122,56,0.14);
@@ -83,6 +83,12 @@
 [hidden] { display: none !important; }
 
 html { scroll-padding-top: 5rem; }
+/* Hints in empty fields keep the contrast of secondary text in both themes
+   (the browsers' own grey is too faint on the dark background). */
+::placeholder { color: var(--fg-muted); opacity: 1; }
+/* The main content fills at least the window, so the footer is never seen
+   first and then pushed down as a page renders its content (layout shift). */
+main { min-height: 100vh; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
