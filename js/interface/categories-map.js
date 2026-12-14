@@ -508,8 +508,10 @@ export function initMap(root, { data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, ty
     root.classList.toggle("is-expanded", on);
     document.documentElement.classList.toggle("cat-map-open", on);
     if (expandButton) {
-      expandButton.setAttribute("aria-pressed", String(on));
-      expandButton.textContent = on ? "Close" : "Expand";
+      // The icon follows the state (CSS); the name says what a press will do.
+      const label = on ? "Leave the full window" : "Expand the map to the whole window";
+      expandButton.setAttribute("aria-label", label);
+      expandButton.title = label;
     }
     requestAnimationFrame(() => {
       stopMotion();

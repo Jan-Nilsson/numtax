@@ -124,6 +124,32 @@
   color: var(--accent);
 }
 
+/* Expand and collapse: one icon each, swapped with the state of the map. */
+.cat-map-buttons .cat-map-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.cat-icon {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cat-map-expand .cat-icon-collapse,
+.cat-map.is-expanded .cat-map-expand .cat-icon-expand {
+  display: none;
+}
+
+.cat-map.is-expanded .cat-map-expand .cat-icon-collapse {
+  display: block;
+}
+
 .cat-map-buttons button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-dim);

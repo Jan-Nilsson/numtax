@@ -91,10 +91,15 @@ d.querySelector(".cat-map-maps").click();
 ok(!d.querySelector(".cat-mmaps").classList.contains("is-hidden") && d.querySelectorAll(".cat-mmap").length >= 10, "correspondences can be shown");
 d.querySelector('.cat-map-fam[data-family="divisors"]').click();
 ok(svg.classList.contains("has-family") && d.querySelector('.cat-mnode[data-id="abundant-numbers"]').classList.contains("is-family"), "a family can be highlighted");
-d.querySelector(".cat-map-expand").click();
+const expand = d.querySelector(".cat-map-expand");
+ok(expand.querySelector(".cat-icon-expand") && expand.querySelector(".cat-icon-collapse") && !expand.textContent.trim(),
+  "expanding and collapsing are shown by icons");
+ok(/^Expand/.test(expand.getAttribute("aria-label")), "the expand button is named for screen readers");
+expand.click();
 ok(d.getElementById("cat-map").classList.contains("is-expanded"), "the map can fill the window");
+ok(/^Leave/.test(expand.getAttribute("aria-label")) && expand.title === expand.getAttribute("aria-label"), "the button then says it leaves the full window");
 d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-ok(!d.getElementById("cat-map").classList.contains("is-expanded"), "Escape closes it");
+ok(!d.getElementById("cat-map").classList.contains("is-expanded") && /^Expand/.test(expand.getAttribute("aria-label")), "Escape closes it");
 
 /* Divisibility: the explorer block, the closure lists, the adjunctions and the calculator */
 d.getElementById("cat-family").value = "all";
