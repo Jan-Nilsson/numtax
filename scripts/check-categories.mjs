@@ -24,8 +24,9 @@ import { RELATIONS, PARTITIONS } from "../js/sets/relations.js";
 import { PROOFS } from "../js/proofs/registry.js";
 import {
   computeCategory, justify, hasse, products, coproducts,
-  SCAN_LIMIT, GENERATOR_TERMS, POSSIBLY_EMPTY, COMPLETE_FINITE,
+  SCAN_LIMIT, GENERATOR_TERMS, POSSIBLY_EMPTY, COMPLETE_FINITE, FINITE,
 } from "./lib/categories.mjs";
+import { analyseDivisibility, DIVISOR_RANGE, MULTIPLE_RANGE, REFLECT_RANGE, LIMIT as DIVISIBILITY_LIMIT } from "./lib/divisibility.mjs";
 import { layoutMap, checkLayout } from "./lib/categories-map.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -85,6 +86,28 @@ for (const problem of checkLayout(map, ids, coverIds, (id) => FAMILY.get(id))) f
 const counts = {};
 for (const row of status) for (const ch of row) if (ch !== "=") counts[ch] = (counts[ch] || 0) + 1;
 
+/* The sets in the divisibility category: closure under divisors and
+   multiples, largest divisors and smallest multiples. */
+const statusAt = (a, b) => status[ids.indexOf(a)][ids.indexOf(b)];
+for (const [id, proof] of Object.entries(FINITE))
+  if (!PROOF.get(proof) || PROOF.get(proof).status === "open") fail(`${id}: ${proof} does not prove finiteness`);
+const { result: divisibility, problems: divisibilityProblems } = analyseDivisibility({
+  ids,
+  established: (a, b) => a !== b && "TC".includes(statusAt(a, b)),
+  finite: FINITE,
+  possiblyEmpty: POSSIBLY_EMPTY,
+});
+for (const problem of divisibilityProblems) fail(`divisibility: ${problem}`);
+for (const entry of Object.values(divisibility))
+  for (const answer of Object.values(entry))
+    if (answer.by && answer.by !== "definition" && !PROOF.get(answer.by)) fail(`divisibility: unknown proof ${answer.by}`);
+const divisibilityCounts = {};
+for (const entry of Object.values(divisibility))
+  for (const [question, answer] of Object.entries(entry)) {
+    divisibilityCounts[question] ??= {};
+    divisibilityCounts[question][answer.s] = (divisibilityCounts[question][answer.s] || 0) + 1;
+  }
+
 /* Inclusions with exceptions that the closure could not turn into arrows. */
 const notes = RELATIONS
   .filter((r) => r.type === "subset" && r.exceptions.length)
@@ -109,6 +132,8 @@ const data = {
   notes,
   possiblyEmpty: POSSIBLY_EMPTY,
   completeFinite: COMPLETE_FINITE,
+  divisibility,
+  divisibilityRanges: { divisors: DIVISOR_RANGE, multiples: MULTIPLE_RANGE, reflect: REFLECT_RANGE, limit: DIVISIBILITY_LIMIT },
 };
 
 /* ── divisibility functors ── */
@@ -145,6 +170,27 @@ const F = SEQUENCES.fibonacci, M = SEQUENCES.mersenne;
 if (phi[gcdN(4, 6)] !== 1 || gcdN(phi[4], phi[6]) !== 2) fail("totient gcd counterexample");
 if (phi[12] !== 4 || Number(lcm(BigInt(phi[3]), BigInt(phi[4]))) !== 2) fail("totient lcm counterexample");
 if (M[6] !== 63n || lcm(M[2], M[3]) !== 21n) fail("Mersenne lcm counterexample");
+// Mersenne reflects divisibility; Fibonacci does from index 3 on.
+for (let m = 1; m <= FUNCTOR_LIMIT; m++)
+  for (let n = 1; n <= FUNCTOR_LIMIT; n++) {
+    if (M[n] % M[m] === 0n && n % m) fail(`M${m} | M${n} but ${m} ∤ ${n}`);
+    if (m >= 3 && F[n] % F[m] === 0n && n % m) fail(`F${m} | F${n} but ${m} ∤ ${n}`);
+  }
+// The radical and the squares: functors preserving gcd and lcm; squares reflect divisibility.
+const rad = (n) => { let r = 1; for (let p = 2, x = n; x > 1; p++) if (x % p === 0) { r *= p; while (x % p === 0) x /= p; } return r; };
+const gcdNum = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+const lcmNum = (a, b) => (a / gcdNum(a, b)) * b;
+for (let m = 1; m <= 300; m++)
+  for (let n = 1; n <= 300; n++) {
+    if (n % m === 0 && rad(n) % rad(m)) fail(`rad is not functorial at ${m} | ${n}`);
+    if (rad(gcdNum(m, n)) !== gcdNum(rad(m), rad(n)) || rad(lcmNum(m, n)) !== lcmNum(rad(m), rad(n))) fail(`rad at ${m}, ${n}`);
+    if ((n * n) % (m * m) === 0 && n % m) fail(`${m}² | ${n}² but ${m} ∤ ${n}`);
+  }
+// Quoted counterexamples: σ and τ are not functors; n! preserves neither gcd nor lcm.
+const sigma = (n) => { let s = 0; for (let d = 1; d <= n; d++) if (n % d === 0) s += d; return s; };
+const tau = (n) => { let t = 0; for (let d = 1; d <= n; d++) if (n % d === 0) t++; return t; };
+if (sigma(2) !== 3 || sigma(4) !== 7 || tau(2) !== 2 || tau(4) !== 3) fail("σ, τ counterexamples");
+if (gcdNum(2, 6) !== 2 || lcmNum(2, 6) !== 6 || phi[3] !== 2 || phi[4] !== 2 || rad(4) !== 2) fail("functor table counterexamples");
 if (F[12] !== 144n || lcm(F[3], F[4]) !== 6n) fail("Fibonacci lcm counterexample");
 
 /* ── write or compare ── */
@@ -159,6 +205,6 @@ console.log(
   `${(counts.T || 0) + (counts.C || 0)} inclusions established (${counts.C || 0} via cited results), ` +
   `${counts.R || 0} refuted, ${counts.O || 0} open, ${counts.U || 0} not established; ` +
   `${diagram.covers.length} Hasse edges (map ${map.width}×${map.height}, ${map.crossings} crossings); ` +
-  `functors checked to ${FUNCTOR_LIMIT} ` +
+  `functors checked to ${FUNCTOR_LIMIT}; divisibility ${JSON.stringify(divisibilityCounts)} ` +
   `(${((Date.now() - started) / 1000).toFixed(1)} s)${write ? "; data written" : ""}`,
 );

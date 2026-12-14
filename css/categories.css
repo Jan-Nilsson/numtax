@@ -543,6 +543,7 @@
 }
 
 .cat-mark.yes { color: var(--yes); }
+.cat-mark.part { color: var(--warn); }
 .cat-mark.no { color: var(--error); }
 
 .cat-mark + .cat-tex {
@@ -564,5 +565,155 @@
 
   .cat-legend .cat-badge {
     min-width: 0;
+  }
+}
+
+/* =========================================
+   Divisibility: explorer block, closure lists, adjunctions, calculator
+   ========================================= */
+
+.cat-divisibility dl {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0;
+}
+
+.cat-divisibility dl > div {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  gap: 0.2rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.cat-divisibility dt {
+  color: var(--fg-muted);
+  font-weight: 300;
+}
+
+.cat-divisibility dd {
+  margin: 0;
+}
+
+.cat-closure {
+  display: grid;
+  gap: 1rem;
+  margin: 1.1rem 0 0;
+}
+
+.cat-closure h4 {
+  margin: 0;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cat-chips a {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg2);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.cat-chips a:hover,
+.cat-chips a:focus-visible {
+  border-color: var(--accent);
+}
+
+.cat-cell-note {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  font-weight: 300;
+}
+
+.cat-adjoints td {
+  min-width: 12rem;
+}
+
+.cat-calc {
+  max-width: 28rem;
+  margin: 0.9rem 0 1rem;
+}
+
+.cat-calc-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.cat-calc-go {
+  flex: none;
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.cat-calc-go:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cat-calc-status {
+  margin: 0.4rem 0 0;
+  color: var(--error);
+  font-size: 0.8rem;
+}
+
+.cat-calc-status:empty {
+  display: none;
+}
+
+.cat-wide {
+  --wide: min(calc(100vw - 2rem), 1100px);
+  width: var(--wide);
+  margin-left: calc((100% - var(--wide)) / 2);
+}
+
+.cat-calc-note {
+  max-width: 70ch;
+  margin: 0.6rem 0 0;
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.cat-num {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .cat-divisibility dl > div {
+    grid-template-columns: 1fr;
+  }
+
+  .cat-adjoints td {
+    min-width: 10rem;
   }
 }

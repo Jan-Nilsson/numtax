@@ -9,7 +9,7 @@ await until(() => d.querySelector("#cat-diagram svg") && d.querySelector(".cat-m
 /* Explorer */
 ok(d.querySelectorAll("#cat-set option").length === SETS.length, "every set can be chosen");
 ok(d.querySelector(".cat-node.is-focus title").textContent === "Twin prime pair starts", "the set in the address is in focus");
-const contained = d.querySelector("#cat-detail .cat-block");
+const contained = [...d.querySelectorAll("#cat-detail details.cat-block")].find((b) => /^Contained in/.test(b.querySelector("summary").textContent));
 ok(contained && /Contained in/.test(contained.textContent), "the sets containing it are listed first");
 const odd = [...contained.querySelectorAll(".cat-pair")].find((li) => li.querySelector(":scope > a").textContent === "Odd numbers");
 ok(odd && odd.querySelectorAll(".cat-why li").length === 2 && /apart from 2/.test(odd.textContent), "the chain primes ⊆ odd apart from 2 is explained");
@@ -32,7 +32,7 @@ for (const set of SETS) {
 ok(clean === SETS.length, `the explorer prints no missing value for any set (${clean}/${SETS.length})`);
 ok(directed, "open and undecided pairs are written as statements");
 pick("perfect-numbers");
-const open = [...d.querySelectorAll("#cat-detail .cat-block")].find((b) => /^Open/.test(b.querySelector("summary").textContent));
+const open = [...d.querySelectorAll("#cat-detail details.cat-block")].find((b) => /^Open/.test(b.querySelector("summary").textContent));
 ok(open && /Perfect numbers ⊆ Even perfect numbers\?/.test(open.textContent), "an open pair shows both sets in order");
 
 d.getElementById("cat-family").value = "figurates";
@@ -95,6 +95,32 @@ d.querySelector(".cat-map-expand").click();
 ok(d.getElementById("cat-map").classList.contains("is-expanded"), "the map can fill the window");
 d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 ok(!d.getElementById("cat-map").classList.contains("is-expanded"), "Escape closes it");
+
+/* Divisibility: the explorer block, the closure lists, the adjunctions and the calculator */
+d.getElementById("cat-family").value = "all";
+d.getElementById("cat-family").dispatchEvent(new w.Event("change"));
+pick("deficient-numbers");
+const block = d.querySelector("#cat-detail .cat-divisibility");
+ok(block && /Closed under divisors\s*Yes/.test(block.textContent) && /two maximal ones, 2 and 3/.test(block.textContent),
+  "a set's card says how it sits in the divisibility category");
+const closure = d.getElementById("cat-closure").textContent;
+ok(/Deficient numbers/.test(closure) && /Composite numbers/.test(closure) && /other \d+ sets are neither/.test(closure), "sets closed under divisors or multiples are listed");
+const adjointRows = [...d.querySelectorAll("#cat-adjoints tbody tr")];
+const row = (name) => adjointRows.find((r) => r.querySelector("th").textContent === name);
+ok(row("Squarefree numbers") && /radical/.test(row("Squarefree numbers").textContent) && /4 has no multiple/.test(row("Squarefree numbers").textContent),
+  "the squarefree numbers have a largest divisor of each number and no smallest multiple of 4");
+ok(row("Factorial numbers") && row("Square numbers") && row("Perfect powers"), "the adjunction table lists examples and non-examples");
+const calc = () => Object.fromEntries([...d.querySelectorAll("#cat-calc-table tbody tr")].map((r) => [r.querySelector("th").textContent, [...r.querySelectorAll("td")].map((c) => c.textContent)]));
+let values = calc();
+ok(values["Square numbers"]?.join() === "36,144" && values["Squarefree numbers"]?.join() === "6,none" && values["Factorial numbers"]?.join() === "24,720",
+  "the calculator gives the adjoints of 72");
+d.getElementById("cat-calc-n").value = "1000000007";
+d.getElementById("cat-calc").dispatchEvent(new w.Event("submit", { cancelable: true }));
+values = calc();
+ok(values["Factorial numbers"]?.[1] === "1000000007!" && values["Primorials"]?.[1] === "1000000007#", "very large adjoints are written as k! and p#");
+d.getElementById("cat-calc-n").value = "abc";
+d.getElementById("cat-calc").dispatchEvent(new w.Event("submit", { cancelable: true }));
+ok(/whole number/.test(d.getElementById("cat-calc-status").textContent), "the calculator refuses what is not a whole number");
 
 /* The rest of the page */
 ok(d.querySelectorAll("#cat-legend li").length === 5, "five statuses are explained");

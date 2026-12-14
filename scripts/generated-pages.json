@@ -1,5 +1,5 @@
 {
-  "hash": "64a322b8d608bc380f8747967608980b52ff4d81395865c7d24b5fbdf43a7a71",
+  "hash": "16c6b29ffc50c99ed7faf1a41972757cf48f1a3d5812e95e80264bed4cfc0fc6",
   "files": [
     "proofs/abundant-deficient-infinite/index.html",
     "proofs/abundant-numbers-density/index.html",
@@ -17,11 +17,13 @@
     "proofs/carmichael-numbers-infinite/index.html",
     "proofs/centered-polygonal-numbers/index.html",
     "proofs/chen-primes-infinite/index.html",
+    "proofs/closure-under-divisibility/index.html",
     "proofs/cullen-woodall-translation/index.html",
     "proofs/deficient-and-composite-inclusions/index.html",
     "proofs/density-need-not-exist/index.html",
     "proofs/density-of-sparse-sets/index.html",
     "proofs/disarium-numbers-finite/index.html",
+    "proofs/divisibility-functors/index.html",
     "proofs/dudeney-numbers-finite/index.html",
     "proofs/elementary-factorization-inclusions/index.html",
     "proofs/euclid-euler-perfect-numbers/index.html",
@@ -90,6 +92,7 @@
     "proofs/products-coproducts-of-sets/index.html",
     "proofs/pronic-numbers/index.html",
     "proofs/pseudoprimes-density-zero/index.html",
+    "proofs/reflective-coreflective-sets/index.html",
     "proofs/repunit-primes-open/index.html",
     "proofs/repunits-are-palindromes/index.html",
     "proofs/residue-classes-density/index.html",

@@ -51,7 +51,8 @@
       <a href="#pairs">Pairs of sets</a>
       <a href="#limits">Products and coproducts</a>
       <a href="#maps">Correspondences</a>
-      <a href="#functors">Divisibility functors</a>
+      <a href="#functors">Functors</a>
+      <a href="#adjunctions">Adjunctions</a>
       <a href="#method">Method</a>
     </nav>
 
@@ -223,77 +224,196 @@
 
     <!-- ───────────────────────── 07 Functors ───────────────────────── -->
     <section id="functors" aria-labelledby="functors-heading">
-      <p class="section-label">07 / Divisibility functors</p>
-      <h2 id="functors-heading">Sequences that respect divisibility</h2>
+      <p class="section-label">07 / Functors</p>
+      <h2 id="functors-heading">Divisibility and its functors</h2>
 
       <p>
-        Divisibility is another thin category, 𝐃: its objects are the positive integers, with an arrow
+        Divisibility is a second thin category, 𝐃: its objects are the positive integers, with an arrow
         <var>m</var> → <var>n</var> when <var>m</var> divides <var>n</var>. Its product is the greatest common
         divisor, its coproduct the least common multiple, and 1 is an initial object. A map <var>f</var> is a
-        <strong>functor</strong> 𝐃 → 𝐃 when <var>m</var> | <var>n</var> implies <var>f</var>(<var>m</var>) |
-        <var>f</var>(<var>n</var>). Several sequences of the catalogue are functors, and they differ in which
-        limits they keep.
+        <strong>functor</strong> 𝐃 → 𝐃, an endofunctor of 𝐃, when <var>m</var> | <var>n</var> implies
+        <var>f</var>(<var>m</var>) | <var>f</var>(<var>n</var>). It is <strong>full</strong>, or reflects
+        divisibility, when the converse holds as well.
       </p>
 
-      <div class="cat-table-wrap">
+      <h3 class="section-subheading">Endofunctors of divisibility</h3>
+      <div class="cat-table-wrap cat-wide">
         <table class="cat-table cat-functors">
           <thead>
             <tr>
+              <th scope="col">Map</th>
               <th scope="col">Functor</th>
-              <th scope="col">Divisibility</th>
               <th scope="col">gcd</th>
               <th scope="col">lcm</th>
+              <th scope="col">Full</th>
               <th scope="col">Proof</th>
             </tr>
           </thead>
           <tbody>
             <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto n^2"></span> <span class="cat-muted">and every power</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark yes">Yes</span></td>
+              <td><a href="proofs/divisibility-functors/">Proved</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto\operatorname{rad}(n)"></span> <span class="cat-muted">the radical</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark yes">Preserved</span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="\operatorname{rad}(4)=\operatorname{rad}(2)"></span></td>
+              <td><a href="proofs/divisibility-functors/">Proved</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto\varphi(n)"></span> <span class="cat-muted">Euler's totient</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="\varphi(\gcd(4,6))=1,\ \gcd(\varphi(4),\varphi(6))=2"></span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="\varphi(12)=4,\ \operatorname{lcm}(\varphi(3),\varphi(4))=2"></span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="\varphi(3)=\varphi(4)"></span></td>
+              <td><a href="proofs/totient-divisibility-functor/">Proved</a></td>
+            </tr>
+            <tr>
               <th scope="row"><span class="cat-tex" data-tex="n\mapsto 2^n-1"></span> <span class="cat-muted">Mersenne</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
               <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="M_6=63,\ \operatorname{lcm}(M_2,M_3)=21"></span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="M_6=63,\ \operatorname{lcm}(M_2,M_3)=21"></span></td>
+              <td><span class="cat-mark yes">Yes</span></td>
               <td><a href="proofs/mersenne-divisibility-functor/">Proved</a></td>
             </tr>
             <tr>
               <th scope="row"><span class="cat-tex" data-tex="n\mapsto F_n"></span> <span class="cat-muted">Fibonacci</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
               <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="F_{12}=144,\ \operatorname{lcm}(F_3,F_4)=6"></span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="F_{12}=144,\ \operatorname{lcm}(F_3,F_4)=6"></span></td>
+              <td><span class="cat-mark part">From index 3</span> <span class="cat-tex" data-tex="F_2\mid F_3"></span></td>
               <td><a href="proofs/fibonacci-divisibility-functor/">Proved</a></td>
             </tr>
             <tr>
-              <th scope="row"><span class="cat-tex" data-tex="n\mapsto U_n(P,Q)"></span> <span class="cat-muted">Lucas sequences, gcd(<var>P</var>, <var>Q</var>) = 1: Pell, Jacobsthal</span></th>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto U_n(P,Q)"></span> <span class="cat-muted">Lucas sequences with gcd(<var>P</var>, <var>Q</var>) = 1: Pell, Jacobsthal</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
               <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark no">Not preserved</span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="P_6=70,\ \operatorname{lcm}(P_2,P_3)=10"></span></td>
+              <td><span class="cat-muted">—</span></td>
               <td><a href="proofs/lucas-sequences-strong-divisibility/">Lucas, 1878</a></td>
             </tr>
             <tr>
-              <th scope="row"><span class="cat-tex" data-tex="n\mapsto\varphi(n)"></span> <span class="cat-muted">Euler's totient</span></th>
-              <td><span class="cat-mark yes">Preserved</span></td>
-              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="\varphi(\gcd(4,6))=1,\ \gcd(\varphi(4),\varphi(6))=2"></span></td>
-              <td><span class="cat-mark no">Not preserved</span> <span class="cat-tex" data-tex="\varphi(12)=4,\ \operatorname{lcm}(\varphi(3),\varphi(4))=2"></span></td>
-              <td><a href="proofs/totient-divisibility-functor/">Proved</a></td>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto n!"></span> <span class="cat-muted">factorial</span></th>
+              <td><span class="cat-mark yes">Yes</span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="\gcd(2,3)!=1,\ \gcd(2!,3!)=2"></span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="\operatorname{lcm}(2,3)!=720"></span></td>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="2!\mid 3!"></span></td>
+              <td><a href="proofs/divisibility-functors/">Proved</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="cat-tex" data-tex="n\mapsto\sigma(n)"></span> <span class="cat-muted">sum of divisors</span></th>
+              <td><span class="cat-mark no">No</span> <span class="cat-tex" data-tex="2\mid 4,\ \sigma(2)=3\nmid 7=\sigma(4)"></span></td>
+              <td><span class="cat-muted">—</span></td>
+              <td><span class="cat-muted">—</span></td>
+              <td><span class="cat-muted">—</span></td>
+              <td><a href="proofs/divisibility-functors/">Proved</a></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <p>
-        The first consequence is classical: since <var>m</var> | <var>n</var> gives 2<sup><var>m</var></sup> − 1 |
-        2<sup><var>n</var></sup> − 1, a Mersenne number can be prime only when its exponent is prime, and in the
-        same way a Fibonacci number <var>F</var><sub><var>n</var></sub> with <var>n</var> ≠ 4 can be prime only
-        when <var>n</var> is. The test suite also checks the identities gcd(<var>U</var><sub><var>m</var></sub>,
-        <var>U</var><sub><var>n</var></sub>) = <var>U</var><sub>gcd(<var>m</var>, <var>n</var>)</sub> for the
-        Mersenne, Fibonacci, Pell and Jacobsthal numbers for all <var>m</var>, <var>n</var> ≤
-        <span id="cat-functor-limit">200</span> with exact arithmetic; that guards the code, and the proofs are
-        the reason.
+        For multiplicative functions there is a simple test: <var>f</var> is a functor exactly when
+        <var>f</var>(<var>p</var><sup><var>k</var></sup>) divides <var>f</var>(<var>p</var><sup><var>k</var>+1</sup>)
+        along every prime <var>p</var>, and it then preserves gcd and lcm as soon as each
+        <var>f</var>(<var>p</var><sup><var>k</var></sup>) is a power of <var>p</var>. That is why the radical
+        preserves both while φ, whose values at different primes share factors (φ(3) = φ(4) = 2), preserves
+        neither. The Mersenne and Fibonacci maps preserve gcd for another reason, the theory of Lucas sequences;
+        so a Mersenne number can be prime only when its exponent is, and a Fibonacci number
+        <var>F</var><sub><var>n</var></sub> with <var>n</var> ≠ 4 only when <var>n</var> is. The test suite
+        checks these identities with exact arithmetic for all <var>m</var>, <var>n</var> ≤
+        <span id="cat-functor-limit">200</span>; that guards the code, and the proofs are the reason.
+      </p>
+
+      <h3 class="section-subheading">Natural transformations</h3>
+      <p>
+        Between two functors <var>F</var>, <var>G</var>: 𝐃 → 𝐃 there is a natural transformation
+        <var>F</var> ⇒ <var>G</var> exactly when <var>F</var>(<var>n</var>) divides <var>G</var>(<var>n</var>)
+        for every <var>n</var>, and then only one: in a thin category every naturality square commutes. So
+        rad ⇒ id ⇒ (<var>n</var> ↦ <var>n</var><sup>2</sup>), because rad(<var>n</var>) | <var>n</var> |
+        <var>n</var><sup>2</sup>, while φ and the identity are not related either way: φ(3) = 2 and 3 do not
+        divide one another.
+      </p>
+
+      <h3 class="section-subheading">Properties as functors</h3>
+      <p>
+        A property of numbers is a functor too. Let 𝟚 be the category with two objects and one arrow 0 → 1. A set
+        <var>S</var> is closed under multiples exactly when its indicator, 1 on <var>S</var> and 0 elsewhere, is a
+        functor 𝐃 → 𝟚; it is closed under divisors exactly when the indicator is a functor 𝐃<sup>op</sup> → 𝟚, a
+        presheaf on 𝐃. Functors explain such closures: the abundancy index σ(<var>n</var>)/<var>n</var> is a
+        functor from 𝐃 to the rational numbers ordered by size, strictly increasing along proper divisibility, so
+        the deficient numbers (index below 2) are closed under divisors, the abundant numbers (above 2) under
+        multiples, and no perfect number divides another.
+        <a href="proofs/closure-under-divisibility/">Proof</a>.
+      </p>
+      <div class="cat-closure" id="cat-closure"></div>
+
+      <h3 class="section-subheading">Divisors as a set</h3>
+      <p>
+        Sending <var>n</var> to its set of divisors relates the two categories of this page: <var>m</var> divides
+        <var>n</var> exactly when every divisor of <var>m</var> divides <var>n</var>, so divisibility sits inside
+        inclusion, and the divisors of gcd(<var>m</var>, <var>n</var>) are the common divisors. This is the
+        Yoneda embedding of 𝐃: a number is known by the arrows into it.
+        <a href="proofs/divisibility-functors/">Proof</a>.
       </p>
     </section>
 
-    <!-- ───────────────────────── 08 Method ───────────────────────── -->
+    <!-- ───────────────────────── 08 Adjunctions ───────────────────────── -->
+    <section id="adjunctions" aria-labelledby="adjunctions-heading">
+      <p class="section-label">08 / Adjunctions</p>
+      <h2 id="adjunctions-heading">Largest divisors and smallest multiples</h2>
+
+      <p>
+        Every number has a largest squarefree divisor, its radical: the product of its distinct primes. In the
+        language of categories, the inclusion of the squarefree numbers into 𝐃 has a <strong>right
+        adjoint</strong>: a squarefree <var>s</var> divides <var>n</var> exactly when it divides
+        rad(<var>n</var>). Dually, every number has a smallest square multiple, so the inclusion of the squares has
+        a <strong>left adjoint</strong>. A set with a right adjoint is called <em>coreflective</em>, one with a
+        left adjoint <em>reflective</em>; the composites are an idempotent comonad and an idempotent monad on 𝐃.
+        Sets defined by a condition on each prime exponent separately, sets closed under lcm or gcd, and chains
+        such as the factorials have them; the table lists every catalogued set that has at least one, and a few
+        that have none. <a href="proofs/reflective-coreflective-sets/">Proof</a>.
+      </p>
+
+      <div class="cat-table-wrap cat-wide"><table class="cat-table cat-adjoints" id="cat-adjoints"></table></div>
+
+      <h3 class="section-subheading">Try a number</h3>
+      <form class="cat-calc" id="cat-calc" novalidate>
+        <label class="cat-label" for="cat-calc-n">Number</label>
+        <div class="cat-calc-row">
+          <input id="cat-calc-n" class="cat-input" type="text" inputmode="numeric" autocomplete="off" value="72" spellcheck="false">
+          <button type="submit" class="cat-calc-go">Compute</button>
+        </div>
+        <p class="cat-calc-status" id="cat-calc-status" role="status"></p>
+      </form>
+      <div class="cat-table-wrap"><table class="cat-table cat-calc-table" id="cat-calc-table"></table></div>
+      <p class="cat-calc-note">
+        For the Fibonacci and Pell numbers only the smallest multiple exists for every number: it is the first
+        term divisible by <var>n</var>, computed here up to <var>n</var> = 10<sup>6</sup>. Very large values are
+        written as <var>k</var>! or <var>p</var>#.
+      </p>
+
+      <h3 class="section-subheading">In the category of sets</h3>
+      <p>
+        The same patterns appear among sets of integers. A function <var>f</var> acts on whole sets, and the
+        image is left adjoint to the preimage: <var>f</var>(<var>A</var>) ⊆ <var>B</var> exactly when
+        <var>A</var> ⊆ <var>f</var><sup>−1</sup>(<var>B</var>); a correspondence of section 06 is an arrow
+        <var>f</var>(<var>A</var>) → <var>B</var>. And taking the primes of a set, <var>A</var> ↦ <var>A</var> ∩
+        ℙ, is right adjoint to the inclusion of the sets of primes, just as the radical is for the squarefree
+        numbers: the Fibonacci, Mersenne and Pell primes of the catalogue are its values at the Fibonacci,
+        Mersenne and Pell numbers.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── 09 Method ───────────────────────── -->
     <section id="method" aria-labelledby="method-heading">
-      <p class="section-label">08 / Method</p>
+      <p class="section-label">09 / Method</p>
       <h2 id="method-heading">How each answer is reached</h2>
 
       <p>
@@ -314,7 +434,7 @@
         <strong>Counterexamples.</strong> An inclusion is <em>refuted</em> by an explicit integer of <var>A</var>
         that is not in <var>B</var>, searched among 0, …, <span id="cat-scan-limit">100,000</span> and among the
         first <span id="cat-generator-terms">400</span> terms of the sparse sets that have a generating formula,
-        up to 2<sup>53</sup>. The algorithms that decide membership are exact (see
+        up to 2<sup>53</sup>, and among a few integers known to break patterns, such as 1093<sup>2</sup>. The algorithms that decide membership are exact (see
         <a href="methods.html">Methods</a>), so a counterexample is a proof that the inclusion fails.
       </p>
       <p>
@@ -322,6 +442,14 @@
         pseudoprime to base 2 below 10<sup>6</sup> is squarefree, yet 1093<sup>2</sup> = 1,194,649 is a Fermat
         pseudoprime to base 2, because 1093 is a Wieferich prime. That is why a pair with no proof and no
         counterexample is reported as not established.
+      </p>
+      <p>
+        <strong>Divisibility.</strong> The answers of sections 07 and 08 follow the same rule. A closure under
+        divisors or multiples, a largest divisor or a smallest multiple is either proved, or refuted by explicit
+        numbers: a member with a divisor or a multiple outside the set, a number whose divisors in the set have no
+        largest, or a number whose smallest multiple in the set fails to divide another one. The searches run over
+        the numbers up to <span id="cat-divisibility-range">5,000</span>, with multiples up to 100,000, and each
+        proved formula is checked on the same range.
       </p>
       <p>
         <strong>Verification.</strong> The script <code>scripts/check-categories.mjs</code> recomputes everything

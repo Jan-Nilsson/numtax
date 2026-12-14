@@ -29,4 +29,4 @@ the last divisibility because the primes of \(n\) that do not divide \(m\) only 
 
 ## Remark
 
-So among the three classical functors of this kind, \(n\mapsto2^n-1\) and \(n\mapsto F_n\) preserve greatest common divisors and \(\varphi\) does not. The difference has a reason: \(2^n-1\) and \(F_n\) come from Lucas sequences, for which the gcd identity is a theorem, while \(\varphi\) is multiplicative, which controls products of coprime numbers, not common divisors.
+So among the three classical functors of this kind, \(n\mapsto2^n-1\) and \(n\mapsto F_n\) preserve greatest common divisors and \(\varphi\) does not. For \(2^n-1\) and \(F_n\) the gcd identity is a theorem about Lucas sequences. \(\varphi\) is multiplicative and is a functor because \(\varphi(p^k)\mid\varphi(p^{k+1})\) along each prime, but its values at different primes are not coprime: \(\varphi(3)=\varphi(4)=2\) although \(\gcd(3,4)=1\). A multiplicative functor whose values at each prime \(p\) are powers of \(p\), such as the radical, does preserve gcd (statement on functors of the divisibility category).

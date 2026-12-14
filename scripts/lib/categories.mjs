@@ -50,6 +50,16 @@ export const COMPLETE_FINITE = {
   "square-tetrahedral-numbers": { proof: "square-tetrahedral-numbers", members: [1, 4, 19600] },
 };
 
+/* Sets proved (or quoted) to be finite, with the statement that says so. */
+export const FINITE = {
+  "factorions": "factorions-finite",
+  "dudeney-numbers": "dudeney-numbers-finite",
+  "narcissistic-numbers": "narcissistic-finite",
+  "disarium-numbers": "disarium-numbers-finite",
+  "fibonacci-perfect-powers": "fibonacci-perfect-powers",
+  "square-tetrahedral-numbers": "square-tetrahedral-numbers",
+};
+
 /* Sets whose non-emptiness is an open problem, with the statement that says so. */
 export const POSSIBLY_EMPTY = { "odd-perfect-numbers": "odd-perfect-numbers-open" };
 

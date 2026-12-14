@@ -12,6 +12,10 @@ import { RELATIONS } from "../sets/relations.js";
 import { PROOFS } from "../proofs/registry.js";
 import { FAMILIES, FAMILY_ORDER } from "../families.js";
 import { initMap } from "./categories-map.js";
+import {
+  COMPONENTWISE, CHAINS, LCM_CLOSED, DIVISIBILITY_SEQUENCES, NO_MULTIPLE, adjoints, apparition,
+} from "../categories/divisibility.js";
+import { factorize } from "../algorithms/factorization-core.js";
 
 const SET = new Map(SETS.map((s) => [s.id, s]));
 const PROOF = new Map(PROOFS.map((p) => [p.id, p]));
@@ -319,6 +323,7 @@ function focus(id, updateHash) {
   // replaceChildren(null) would print "null": empty blocks are dropped.
   document.getElementById("cat-detail").replaceChildren(...[
     header,
+    divisibilityBlock(id),
     block(`Contained in`, byName(above, 1)),
     block(`Contains`, byName(below, 0)),
     block(`Open`, byName(openUp, 1).concat(byName(openDown, 0)),
@@ -394,6 +399,177 @@ function renderMaps() {
   typeset(table);
 }
 
+/* ── the sets in the divisibility category ── */
+const DECLARED = (id) => COMPONENTWISE[id] ?? CHAINS[id] ?? LCM_CLOSED[id] ?? DIVISIBILITY_SEQUENCES[id];
+const D_STATUS = { T: "Proved", C: "Cited", R: "No", O: "Open", U: "Not established" };
+const D_BADGE = { T: "T", C: "C", R: "R", O: "O", U: "U" };
+
+function dBadge(code, label) {
+  return el("span", { class: `cat-badge cat-${D_BADGE[code]}`, title: STATUS[code].long }, label ?? D_STATUS[code]);
+}
+function tex(source) {
+  return el("span", { class: "cat-tex", "data-tex": source }, source);
+}
+
+/* One answer of the divisibility analysis, as a short sentence. */
+function divisibilityAnswer(id, question, answer) {
+  const declared = DECLARED(id);
+  if (answer.s === "T" || answer.s === "C") {
+    if (question === "largest" || question === "smallest") {
+      const what = declared?.[question];
+      return [dBadge(answer.s, "Yes"), " ", what ? [tex(what.tex), " · "] : "", proofLink(answer.by, "proof")];
+    }
+    return [dBadge(answer.s, "Yes"), " ", proofLink(answer.by, "proof")];
+  }
+  if (answer.s === "O") return [dBadge("O"), " only if there are none · ", proofLink(answer.by, "why")];
+  if (answer.s === "U") return [dBadge("U")];
+  const w = answer.w;
+  if (question === "divisors") return [dBadge("R"), ` ${fmt(w[0])} is in the set, its divisor ${fmt(w[1])} is not`];
+  if (question === "multiples") return [dBadge("R"), ` ${fmt(w[0])} is in the set, its multiple ${fmt(w[1])} is not`];
+  if (question === "largest") {
+    return w.length === 1
+      ? [dBadge("R"), ` ${fmt(w[0])} has no divisor in the set`]
+      : [dBadge("R"), ` the divisors of ${fmt(w[0])} in the set have two maximal ones, ${fmt(w[1])} and ${fmt(w[2])}`];
+  }
+  if (w) return [dBadge("R"), ` the smallest multiple of ${fmt(w[0])} in the set, ${fmt(w[1])}, does not divide ${fmt(w[2])}`];
+  if (answer.finite) return [dBadge("R"), " the set is finite · ", proofLink(answer.finite, "proof")];
+  if (answer.via) {
+    return [dBadge("R"), ` ${fmt(answer.none)} has no multiple in the set: its members are all in `, setLink(answer.via),
+      ", which has none · ", proofLink(answer.by, "proof")];
+  }
+  return [dBadge("R"), ` ${fmt(answer.none)} has no multiple in the set · `, proofLink(answer.by, "proof")];
+}
+
+const D_QUESTIONS = [
+  ["divisors", "Closed under divisors"],
+  ["multiples", "Closed under multiples"],
+  ["largest", "Largest divisor in the set, for every number"],
+  ["smallest", "Smallest multiple in the set, for every number"],
+];
+
+function divisibilityBlock(id) {
+  const entry = data.divisibility?.[id];
+  if (!entry) return null;
+  return el("div", { class: "cat-block cat-divisibility" },
+    el("p", { class: "cat-note" }, "In the divisibility category (", el("a", { href: "#functors" }, "functors"), ", ",
+      el("a", { href: "#adjunctions" }, "adjunctions"), ")"),
+    el("dl", {}, D_QUESTIONS.map(([key, label]) =>
+      el("div", {}, el("dt", {}, label), el("dd", {}, divisibilityAnswer(id, key, entry[key]))))));
+}
+
+/* Section 07: the sets closed under divisors or multiples. */
+function renderClosure() {
+  const box = document.getElementById("cat-closure");
+  if (!box || !data.divisibility) return;
+  const pick = (key, code) => data.sets.filter((id) => data.divisibility[id][key].s === code);
+  const chips = (ids) => el("ul", { class: "cat-chips" }, ids.map((id) =>
+    el("li", {}, el("a", { href: `#set=${id}`, "data-set": id }, setName(id)))));
+  const neither = data.sets.filter((id) => data.divisibility[id].divisors.s === "R" && data.divisibility[id].multiples.s === "R");
+  const open = data.sets.filter((id) => data.divisibility[id].divisors.s === "O");
+  box.replaceChildren(
+    el("div", {}, el("h4", {}, "Closed under divisors · functors 𝐃", el("sup", {}, "op"), " → 𝟚"), chips(pick("divisors", "T"))),
+    el("div", {}, el("h4", {}, "Closed under multiples · functors 𝐃 → 𝟚"), chips(pick("multiples", "T"))),
+    el("p", { class: "cat-note" },
+      `The other ${fmt(neither.length)} sets are neither; the explorer shows a counterexample for each. `,
+      open.length ? [...joinSets(open, ", "), ": closed under both exactly when there are none, which is an open problem."] : ""),
+  );
+  box.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-set]");
+    if (!link) return;
+    event.preventDefault();
+    focus(link.dataset.set, true);
+    document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+/* Section 08: the reflective and coreflective sets, and a few that are neither. */
+const NON_EXAMPLES = ["deficient-numbers", "perfect-powers", "prime-numbers"];
+function adjointCell(id, question) {
+  const answer = data.divisibility[id][question];
+  const declared = DECLARED(id);
+  if ((answer.s === "T" || answer.s === "C") && declared?.[question]) {
+    return el("td", {}, tex(declared[question].tex), el("span", { class: "cat-cell-note" }, declared[question].text),
+      answer.s === "C" ? [" ", dBadge("C")] : "");
+  }
+  return el("td", { class: "cat-muted" }, divisibilityAnswer(id, question, answer));
+}
+function renderAdjoints() {
+  const table = document.getElementById("cat-adjoints");
+  if (!table || !data.divisibility) return;
+  const has = (id) => ["largest", "smallest"].some((q) => "TC".includes(data.divisibility[id][q].s));
+  const order = [...Object.keys(COMPONENTWISE), ...Object.keys(CHAINS), ...Object.keys(LCM_CLOSED), ...Object.keys(DIVISIBILITY_SEQUENCES)];
+  const rows = [...new Set(order)].filter((id) => data.divisibility[id] && has(id)).concat(NON_EXAMPLES.filter((id) => data.divisibility[id]));
+  table.replaceChildren(
+    el("thead", {}, el("tr", {}, ["Set", "Largest divisor in the set (right adjoint)", "Smallest multiple in the set (left adjoint)"]
+      .map((c) => el("th", { scope: "col" }, c)))),
+    el("tbody", {}, rows.map((id) => el("tr", {},
+      el("th", { scope: "row" }, el("a", { href: `#set=${id}`, "data-set": id }, setName(id))),
+      adjointCell(id, "largest"),
+      adjointCell(id, "smallest")))),
+  );
+  table.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-set]");
+    if (!link) return;
+    event.preventDefault();
+    focus(link.dataset.set, true);
+    document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+  });
+  typeset(table);
+}
+
+/* The calculator: the adjoints of one number. */
+const CALC_ROWS = [
+  ...Object.keys(COMPONENTWISE), "factorial-numbers", "primorials", "fibonacci-numbers", "pell-numbers",
+];
+const big = (value) => value.toLocaleString("en-US");
+function parseNumber(text) {
+  const clean = text.trim().replace(/[\s_,]/g, "");
+  if (!/^\+?\d+$/.test(clean)) return null;
+  const value = BigInt(clean.replace(/^\+/, ""));
+  return value >= 1n && value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : null;
+}
+function calcCell(value, label, why) {
+  if (value !== null && value !== undefined) return el("td", { class: "cat-num" }, big(value));
+  if (label) return el("td", { class: "cat-num" }, label);
+  return el("td", { class: "cat-muted" }, why);
+}
+/* One row per set: its largest divisor and smallest multiple of n, or why there is none. */
+function calculatorRow(id, n) {
+  if (DIVISIBILITY_SEQUENCES[id]) {
+    const smallest = n <= 1e6 ? apparition(n, DIVISIBILITY_SEQUENCES[id].c).value : null;
+    return [calcCell(null, null, "—"), calcCell(smallest, null, "only computed up to 10⁶")];
+  }
+  const { largest, smallest, smallestLabel } = adjoints(id, n, factorize);
+  return [calcCell(largest, null, "none"), calcCell(smallest, smallestLabel, "none")];
+}
+function renderCalculator(n) {
+  const table = document.getElementById("cat-calc-table");
+  const shown = big(BigInt(n));
+  table.replaceChildren(
+    el("thead", {}, el("tr", {}, ["Set", `Largest divisor of ${shown}`, `Smallest multiple of ${shown}`]
+      .map((c) => el("th", { scope: "col" }, c)))),
+    el("tbody", {}, CALC_ROWS.filter((id) => SET.get(id)).map((id) =>
+      el("tr", {}, el("th", { scope: "row" }, setName(id)), ...calculatorRow(id, n)))),
+  );
+}
+function setupCalculator() {
+  const form = document.getElementById("cat-calc");
+  const input = document.getElementById("cat-calc-n");
+  const status = document.getElementById("cat-calc-status");
+  if (!form) return;
+  const run = () => {
+    const n = parseNumber(input.value);
+    if (n === null) {
+      status.textContent = "Enter a whole number from 1 to 9,007,199,254,740,991.";
+      return;
+    }
+    status.textContent = "";
+    renderCalculator(n);
+  };
+  form.addEventListener("submit", (event) => { event.preventDefault(); run(); });
+  run();
+}
+
 /* ── start ── */
 async function start() {
   try {
@@ -414,6 +590,11 @@ async function start() {
   renderPairs();
   renderLimits();
   renderMaps();
+  renderClosure();
+  renderAdjoints();
+  setupCalculator();
+  const range = document.getElementById("cat-divisibility-range");
+  if (range && data.divisibilityRanges) range.textContent = fmt(data.divisibilityRanges.divisors);
   initMap(document.getElementById("cat-map"), {
     data, SET, FAMILIES, FAMILY_ORDER, RELATIONS, typeset,
     onExplore: (id) => {

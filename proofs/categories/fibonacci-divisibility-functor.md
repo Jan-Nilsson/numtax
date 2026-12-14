@@ -12,6 +12,8 @@
 
 (3) It does not preserve coproducts: \(F_{\operatorname{lcm}(3,4)}=F_{12}=144\), while \(\operatorname{lcm}(F_3,F_4)=\operatorname{lcm}(2,3)=6\).
 
+(4) From index \(3\) on it reflects divisibility: if \(m\ge3\) and \(F_m\mid F_n\), then \(m\mid n\). Without the restriction it does not, since \(F_2=1\) divides \(F_3=2\).
+
 ## Proof
 
 We use two facts.
@@ -28,7 +30,9 @@ We use two facts.
 \]
 the last step because \(F_{n-1}\) is coprime to \(F_n\) (Lemma 2). As for the Mersenne numbers, this is Euclid's algorithm on the indices, which ends at \(\gcd(F_0,F_d)=F_d\) with \(d=\gcd(m,n)\).
 
-(3) is the computation shown. \(\square\)
+(3) is the computation shown.
+
+(4) If \(F_m\mid F_n\), then by (2) \(F_m=\gcd(F_m,F_n)=F_{\gcd(m,n)}\). The Fibonacci numbers are strictly increasing from index \(2\), and \(F_d=F_m\ge F_3=2\) forces \(d\ge3\); so \(\gcd(m,n)=m\), that is, \(m\mid n\). \(\square\)
 
 ## Remarks
 
