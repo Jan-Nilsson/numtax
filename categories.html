@@ -38,53 +38,45 @@
       <h1>Categories</h1>
 
       <p class="page-intro">
-        The sets of Numtax as a category, with an arrow <var>A</var> → <var>B</var> for every proved inclusion
-        <var>A</var> ⊆ <var>B</var>. Every arrow rests on a proof; a pair of sets without one is shown as
-        refuted, open or not established, never guessed.
+        Which sets of the catalogue contain which? For every pair of sets this page gives a proof, a
+        counterexample, or says plainly that the answer is not known. The second half explains the category theory
+        behind it: inclusions, functors and adjunctions.
       </p>
     </header>
 
     <nav class="categories-toc" aria-label="On this page">
-      <a href="#category">The category</a>
+      <span class="categories-toc-group">Atlas</span>
+      <a href="#overview">Overview</a>
       <a href="#map">Map</a>
       <a href="#explorer">Explorer</a>
-      <a href="#pairs">Pairs of sets</a>
-      <a href="#limits">Products and coproducts</a>
-      <a href="#maps">Correspondences</a>
+      <a href="#undecided">Undecided</a>
+      <span class="categories-toc-group">Theory</span>
+      <a href="#category">The category</a>
       <a href="#functors">Functors</a>
       <a href="#adjunctions">Adjunctions</a>
       <a href="#method">Method</a>
     </nav>
 
-    <!-- ───────────────────────── 01 The category ───────────────────────── -->
-    <section id="category" aria-labelledby="category-heading">
-      <p class="section-label">01 / The category</p>
-      <h2 id="category-heading">Sets and inclusions</h2>
+    <!-- ───────────────────────── 01 Overview ───────────────────────── -->
+    <section id="overview" aria-labelledby="overview-heading">
+      <p class="section-label">01 / Overview</p>
+      <h2 id="overview-heading">An atlas of inclusions</h2>
 
       <p>
-        The <strong>objects</strong> are the sets of the <a href="sets.html">Sets</a> catalogue, each a subset
-        of ℕ₀ = {0, 1, 2, …} fixed by its mathematical definition, not by the code that tests membership.
-        There is one <strong>arrow</strong> <var>A</var> → <var>B</var> when <var>A</var> ⊆ <var>B</var> and none
-        otherwise. The identity of <var>A</var> is <var>A</var> ⊆ <var>A</var>, and arrows compose because
-        inclusion is transitive. This category, 𝐒, has at most one arrow between two objects: it is
-        <em>thin</em>, a preorder.
-      </p>
-      <p>
-        What this page draws is 𝐒⁺: the arrows obtained from inclusions proved in this library, by composition
-        and by the universal properties of intersections and unions. Every arrow of 𝐒⁺ is an arrow of 𝐒, but not
-        conversely: a true inclusion that nobody has proved here is missing. So the absence of an arrow is never
-        read as “not contained”; that needs a counterexample.
-        <a href="proofs/inclusions-thin-category/">Proof that 𝐒 and 𝐒⁺ are categories</a>.
-      </p>
-      <p>
-        Two objects are isomorphic exactly when they are the same set. Two differently defined sets can be equal
-        without this being known: the perfect numbers equal the even perfect numbers if and only if there is no
-        odd perfect number, which is <a href="proofs/odd-perfect-numbers-open/">an open problem</a>.
+        An arrow <var>A</var> → <var>B</var> means that every member of <var>A</var> belongs to <var>B</var>,
+        and it is drawn only when a proof says so. Every other pair of sets is either refuted by an explicit
+        number that lies in <var>A</var> and not in <var>B</var>, or listed as undecided. A search through the
+        integers can refute an inclusion, never prove one.
       </p>
 
       <dl class="cat-stats" id="cat-stats" aria-live="polite">
-        <div><dt>Objects</dt><dd>…</dd></div>
+        <div><dt>Sets</dt><dd>…</dd></div>
       </dl>
+
+      <div class="cat-notable" id="cat-notable"></div>
+
+      <h3 class="section-subheading">How to read the answers</h3>
+      <ul class="cat-legend" id="cat-legend"></ul>
     </section>
 
     <!-- ───────────────────────── 02 Map ───────────────────────── -->
@@ -146,9 +138,10 @@
       <h2 id="explorer-heading">Around one set</h2>
 
       <p>
-        Choose a set to see the part of the Hasse diagram of 𝐒⁺ around it: the sets that contain it above, the
-        sets it contains below, with an edge for each inclusion that has nothing in between. Click a set in the
-        diagram to move to it. Dashed edges use a result quoted from the literature; solid edges are proved here.
+        Choose a set to see the established inclusions around it: the sets that contain it above, the sets it
+        contains below, with an edge for each inclusion that has nothing in between. Click a set in the diagram to
+        move to it. Dashed edges use a result quoted from the literature; solid edges are proved here. Below the
+        diagram, every other set is listed with its answer, and how the set behaves under divisibility.
       </p>
 
       <div class="cat-tools">
@@ -171,22 +164,16 @@
       <div class="cat-detail" id="cat-detail"></div>
     </section>
 
-    <!-- ───────────────────────── 04 Pairs ───────────────────────── -->
-    <section id="pairs" aria-labelledby="pairs-heading">
-      <p class="section-label">04 / Pairs of sets</p>
-      <h2 id="pairs-heading">What is known about each inclusion</h2>
+    <!-- ───────────────────────── 04 Undecided ───────────────────────── -->
+    <section id="undecided" aria-labelledby="undecided-heading">
+      <p class="section-label">04 / Undecided</p>
+      <h2 id="undecided-heading">What is not known here</h2>
 
       <p>
-        For every ordered pair of different sets, the question “is <var>A</var> ⊆ <var>B</var>?” has one of five
-        answers.
-      </p>
-
-      <ul class="cat-legend" id="cat-legend"></ul>
-
-      <p>
-        The pairs below are the ones still undecided here: no proof of the inclusion and no counterexample among
-        the integers that were searched. Some are true and unproved, some are false with every counterexample out
-        of reach, and some are genuinely open questions.
+        These pairs have neither a proof of the inclusion nor a counterexample among the integers that were
+        searched. Some are true and unproved, some are false with every counterexample out of reach, and some are
+        genuine open questions. Apart from them, one open problem accounts for all the pairs marked open: whether
+        an <a href="proofs/odd-perfect-numbers-open/">odd perfect number</a> exists.
       </p>
 
       <details class="cat-disclosure" id="cat-unknown">
@@ -195,11 +182,42 @@
       </details>
     </section>
 
-    <!-- ───────────────────────── 05 Products and coproducts ───────────────────────── -->
-    <section id="limits" aria-labelledby="limits-heading">
-      <p class="section-label">05 / Products and coproducts</p>
-      <h2 id="limits-heading">Intersections, unions and partitions</h2>
+    <div class="cat-part">
+      <p class="eyebrow">Part II</p>
+      <p class="cat-part-title">The theory behind it</p>
+      <p class="cat-part-text">
+        The atlas is a category, and divisibility is another one. This part defines them and shows what functors
+        and adjunctions say about the sets of the catalogue. Nothing above depends on it.
+      </p>
+    </div>
 
+    <!-- ───────────────────────── 05 The category ───────────────────────── -->
+    <section id="category" aria-labelledby="category-heading">
+      <p class="section-label">05 / The category</p>
+      <h2 id="category-heading">Sets and inclusions</h2>
+
+      <p>
+        The <strong>objects</strong> are the sets of the <a href="sets.html">Sets</a> catalogue, each a subset
+        of ℕ₀ = {0, 1, 2, …} fixed by its mathematical definition, not by the code that tests membership.
+        There is one <strong>arrow</strong> <var>A</var> → <var>B</var> when <var>A</var> ⊆ <var>B</var> and none
+        otherwise. The identity of <var>A</var> is <var>A</var> ⊆ <var>A</var>, and arrows compose because
+        inclusion is transitive. This category, 𝐒, has at most one arrow between two objects: it is
+        <em>thin</em>, a preorder.
+      </p>
+      <p>
+        What the atlas draws is 𝐒⁺: the arrows obtained from inclusions proved in this library, by composition
+        and by the universal properties of intersections and unions. Every arrow of 𝐒⁺ is an arrow of 𝐒, but not
+        conversely: a true inclusion that nobody has proved here is missing. So the absence of an arrow is never
+        read as “not contained”; that needs a counterexample.
+        <a href="proofs/inclusions-thin-category/">Proof that 𝐒 and 𝐒⁺ are categories</a>.
+      </p>
+      <p>
+        Two objects are isomorphic exactly when they are the same set. Two differently defined sets can be equal
+        without this being known: the perfect numbers equal the even perfect numbers if and only if there is no
+        odd perfect number, which is <a href="proofs/odd-perfect-numbers-open/">an open problem</a>.
+      </p>
+
+      <h3 class="section-subheading" id="limits">Products and coproducts</h3>
       <p>
         In a thin category the <strong>product</strong> of <var>A</var> and <var>B</var> is the largest object
         contained in both, and the <strong>coproduct</strong> the smallest containing both. When the intersection
@@ -209,18 +227,13 @@
         <a href="proofs/products-coproducts-of-sets/">Proof</a>.
       </p>
 
-      <h3 class="section-subheading">Products</h3>
+      <h4 class="cat-subsubheading">Products</h4>
       <div class="cat-table-wrap"><table class="cat-table" id="cat-products"></table></div>
 
-      <h3 class="section-subheading">Coproducts and partitions</h3>
+      <h4 class="cat-subsubheading">Coproducts and partitions</h4>
       <div class="cat-table-wrap"><table class="cat-table" id="cat-coproducts"></table></div>
-    </section>
 
-    <!-- ───────────────────────── 06 Correspondences ───────────────────────── -->
-    <section id="maps" aria-labelledby="maps-heading">
-      <p class="section-label">06 / Correspondences</p>
-      <h2 id="maps-heading">Functions between sets</h2>
-
+      <h3 class="section-subheading" id="maps">Correspondences</h3>
       <p>
         Some sets are images of others under a simple formula. Each map below is an injective function
         between two catalogued sets, a morphism in the category 𝐒𝐞𝐭 of all sets and functions rather than an
@@ -230,9 +243,9 @@
       <div class="cat-table-wrap"><table class="cat-table" id="cat-maps"></table></div>
     </section>
 
-    <!-- ───────────────────────── 07 Functors ───────────────────────── -->
+    <!-- ───────────────────────── 06 Functors ───────────────────────── -->
     <section id="functors" aria-labelledby="functors-heading">
-      <p class="section-label">07 / Functors</p>
+      <p class="section-label">06 / Functors</p>
       <h2 id="functors-heading">Divisibility and its functors</h2>
 
       <p>
@@ -372,9 +385,9 @@
       </p>
     </section>
 
-    <!-- ───────────────────────── 08 Adjunctions ───────────────────────── -->
+    <!-- ───────────────────────── 07 Adjunctions ───────────────────────── -->
     <section id="adjunctions" aria-labelledby="adjunctions-heading">
-      <p class="section-label">08 / Adjunctions</p>
+      <p class="section-label">07 / Adjunctions</p>
       <h2 id="adjunctions-heading">Largest divisors and smallest multiples</h2>
 
       <p>
@@ -411,7 +424,7 @@
       <p>
         The same patterns appear among sets of integers. A function <var>f</var> acts on whole sets, and the
         image is left adjoint to the preimage: <var>f</var>(<var>A</var>) ⊆ <var>B</var> exactly when
-        <var>A</var> ⊆ <var>f</var><sup>−1</sup>(<var>B</var>); a correspondence of section 06 is an arrow
+        <var>A</var> ⊆ <var>f</var><sup>−1</sup>(<var>B</var>); a correspondence (section 05) is an arrow
         <var>f</var>(<var>A</var>) → <var>B</var>. And taking the primes of a set, <var>A</var> ↦ <var>A</var> ∩
         ℙ, is right adjoint to the inclusion of the sets of primes, just as the radical is for the squarefree
         numbers: the Fibonacci, Mersenne and Pell primes of the catalogue are its values at the Fibonacci,
@@ -419,9 +432,9 @@
       </p>
     </section>
 
-    <!-- ───────────────────────── 09 Method ───────────────────────── -->
+    <!-- ───────────────────────── 08 Method ───────────────────────── -->
     <section id="method" aria-labelledby="method-heading">
-      <p class="section-label">09 / Method</p>
+      <p class="section-label">08 / Method</p>
       <h2 id="method-heading">How each answer is reached</h2>
 
       <p>
@@ -452,7 +465,7 @@
         counterexample is reported as not established.
       </p>
       <p>
-        <strong>Divisibility.</strong> The answers of sections 07 and 08 follow the same rule. A closure under
+        <strong>Divisibility.</strong> The answers of sections 06 and 07 follow the same rule. A closure under
         divisors or multiples, a largest divisor or a smallest multiple is either proved, or refuted by explicit
         numbers: a member with a divisor or a multiple outside the set, a number whose divisors in the set have no
         largest, or a number whose smallest multiple in the set fails to divide another one. The searches run over

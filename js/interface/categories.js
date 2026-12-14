@@ -16,6 +16,7 @@ import {
   COMPONENTWISE, CHAINS, LCM_CLOSED, DIVISIBILITY_SEQUENCES, NO_MULTIPLE, adjoints, apparition,
 } from "../categories/divisibility.js";
 import { factorize } from "../algorithms/factorization-core.js";
+import { NOT_OBVIOUS } from "../categories/highlights.js";
 
 const SET = new Map(SETS.map((s) => [s.id, s]));
 const PROOF = new Map(PROOFS.map((p) => [p.id, p]));
@@ -91,15 +92,14 @@ function witnessOf(a, b) {
 function renderStats() {
   const c = data.counts;
   const items = [
-    ["Objects", data.sets.length],
-    ["Inclusions established", (c.T || 0) + (c.C || 0)],
-    ["Refuted", c.R || 0],
-    ["Open", c.O || 0],
-    ["Not established", c.U || 0],
-    ["Hasse edges", data.hasse.covers.length],
+    ["Sets", data.sets.length, null],
+    ["Inclusions proved", (c.T || 0) + (c.C || 0), `${fmt(c.C || 0)} of them use a quoted theorem`],
+    ["Refuted by a counterexample", c.R || 0, null],
+    ["Undecided", c.U || 0, null],
+    ["Open", c.O || 0, "all on one problem: odd perfect numbers"],
   ];
   document.getElementById("cat-stats").replaceChildren(
-    ...items.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, fmt(v)))),
+    ...items.map(([k, v, note]) => el("div", {}, el("dt", {}, k), el("dd", {}, fmt(v)), note ? el("p", { class: "cat-stat-note" }, note) : null)),
   );
   document.getElementById("cat-scan-limit").textContent = fmt(data.scanLimit);
   document.getElementById("cat-generator-terms").textContent = fmt(data.generatorTerms);
@@ -450,11 +450,18 @@ const D_QUESTIONS = [
 function divisibilityBlock(id) {
   const entry = data.divisibility?.[id];
   if (!entry) return null;
+  const list = el("dl", {}, D_QUESTIONS.map(([key, label]) =>
+    el("div", {}, el("dt", {}, label), el("dd", {}, divisibilityAnswer(id, key, entry[key])))));
+  const links = [" (", el("a", { href: "#functors" }, "functors"), ", ", el("a", { href: "#adjunctions" }, "adjunctions"), ")"];
+  // When all four answers are counterexamples, they are kept one click away.
+  if (D_QUESTIONS.every(([key]) => entry[key].s === "R")) {
+    return el("details", { class: "cat-block cat-divisibility" },
+      el("summary", {}, "Under divisibility: none of the four properties ", el("span", { class: "cat-count" }, "4 counterexamples")),
+      el("p", { class: "cat-note" }, "Not closed under divisors or multiples, and not every number has a largest divisor or a smallest multiple in it", ...links, "."),
+      list);
+  }
   return el("div", { class: "cat-block cat-divisibility" },
-    el("p", { class: "cat-note" }, "In the divisibility category (", el("a", { href: "#functors" }, "functors"), ", ",
-      el("a", { href: "#adjunctions" }, "adjunctions"), ")"),
-    el("dl", {}, D_QUESTIONS.map(([key, label]) =>
-      el("div", {}, el("dt", {}, label), el("dd", {}, divisibilityAnswer(id, key, entry[key]))))));
+    el("p", { class: "cat-note" }, "Under divisibility", ...links), list);
 }
 
 /* Section 07: the sets closed under divisors or multiples. */
@@ -570,6 +577,50 @@ function setupCalculator() {
   run();
 }
 
+/* ── 01 overview: what is worth knowing ── */
+/* Text with $…$ segments typeset as TeX. */
+function rich(text) {
+  return text.split("$").map((part, i) => (i % 2 ? el("span", { class: "cat-tex", "data-tex": part }, part) : part));
+}
+function renderNotable() {
+  const box = document.getElementById("cat-notable");
+  if (!box) return;
+  const explore = (id, ...content) => el("a", { href: `#set=${id}`, "data-set": id }, ...content);
+  const card = (title, ...content) => el("section", { class: "cat-notable-card" }, el("h3", {}, title), ...content);
+  const late = data.notable?.late ?? [];
+  box.replaceChildren(
+    card("Proved, though not obvious",
+      el("ul", {}, NOT_OBVIOUS.map(({ from, to, note }) => el("li", {},
+        explore(from, setName(from)), " ⊆ ", setLink(to), el("span", { class: "cat-cell-note" }, rich(note)))))),
+    card("True for a long time, then false",
+      el("ul", {}, late.map(({ a, b, x, before, checked }) => el("li", {},
+        explore(a, setName(a)), " ⊆ ", setLink(b), "?",
+        el("span", { class: "cat-cell-note" }, checked === x
+          ? `Holds for the first ${fmt(before)} members, then fails at ${fmt(x)}.`
+          : `Holds for the first ${fmt(before)} members, all those up to ${fmt(checked - 1)}; fails at ${fmt(x)}.`))))),
+    card("Open and undecided",
+      el("ul", {},
+        el("li", {}, "Are all perfect numbers even? ", el("span", { class: "cat-cell-note" },
+          `All ${fmt(data.counts.O || 0)} open pairs depend on it. `, proofLink("odd-perfect-numbers-open", "What is known"))),
+        el("li", {}, el("a", { href: "#undecided" }, `${fmt(data.counts.U || 0)} undecided pairs`),
+          el("span", { class: "cat-cell-note" }, "Neither a proof nor a counterexample is known here.")))),
+    card("Under divisibility",
+      el("ul", {},
+        el("li", {}, "No perfect number divides another, and every multiple of an abundant number is abundant.",
+          el("span", { class: "cat-cell-note" }, "The abundancy index is a functor: ", el("a", { href: "#functors" }, "functors"), ".")),
+        el("li", {}, rich("Every number $n$ has a smallest factorial multiple, $S(n)!$."),
+          el("span", { class: "cat-cell-note" }, rich("$S$ is the Kempner function; this is a left adjoint: "), el("a", { href: "#adjunctions" }, "adjunctions"), ".")))),
+  );
+  box.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-set]");
+    if (!link) return;
+    event.preventDefault();
+    focus(link.dataset.set, true);
+    document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+  });
+  typeset(box);
+}
+
 /* ── start ── */
 async function start() {
   try {
@@ -585,6 +636,7 @@ async function start() {
   const fromHash = decodeURIComponent(location.hash.match(/^#set=([\w-]+)/)?.[1] ?? "");
   focusId = index.has(fromHash) ? fromHash : "twin-primes";
   renderStats();
+  renderNotable();
   fillSelectors();
   focus(focusId, false);
   renderPairs();

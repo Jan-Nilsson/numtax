@@ -27,6 +27,8 @@ import {
   SCAN_LIMIT, GENERATOR_TERMS, POSSIBLY_EMPTY, COMPLETE_FINITE, FINITE,
 } from "./lib/categories.mjs";
 import { analyseDivisibility, DIVISOR_RANGE, MULTIPLE_RANGE, REFLECT_RANGE, LIMIT as DIVISIBILITY_LIMIT } from "./lib/divisibility.mjs";
+import { table } from "./lib/membership.mjs";
+import { NOT_OBVIOUS } from "../js/categories/highlights.js";
 import { layoutMap, checkLayout } from "./lib/categories-map.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -108,6 +110,39 @@ for (const entry of Object.values(divisibility))
     divisibilityCounts[question][answer.s] = (divisibilityCounts[question][answer.s] || 0) + 1;
   }
 
+/* Overview highlights. The curated inclusions must stay established. The
+   "late" counterexamples are the refutations that look like inclusions for
+   longest: the most members of A lie in B before the smallest witness, at
+   most one per source and one per target set. */
+for (const { from, to } of NOT_OBVIOUS) {
+  if (!ids.includes(from) || !ids.includes(to)) fail(`highlight: unknown set ${from} or ${to}`);
+  else if (!"TC".includes(statusAt(from, to))) fail(`highlight: ${from} ⊆ ${to} is not established`);
+}
+const lateCandidates = [];
+for (let i = 0; i < ids.length; i++) {
+  const T = table(ids[i], SCAN_LIMIT);
+  const members = [];
+  for (let y = 0; y < T.length; y++) if (T[y] === 1) members.push(y);
+  const below = (x) => { let lo = 0, hi = members.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (members[mid] < x) lo = mid + 1; else hi = mid; } return lo; };
+  let r = 0;
+  for (let j = 0; j < ids.length; j++) {
+    if (status[i][j] !== "R") continue;
+    const x = refutations[i][r++];
+    const checked = Math.min(x, SCAN_LIMIT + 1);
+    const before = below(checked);
+    if (before >= 10) lateCandidates.push({ a: ids[i], b: ids[j], x, before, checked });
+  }
+}
+lateCandidates.sort((p, q) => q.before - p.before || p.x - q.x);
+const late = [], usedSource = new Set(), usedTarget = new Set();
+for (const item of lateCandidates) {
+  if (usedSource.has(item.a) || usedTarget.has(item.b)) continue;
+  usedSource.add(item.a);
+  usedTarget.add(item.b);
+  late.push(item);
+  if (late.length === 6) break;
+}
+
 /* Inclusions with exceptions that the closure could not turn into arrows. */
 const notes = RELATIONS
   .filter((r) => r.type === "subset" && r.exceptions.length)
@@ -133,6 +168,7 @@ const data = {
   possiblyEmpty: POSSIBLY_EMPTY,
   completeFinite: COMPLETE_FINITE,
   divisibility,
+  notable: { late },
   divisibilityRanges: { divisors: DIVISOR_RANGE, multiples: MULTIPLE_RANGE, reflect: REFLECT_RANGE, limit: DIVISIBILITY_LIMIT },
 };
 

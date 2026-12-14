@@ -6,6 +6,17 @@ const w = await loadPage("categories.html", { hash: "#set=twin-primes", script: 
 const d = w.document;
 await until(() => d.querySelector("#cat-diagram svg") && d.querySelector(".cat-map-svg"));
 
+/* Overview */
+const cards = [...d.querySelectorAll("#cat-notable .cat-notable-card")];
+ok(cards.length === 4, "the overview has four groups of highlights");
+ok(cards[0].querySelectorAll("li").length === 6 && /Jacobsthal/.test(cards[0].textContent), "proved but not obvious inclusions are listed");
+ok(/Odd numbers ⊆ Deficient numbers\?Holds for the first 472 members, then fails at 945/.test(cards[1].textContent.replace(/\s+/g, " ").replace(/\? /g, "?")),
+  "the late counterexamples say how long the inclusion held");
+ok(/1,194,649/.test(cards[1].textContent), "including 1093², beyond the scanned range");
+ok(/Are all perfect numbers even\?/.test(cards[2].textContent), "the one open problem is named");
+ok(d.querySelectorAll("#cat-stats > div").length === 5, "the overview counts the answers");
+ok([...d.querySelectorAll(".categories-toc-group")].map((g) => g.textContent).join() === "Atlas,Theory", "the contents are split into the atlas and the theory");
+
 /* Explorer */
 ok(d.querySelectorAll("#cat-set option").length === SETS.length, "every set can be chosen");
 ok(d.querySelector(".cat-node.is-focus title").textContent === "Twin prime pair starts", "the set in the address is in focus");
@@ -108,6 +119,10 @@ pick("deficient-numbers");
 const block = d.querySelector("#cat-detail .cat-divisibility");
 ok(block && /Closed under divisors\s*Yes/.test(block.textContent) && /two maximal ones, 2 and 3/.test(block.textContent),
   "a set's card says how it sits in the divisibility category");
+pick("twin-primes");
+const quiet = d.querySelector("#cat-detail .cat-divisibility");
+ok(quiet && quiet.tagName === "DETAILS" && !quiet.open && /none of the four/.test(quiet.textContent), "four plain counterexamples are folded away");
+pick("deficient-numbers");
 const closure = d.getElementById("cat-closure").textContent;
 ok(/Deficient numbers/.test(closure) && /Composite numbers/.test(closure) && /other \d+ sets are neither/.test(closure), "sets closed under divisors or multiples are listed");
 const adjointRows = [...d.querySelectorAll("#cat-adjoints tbody tr")];
