@@ -105,6 +105,69 @@ export function drawXLabels(ctx, area, leftLabel, rightLabel, colors) {
   ctx.restore();
 }
 
+/* Members sorted once for each list and range: an enlarged view draws the
+   same list many times while it is moved. */
+const SORTED = new WeakMap();
+
+export function sortedMembers(members, limit) {
+  let byLimit = SORTED.get(members);
+
+  if (!byLimit) {
+    byLimit = new Map();
+    SORTED.set(members, byLimit);
+  }
+
+  let values = byLimit.get(limit);
+
+  if (!values) {
+    values = [...new Set(members)]
+      .filter(n => Number.isInteger(n) && n >= 1 && n <= limit)
+      .sort((a, b) => a - b);
+    byLimit.set(limit, values);
+  }
+
+  return values;
+}
+
+/* Position of the first value that is at least x, in a sorted array. */
+export function lowerBound(sorted, x) {
+  let lo = 0;
+  let hi = sorted.length;
+
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (sorted[mid] < x) lo = mid + 1;
+    else hi = mid;
+  }
+
+  return lo;
+}
+
+/* Round integers between a and b for the labels of a zoomed axis, about
+   `count` of them. */
+export function integerTicks(a, b, count = 4) {
+  const raw = Math.max(1e-9, (b - a) / count);
+  const power = Math.pow(10, Math.floor(Math.log10(raw)));
+  const m = raw / power;
+  const nice = m <= 1.5 ? 1 : m <= 3.5 ? 2 : m <= 7.5 ? 5 : 10;
+  const step = Math.max(1, nice * power);
+  const ticks = [];
+
+  for (let value = Math.ceil(a / step) * step; value <= b; value += step) {
+    ticks.push(value);
+  }
+
+  return ticks;
+}
+
+export function ordinal(n) {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13
+    ? 'th'
+    : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
+  return `${n.toLocaleString('en-US')}${suffix}`;
+}
+
 export function drawEmptyMessage(ctx, width, height, message, colors) {
   ctx.save();
   ctx.fillStyle = colors.muted;

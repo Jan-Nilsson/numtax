@@ -147,6 +147,8 @@ html.view-zoom-open { overflow: hidden; }
 }
 
 .view-zoom-footer p { margin: 0; }
+.view-zoom-footer { display: flex; align-items: center; gap: .75rem; }
+.view-zoom-text { flex: 1; min-width: 0; }
 .view-zoom-description { margin-bottom: .2rem; }
 
 @media (max-width: 600px) {
@@ -161,4 +163,96 @@ html.view-zoom-open { overflow: hidden; }
     width: 2.25rem;
     height: 2rem;
   }
+}
+
+/* Zoom and pan (navigate.js) */
+
+.view-zoom-stage.is-navigable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: contain;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.view-zoom-stage.is-dragging { cursor: grabbing; }
+
+.view-zoom-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.view-nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: .3rem;
+}
+
+.view-nav[hidden] { display: none; }
+
+.view-nav-btn {
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 4px);
+  background: color-mix(in srgb, var(--bg2) 92%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+
+.view-nav-fit {
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .04em;
+}
+
+.view-nav-btn:hover:not(:disabled),
+.view-nav-btn:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.view-nav-btn:disabled {
+  color: var(--fg-muted);
+  opacity: .5;
+  cursor: default;
+}
+
+.view-nav-hint {
+  position: absolute;
+  left: 50%;
+  top: .6rem;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg3) 92%, transparent);
+  color: var(--fg);
+  font-size: .76rem;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.view-nav-hint.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 600px), (pointer: coarse) {
+  .view-nav-btn { min-width: 2.5rem; height: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-nav-hint { transition: none; }
 }

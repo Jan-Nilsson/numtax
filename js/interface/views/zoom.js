@@ -10,12 +10,19 @@
  *   title, subtitle, description   text shown in the header
  *   footerHtml                     the "members in first N integers" line
  *   ratio                          width / height of the picture
- *   draw(canvas)                   draws the picture on the given canvas;
- *                                  called again when the window is resized
+ *   draw(canvas, camera)           draws the picture on the given canvas,
+ *                                  for a camera when it is zoomed (see
+ *                                  navigate.js); called again when the
+ *                                  window is resized
+ *   navigate                       how the picture zooms and pans, or
+ *                                  nothing for a picture that stays as it is
  *   opener                         the element that gets the focus back
  */
 
+import { createNavigator } from './navigate.js';
+
 let dialog = null;
+let explorer = null;
 let parts = null;
 let current = null;
 let frame = null;
@@ -46,8 +53,10 @@ function build() {
       </div>
 
       <footer class="view-zoom-footer">
-        <p class="view-zoom-description"></p>
-        <p class="view-zoom-stats"></p>
+        <div class="view-zoom-text">
+          <p class="view-zoom-description"></p>
+          <p class="view-zoom-stats"></p>
+        </div>
       </footer>
     </div>
   `;
@@ -81,6 +90,7 @@ function build() {
       frame = null;
     }
 
+    explorer.close();
     const opener = current?.opener;
     current = null;
 
@@ -90,6 +100,7 @@ function build() {
   window.addEventListener('resize', scheduleDraw, { passive: true });
 
   document.body.appendChild(dialog);
+  explorer = createNavigator(parts.stage, parts.canvas, dialog.querySelector('.view-zoom-footer'));
 }
 
 function scheduleDraw() {
@@ -97,14 +108,25 @@ function scheduleDraw() {
 
   frame = requestAnimationFrame(() => {
     frame = null;
-    if (current) current.draw(parts.canvas);
+    if (!current) return;
+
+    if (current.shown) {
+      explorer.redraw();
+      return;
+    }
+
+    // First drawing of this picture: the view starts whole.
+    current.shown = true;
+    const options = current;
+    const draw = camera => options.draw(parts.canvas, camera);
+    explorer.open(options.navigate ? { ...options.navigate, draw } : { draw });
   });
 }
 
 export function openZoom(options) {
   if (!dialog) build();
 
-  current = options;
+  current = { ...options, shown: false };
 
   parts.title.textContent = options.title;
   parts.subtitle.textContent = options.subtitle ?? '';

@@ -6,11 +6,11 @@ import {
 } from '../registry.js';
 import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
 import { SETS } from '../sets/registry.js';
-import { drawPolar } from './views/polar.js';
-import { drawNumberLine } from './views/number-line.js';
-import { drawSquareSpiral } from './views/square-spiral.js';
-import { drawGaps } from './views/gaps.js';
-import { drawDensity } from './views/density.js';
+import { drawPolar, polarNavigation } from './views/polar.js';
+import { drawNumberLine, numberLineNavigation } from './views/number-line.js';
+import { drawSquareSpiral, squareSpiralNavigation } from './views/square-spiral.js';
+import { drawGaps, gapsNavigation } from './views/gaps.js';
+import { drawDensity, densityNavigation } from './views/density.js';
 import { drawModular } from './views/modular.js';
 import { openZoom } from './views/zoom.js';
 
@@ -66,6 +66,16 @@ const RENDERERS = {
   gaps: drawGaps,
   density: drawDensity,
   modular: drawModular
+};
+
+/* How each view zooms in the enlarged dialog; the residue chart has only
+   twelve bars and stays as it is. */
+const NAVIGATION = {
+  polar: polarNavigation,
+  'number-line': numberLineNavigation,
+  'square-spiral': squareSpiralNavigation,
+  gaps: gapsNavigation,
+  density: densityNavigation
 };
 
 /*
@@ -946,7 +956,8 @@ function createPropertyCard(property, viewKey) {
       description: view.description,
       footerHtml: footerHtml(members.length, scanLimit),
       ratio: view.ratio,
-      draw: target => renderer(target, members, scanLimit),
+      draw: (target, camera) => renderer(target, members, scanLimit, camera ? { camera } : undefined),
+      navigate: NAVIGATION[viewKey]?.({ members, scanLimit }),
       opener: expandButton
     });
   }
