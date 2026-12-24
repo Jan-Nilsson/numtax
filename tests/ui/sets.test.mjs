@@ -23,6 +23,11 @@ prime.observer.callback([{ isIntersecting: true, target: prime.target }]);
 ok(prime.target.querySelectorAll(".katex").length >= 3, "a card near the screen gets its formulas typeset");
 for (const { target, observer } of observed) observer.callback([{ isIntersecting: true, target }]);
 ok(d.querySelectorAll("[data-tex]").length === 0 && d.querySelectorAll(".katex-error").length === 0, "every formula typesets");
+const oeis = d.querySelector("#prime-numbers .set-oeis a");
+ok(oeis?.href === "https://oeis.org/A000040" && oeis.textContent === "A000040", "a set links to its OEIS entry");
+ok(d.querySelector("#prime-triplets .set-oeis-note")?.textContent.includes("(3, 5, 7)"), "a difference from the OEIS entry is noted");
+ok(!d.querySelector("#odd-perfect-numbers .set-oeis"), "a set without an OEIS entry shows none");
+
 
 d.getElementById("set-search").value = "fibonacci";
 d.getElementById("set-search").dispatchEvent(new w.Event("input"));

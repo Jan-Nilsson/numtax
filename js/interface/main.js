@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.title = baseTitle;
     } else {
       url.searchParams.set('n', String(number));
-      document.title = `${number} | ${baseTitle}`;
+      document.title = `${number}: its properties — Numtax`;
     }
 
     window.history.replaceState(null, '', url);

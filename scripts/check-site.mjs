@@ -59,6 +59,31 @@ for (const file of jsFiles) {
 const htmlFiles = fs.readdirSync(root).filter((name) => name.endsWith(".html")).map((name) => path.join(root, name));
 const idsOf = new Map();
 
+// Every page has a title, a description and, unless it is not to be indexed,
+// the picture shown when it is shared, at the address in scripts/lib/site.mjs.
+{
+  const { SITE, SHARE_IMAGE } = await import("./lib/site.mjs");
+  const generated = ["proofs", "sets"].flatMap((dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, dir, entry.name, "index.html")))
+    .map((entry) => path.join(root, dir, entry.name, "index.html")));
+  if (!fs.existsSync(path.join(root, SHARE_IMAGE.path))) fail(`missing ${SHARE_IMAGE.path}`);
+  const titles = new Map();
+  for (const file of [...htmlFiles, ...generated]) {
+    const page = path.relative(root, file);
+    const source = read(file);
+    const title = source.match(/<title>([^<]*)<\/title>/)?.[1];
+    if (!title) fail(`${page}: no title`);
+    else if (titles.has(title)) fail(`${page}: same title as ${titles.get(title)} (${title})`);
+    else titles.set(title, page);
+    if (!/<meta name="description" content="[^"]{20,}">/.test(source)) fail(`${page}: no description`);
+    if (/<meta name="robots" content="noindex">/.test(source)) continue;
+    if (!source.includes(`<meta property="og:image" content="${SITE}/${SHARE_IMAGE.path}">`)) fail(`${page}: no share picture at ${SITE}`);
+    for (const match of source.matchAll(/content="(https?:\/\/[^"\/]+)\/[^"]*"/g)) {
+      if (match[1] !== SITE) fail(`${page}: absolute link to ${match[1]}, not ${SITE}`);
+    }
+  }
+}
+
 for (const file of htmlFiles) {
   idsOf.set(path.basename(file), new Set([...read(file).matchAll(/\sid="([^"]+)"/g)].map((match) => match[1])));
 }

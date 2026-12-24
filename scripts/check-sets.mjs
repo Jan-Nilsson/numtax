@@ -48,6 +48,8 @@ for (const set of SETS) {
   if (!FAMILIES[set.family]) fail(`${set.id}: unknown family ${set.family}`);
   else if (!FAMILIES[set.family].subfamilies[set.subfamily]) fail(`${set.id}: unknown subfamily ${set.subfamily} in ${set.family}`);
   if (!set.name || !set.definition || !set.notation) fail(`${set.id}: missing name, definition or notation`);
+  if (set.oeis !== undefined && !/^A\d{6}$/.test(set.oeis)) fail(`${set.id}: OEIS reference ${set.oeis} is not an A-number`);
+  if (set.oeisNote && !set.oeis) fail(`${set.id}: a note on the OEIS entry without the entry`);
   if (!set.key && !set.derived) fail(`${set.id}: a set without a property needs a derived expression`);
   if (set.key && set.derived) fail(`${set.id}: has both a key and a derived expression`);
 

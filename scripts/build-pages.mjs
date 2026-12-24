@@ -18,6 +18,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { root, MANIFEST, BUNDLE, bundleContent, inputHash, readManifest } from "./lib/pages.mjs";
 import { SEARCH_INDEX, buildSearchIndex } from "./lib/search-index.mjs";
+import { shareTags } from "./lib/site.mjs";
 
 let JSDOM;
 try {
@@ -94,6 +95,8 @@ function shell({ title, description, section, stylesheet, main }) {
   <meta name="description" content="${escapeHtml(description)}">
   <title>${escapeHtml(title)} — Numtax</title>
 
+  ${shareTags({ title, description }).join("\n  ")}
+
   <link rel="icon" href="favicon.ico">
 
   <link rel="stylesheet" href="css/fonts.css">
@@ -120,6 +123,24 @@ ${main}
 </html>
 `;
 }
+
+/* A description of about the length search engines show: the text, then
+   further sentences while they fit. */
+function describe(text, ...more) {
+  let description = String(text).replace(/\s+/g, " ").trim();
+  for (const sentence of more) {
+    if (sentence && description.length + sentence.length + 1 <= 158) description += ` ${sentence}`;
+  }
+  return shorten(description);
+}
+
+// What a statement page is, in its title: the title of a statement can be the
+// name of a set ("Fermat primes"), whose own page has the same name.
+const PROOF_KIND = {
+  proved: ["proof", "A complete proof on Numtax."],
+  "proved-external": ["theorem", "Statement and references to the literature where it is proved."],
+  open: ["open problem", "An open problem: what is known, and what is not."],
+};
 
 function shorten(text, limit = 158) {
   const flat = String(text).replace(/\s+/g, " ").trim();
@@ -186,8 +207,8 @@ function proofPage(proof, card) {
   </main>`;
 
   return shell({
-    title: proof.title,
-    description: shorten(proof.summary || proof.title),
+    title: `${proof.title} (${(PROOF_KIND[proof.status] ?? ["statement"])[0]})`,
+    description: describe(proof.summary || proof.title, PROOF_KIND[proof.status]?.[1]),
     section: "proofs",
     stylesheet: "proofs",
     main,
@@ -251,7 +272,11 @@ function setPage(set, card) {
 
   return shell({
     title: set.name,
-    description: shorten(set.definition),
+    description: describe(
+      set.definition,
+      set.terms.length ? `First members: ${set.terms.slice(0, 6).map((n) => n.toLocaleString("en-US")).join(", ")}, …` : "",
+      "Definition, members, density and proofs."
+    ),
     section: "sets",
     stylesheet: "sets",
     main,

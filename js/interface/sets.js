@@ -527,6 +527,19 @@ function createSetCard(set) {
     article.append(nav);
   }
 
+  if (set.oeis) {
+    const oeis = createElement("p", "set-related set-oeis");
+    const link = createElement("a", "set-related-link", set.oeis);
+
+    oeis.append(createElement("span", "set-related-label", "OEIS"));
+    link.href = `https://oeis.org/${set.oeis}`;
+    link.rel = "external";
+    link.title = `${set.name} in the On-Line Encyclopedia of Integer Sequences`;
+    oeis.append(link);
+    if (set.oeisNote) oeis.append(createElement("span", "set-oeis-note", set.oeisNote));
+    article.append(oeis);
+  }
+
   if (set.keywords.length) {
     const keywords = createElement("div", "set-keywords");
 

@@ -478,6 +478,11 @@
 
 .set-related-link:hover { border-bottom-style: solid; }
 
+.set-oeis-note {
+  color: var(--fg-muted);
+  font-size: 0.68rem;
+}
+
 .sets-state-text { margin: 0; color: var(--fg); }
 .sets-state-hint { margin: 0.3rem 0 0; }
 
