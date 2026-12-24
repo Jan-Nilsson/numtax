@@ -29,6 +29,15 @@ full.open = true;
 full.dispatchEvent(new w.Event("toggle"));
 ok(full.querySelectorAll("tbody tr").length > 100, "opening it builds the table");
 
+/* a number with a page of its own links to it; 727 has none */
+ok(!d.querySelector(".results-page"), "a number without a page has no link to one");
+d.getElementById("number").value = "28";
+d.getElementById("num-form").dispatchEvent(new w.Event("submit", { cancelable: true }));
+await sleep(30);
+await settle();
+ok(d.querySelector(".results-page a")?.getAttribute("href") === "numbers/28/", "a number with a page links to it");
+ok(d.title === "28: its properties — Numtax", "the title names the number");
+
 /* input */
 const cases = { "1 000 000": "1,000,000", "+5": "5", " 12 ": "12", "9007199254740991": "9,007,199,254,740,991" };
 for (const [typed, shown] of Object.entries(cases)) {

@@ -28,3 +28,39 @@ export function shareTags({ title, description }) {
     `<meta name="twitter:card" content="summary_large_image">`
   ];
 }
+
+/* The pages written by hand that search engines should index, and the
+   address each is known by. */
+export const TOP_PAGES = [
+  ["index.html", ""],
+  ["views.html", "views.html"],
+  ["sets.html", "sets.html"],
+  ["proofs.html", "proofs.html"],
+  ["categories.html", "categories.html"],
+  ["methods.html", "methods.html"],
+  ["about.html", "about.html"],
+  ["contribute.html", "contribute.html"],
+];
+
+/* sitemap.xml and robots.txt, from the registries (written by
+   build-pages.mjs, compared by check-pages.mjs). */
+export function siteFiles({ proofs, sets, numbers }) {
+  const addresses = [
+    ...TOP_PAGES.map(([, where]) => where),
+    ...sets.map((set) => `sets/${set.id}/`),
+    ...proofs.map((proof) => `proofs/${proof.id}/`),
+    "numbers/",
+    ...numbers.map((n) => `numbers/${n}/`),
+  ];
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${addresses.map((where) => `  <url><loc>${SITE}/${where}</loc></url>`).join("\n")}
+</urlset>
+`;
+  const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`;
+  return { "sitemap.xml": sitemap, "robots.txt": robots };
+}

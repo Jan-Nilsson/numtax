@@ -1,0 +1,144 @@
+/* Pages of single numbers (numbers/<n>/) and their list (numbers/). The
+   profile keeps the look it has on the classifier (classify.css). */
+
+.numbers-page {
+  width: min(100%, calc(860px + 3rem));
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 5rem;
+  color: var(--fg);
+}
+
+@media (max-width: 600px) {
+  .numbers-page { padding: 2rem 1rem 4rem; }
+}
+
+.number-card {
+  margin-top: 1rem;
+}
+
+.number-title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -.01em;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.number-lead {
+  max-width: 68ch;
+  margin: .7rem 0 0;
+  color: var(--fg-muted);
+  font-size: var(--body-size, 1rem);
+  font-weight: 300;
+  line-height: var(--body-leading, 1.65);
+}
+
+.number-properties,
+.numbers-section {
+  margin-top: 2.2rem;
+}
+
+.number-property-list {
+  list-style: none;
+  margin: .9rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .6rem;
+}
+
+.number-property {
+  padding: .8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 6px);
+  background: var(--bg2);
+}
+
+.number-property-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .7rem;
+  margin: 0;
+}
+
+.number-property-name {
+  color: var(--fg);
+  font-size: .95rem;
+}
+
+.number-property-name a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.number-property-name a:hover { border-bottom-style: solid; }
+
+
+.number-property-text {
+  margin: .4rem 0 0;
+  color: var(--fg-muted);
+  font-size: .85rem;
+  line-height: 1.6;
+}
+
+.number-card .profile {
+  margin-top: 2.2rem;
+}
+
+.number-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  font-family: var(--mono);
+  font-size: .85rem;
+}
+
+.number-nav a,
+.numbers-grid a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.number-nav a:hover,
+.numbers-grid a:hover { text-decoration: underline; }
+
+.numbers-header { margin-top: 1rem; }
+
+.numbers-grid {
+  list-style: none;
+  margin: .9rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: .35rem;
+}
+
+.numbers-grid li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .35rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 6px);
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: .85rem;
+}
+
+.numbers-count {
+  color: var(--fg-muted);
+  font-size: .7rem;
+}
+
+.number-lead a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.number-lead a:hover { border-bottom-style: solid; }

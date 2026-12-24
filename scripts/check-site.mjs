@@ -63,7 +63,7 @@ const idsOf = new Map();
 // the picture shown when it is shared, at the address in scripts/lib/site.mjs.
 {
   const { SITE, SHARE_IMAGE } = await import("./lib/site.mjs");
-  const generated = ["proofs", "sets"].flatMap((dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true })
+  const generated = ["proofs", "sets", "numbers"].flatMap((dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, dir, entry.name, "index.html")))
     .map((entry) => path.join(root, dir, entry.name, "index.html")));
   if (!fs.existsSync(path.join(root, SHARE_IMAGE.path))) fail(`missing ${SHARE_IMAGE.path}`);
@@ -78,6 +78,11 @@ const idsOf = new Map();
     if (!/<meta name="description" content="[^"]{20,}">/.test(source)) fail(`${page}: no description`);
     if (/<meta name="robots" content="noindex">/.test(source)) continue;
     if (!source.includes(`<meta property="og:image" content="${SITE}/${SHARE_IMAGE.path}">`)) fail(`${page}: no share picture at ${SITE}`);
+    const canonical = source.match(/<link rel="canonical" href="([^"]*)">/)?.[1];
+    if (!canonical?.startsWith(`${SITE}/`)) fail(`${page}: no canonical address at ${SITE}`);
+    for (const match of source.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)) {
+      try { JSON.parse(match[1]); } catch { fail(`${page}: structured data that is not JSON`); }
+    }
     for (const match of source.matchAll(/content="(https?:\/\/[^"\/]+)\/[^"]*"/g)) {
       if (match[1] !== SITE) fail(`${page}: absolute link to ${match[1]}, not ${SITE}`);
     }

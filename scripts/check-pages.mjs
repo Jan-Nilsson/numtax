@@ -16,6 +16,9 @@ const fail = (message) => problems.push(message);
 
 const { PROOFS } = await import(pathToFileURL(path.join(root, "js/proofs/registry.js")).href);
 const { SETS } = await import(pathToFileURL(path.join(root, "js/sets/registry.js")).href);
+const { numberPages } = await import(pathToFileURL(path.join(root, "js/number-pages.js")).href);
+const NUMBER_PAGES = numberPages(SETS);
+const { siteFiles } = await import(pathToFileURL(path.join(root, "scripts/lib/site.mjs")).href);
 
 const manifest = readManifest();
 
@@ -41,7 +44,14 @@ if (!manifest) {
   const expected = [
     ...PROOFS.map((proof) => `proofs/${proof.id}/index.html`),
     ...SETS.map((set) => `sets/${set.id}/index.html`),
+    "numbers/index.html",
+    ...NUMBER_PAGES.map((n) => `numbers/${n}/index.html`),
   ].sort();
+
+  for (const [file, content] of Object.entries(siteFiles({ proofs: PROOFS, sets: SETS, numbers: NUMBER_PAGES }))) {
+    const target = path.join(root, file);
+    if (!fs.existsSync(target) || fs.readFileSync(target, "utf8") !== content) fail(`${file} is not up to date: run \`npm run build\``);
+  }
 
   for (const file of expected) {
     if (!manifest.files.includes(file)) fail(`${file} is not generated: run \`npm run build\``);
@@ -81,7 +91,7 @@ if (!manifest) {
       const value = match[1];
       if (/^(https?:|mailto:|data:|\/\/|javascript:|#)/.test(value) || value === "") continue;
 
-      const [pathPart] = value.split("#");
+      const [pathPart] = value.split(/[?#]/);
       const resolved = path.join(root, pathPart.replace(/^\//, ""));
       const exists = pathPart.endsWith("/")
         ? fs.existsSync(path.join(resolved, "index.html"))

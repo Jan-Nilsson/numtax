@@ -5,6 +5,7 @@ import {
 import { FAMILY_ORDER, subfamilyOrder } from '../families.js';
 import { numberProfile, MAX_LISTED_DIVISORS } from '../profile.js';
 import { NOTABLE_NUMBERS } from '../notable.js';
+import { numberPages } from '../number-pages.js';
 import { explain } from '../explain.js';
 
 function escapeHtml(value) {
@@ -30,6 +31,9 @@ function renderFormula(formula) {
 // Property key -> id of its entry in the Sets catalogue, loaded when a number
 // is classified (the catalogue is large and the page does not need it before).
 let setIdByKey = new Map();
+// The numbers with a page of their own (numbers/<n>/), found from the same
+// catalogue.
+let numbersWithPage = new Set();
 
 async function loadSetLinks() {
   if (setIdByKey.size) return;
@@ -39,6 +43,7 @@ async function loadSetLinks() {
     setIdByKey = new Map(
       SETS.filter(set => set.key).map(set => [set.key, set.id])
     );
+    numbersWithPage = new Set(numberPages(SETS));
   } catch (error) {
     // Without the catalogue the popovers simply have no link.
     console.error('Could not load the Sets catalogue:', error);
@@ -604,9 +609,15 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('Error building the number profile:', error);
     }
 
+    // Numbers with a page of their own (numbers/<n>/) link to it.
+    const page = numbersWithPage.has(number)
+      ? `<p class="results-page"><a href="numbers/${number}/">The page of ${escapeHtml(formatNumber(number))}</a>, with every property explained</p>`
+      : '';
+
     results.innerHTML = `
       <div class="results-matches">
         ${buildMatchTags(rows, number)}
+        ${page}
       </div>
       ${profileHtml}
       <details class="results-full">

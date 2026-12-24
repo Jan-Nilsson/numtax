@@ -18,7 +18,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { root, MANIFEST, BUNDLE, bundleContent, inputHash, readManifest } from "./lib/pages.mjs";
 import { SEARCH_INDEX, buildSearchIndex } from "./lib/search-index.mjs";
-import { shareTags } from "./lib/site.mjs";
+import { SITE, shareTags, siteFiles } from "./lib/site.mjs";
 
 let JSDOM;
 try {
@@ -35,6 +35,10 @@ const renderMathInElement = require("katex/dist/contrib/auto-render.js");
 const { PROOFS, PROOF_FAMILIES } = await import(pathToFileURL(path.join(root, "js/proofs/registry.js")).href);
 const { SETS } = await import(pathToFileURL(path.join(root, "js/sets/registry.js")).href);
 const { ALGORITHMS } = await import(pathToFileURL(path.join(root, "js/methods/registry.js")).href);
+const { numberPages, SMALL_NUMBER_PAGES } = await import(pathToFileURL(path.join(root, "js/number-pages.js")).href);
+const NUMBER_PAGES = numberPages(SETS);
+const { NOTABLE_NUMBERS, NOTABLE_MIN_PROPERTIES } = await import(pathToFileURL(path.join(root, "js/notable.js")).href);
+const { PROPERTY_REGISTRY } = await import(pathToFileURL(path.join(root, "js/registry.js")).href);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeHtml = (value) =>
@@ -83,7 +87,21 @@ async function renderPage(file, script, ready) {
 
 /* ───────────── page shell ───────────── */
 
-function shell({ title, description, section, stylesheet, main }) {
+/* The trail of a page for search engines (schema.org BreadcrumbList): pairs
+   of [name, path from the site root]. */
+function breadcrumbs(crumbs) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map(([name, where], i) => ({
+      "@type": "ListItem", position: i + 1, name, item: `${SITE}/${where}`,
+    })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+}
+
+function shell({ title, description, section, stylesheet, main, where, crumbs = [] }) {
+  const stylesheets = [stylesheet].flat();
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -95,15 +113,21 @@ function shell({ title, description, section, stylesheet, main }) {
   <meta name="description" content="${escapeHtml(description)}">
   <title>${escapeHtml(title)} — Numtax</title>
 
+  <link rel="canonical" href="${SITE}/${where}">
   ${shareTags({ title, description }).join("\n  ")}
+  ${crumbs.length ? breadcrumbs(crumbs) : ""}
 
   <link rel="icon" href="favicon.ico">
 
+  <!-- The fonts of the first screen load with the styles, so the text does
+       not move when they arrive. -->
+  <link rel="preload" href="fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
 
   <link rel="stylesheet" href="css/numtax.css">
-  <link rel="stylesheet" href="css/${stylesheet}.css">
-  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+${stylesheets.map((name) => `  <link rel="stylesheet" href="css/${name}.css">\n`).join("")}  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/page.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/navbar.css">
@@ -134,8 +158,10 @@ function describe(text, ...more) {
   return shorten(description);
 }
 
-// What a statement page is, in its title: the title of a statement can be the
-// name of a set ("Fermat primes"), whose own page has the same name.
+// What a statement page is: said in its description, and in its title when
+// the title is also the name of a set ("Fermat primes"), whose page has it.
+const SET_NAMES = new Set(SETS.map((set) => set.name));
+
 const PROOF_KIND = {
   proved: ["proof", "A complete proof on Numtax."],
   "proved-external": ["theorem", "Statement and references to the literature where it is proved."],
@@ -207,11 +233,14 @@ function proofPage(proof, card) {
   </main>`;
 
   return shell({
-    title: `${proof.title} (${(PROOF_KIND[proof.status] ?? ["statement"])[0]})`,
+    // Only a title that is also the name of a set says what kind of page it is.
+    title: SET_NAMES.has(proof.title) ? `${proof.title} (${(PROOF_KIND[proof.status] ?? ["statement"])[0]})` : proof.title,
     description: describe(proof.summary || proof.title, PROOF_KIND[proof.status]?.[1]),
     section: "proofs",
     stylesheet: "proofs",
     main,
+    where: `proofs/${proof.id}/`,
+    crumbs: [["Proofs", "proofs.html"], [proof.title, `proofs/${proof.id}/`]],
   });
 }
 
@@ -280,6 +309,130 @@ function setPage(set, card) {
     section: "sets",
     stylesheet: "sets",
     main,
+    where: `sets/${set.id}/`,
+    crumbs: [["Sets", "sets.html"], [set.name, `sets/${set.id}/`]],
+  });
+}
+
+/* ───────────── numbers ───────────── */
+
+const format = (n) => n.toLocaleString("en-US");
+const NOTABLE_COUNT = new Map(NOTABLE_NUMBERS);
+
+// The page of a number, from the classifier's results for it: the properties
+// it has, each with its formula and the reason it holds, and its profile.
+const PROPERTY_COUNT = new Map(); // number -> how many properties it has
+
+function numberPage(n, results, neighbours) {
+  const items = [...results.querySelectorAll(".match-tag")].map((tag) => {
+    const family = tag.querySelector(".match-category").textContent.trim();
+    const name = tag.querySelector(".match-name").textContent.trim();
+    const description = tag.querySelector(".popover-desc")?.textContent.trim() ?? "";
+    const why = tag.querySelector(".popover-why")?.cloneNode(true);
+    why?.querySelector(".popover-why-label")?.remove();
+    const href = tag.querySelector(".popover-link")?.getAttribute("href");
+    const title = href ? `<a href="${href}">${escapeHtml(name)}</a>` : escapeHtml(name);
+    return {
+      name,
+      html: `
+        <li class="number-property">
+          <p class="number-property-head"><span class="match-category">${escapeHtml(family)}</span><span class="number-property-name">${title}</span></p>
+          <p class="number-property-text">${why ? escapeHtml(why.textContent.trim()) : escapeHtml(description)}</p>
+        </li>`,
+    };
+  });
+
+  const profile = results.querySelector(".profile");
+  profile?.querySelector("#profile-heading")?.setAttribute("id", "number-profile-heading");
+  profile?.setAttribute("aria-labelledby", "number-profile-heading");
+  const total = PROPERTY_REGISTRY.length;
+  const count = items.length;
+  PROPERTY_COUNT.set(n, count);
+  const shown = format(n);
+  const lead = count
+    ? `${shown} has ${count} of the ${total} properties that Numtax tests. Each one is listed below with the reason it holds.`
+    : `${shown} has none of the ${total} properties that Numtax tests.`;
+  const link = (m, text) => (m === null ? "" : `<a href="numbers/${m}/">${text}</a>`);
+
+  const main = `  <main class="numbers-page page-single">
+    <nav class="page-crumbs" aria-label="Breadcrumb">
+      <a href="numbers/">Numbers</a>
+      <span aria-hidden="true">/</span>
+      <span>${shown}</span>
+    </nav>
+
+    <article class="number-card">
+      <h1 class="number-title">${shown}</h1>
+      <p class="number-lead">${lead}</p>
+
+      ${count ? `<section class="number-properties" aria-labelledby="number-properties-heading">
+        <h2 class="results-heading" id="number-properties-heading">Properties</h2>
+        <ul class="number-property-list">${items.map((item) => item.html).join("")}
+        </ul>
+      </section>` : ""}
+
+      ${profile ? profile.outerHTML : ""}
+    </article>
+
+    <nav class="number-nav" aria-label="Other numbers">
+      <span>${link(neighbours[0], `← ${neighbours[0] === null ? "" : format(neighbours[0])}`)}</span>
+      <span>${link(neighbours[1], `${neighbours[1] === null ? "" : format(neighbours[1])} →`)}</span>
+    </nav>
+
+    <p class="page-more"><a href="index.html?n=${n}">Open ${shown} in the classifier, with the table of every property →</a></p>
+  </main>`;
+
+  const names = items.slice(0, 4).map((item) => item.name.toLowerCase());
+  const factorization = profile?.querySelector(".profile-item dd")?.textContent.replace(/\s+/g, " ").trim();
+  return shell({
+    title: `${shown}: its properties`,
+    description: describe(
+      count ? `${shown} has ${count} properties in Numtax${names.length ? `, among them: ${names.join(", ")}` : ""}.` : `${shown} has none of the properties in Numtax.`,
+      n > 1 && factorization ? `Factorization: ${factorization}.` : "",
+      "Each property with the reason it holds."
+    ),
+    section: "classify",
+    stylesheet: ["classify", "numbers"],
+    main,
+    where: `numbers/${n}/`,
+    crumbs: [["Numbers", "numbers/"], [shown, `numbers/${n}/`]],
+  });
+}
+
+// The list of the numbers that have a page, with how many properties each has.
+function numbersIndex() {
+  const small = NUMBER_PAGES.filter((n) => n <= SMALL_NUMBER_PAGES);
+  const larger = NUMBER_PAGES.filter((n) => n > SMALL_NUMBER_PAGES);
+  const list = (numbers) => `<ul class="numbers-grid">${numbers.map((n) => {
+    const count = PROPERTY_COUNT.get(n) ?? 0;
+    return `<li><a href="numbers/${n}/">${format(n)}</a><span class="numbers-count" title="${count} ${count === 1 ? "property" : "properties"}">${count}</span></li>`;
+  }).join("")}</ul>`;
+
+  const main = `  <main class="numbers-page page-single">
+    <header class="numbers-header">
+      <h1 class="number-title">Numbers</h1>
+      <p class="number-lead">Any integer can be classified on the <a href="index.html">classifier</a>. These ${format(NUMBER_PAGES.length)} have a page of their own, with every property they have and the reason it holds: the numbers up to ${SMALL_NUMBER_PAGES}, the numbers up to ${format(100000)} with ${NOTABLE_MIN_PROPERTIES} or more properties, and the first members of every set in the catalogue. Beside each number, how many properties it has.</p>
+    </header>
+
+    <section class="numbers-section" aria-labelledby="numbers-small">
+      <h2 class="results-heading" id="numbers-small">From 0 to ${SMALL_NUMBER_PAGES}</h2>
+      ${list(small)}
+    </section>
+
+    <section class="numbers-section" aria-labelledby="numbers-larger">
+      <h2 class="results-heading" id="numbers-larger">Above ${SMALL_NUMBER_PAGES}</h2>
+      ${list(larger)}
+    </section>
+  </main>`;
+
+  return shell({
+    title: "Numbers with a page",
+    description: `${format(NUMBER_PAGES.length)} integers, each on a page that explains every property it has: the numbers up to ${SMALL_NUMBER_PAGES}, those with the most properties and the first members of every set.`,
+    section: "classify",
+    stylesheet: ["classify", "numbers"],
+    main,
+    where: "numbers/",
+    crumbs: [["Numbers", "numbers/"]],
   });
 }
 
@@ -323,6 +476,32 @@ for (const proof of PROOFS) {
   }
 }
 
+
+{
+  const doc = await renderPage("index.html", "js/interface/main.js", (d) => d.getElementById("num-form"));
+  const w = doc.defaultView;
+  const input = doc.getElementById("number");
+  const results = doc.getElementById("results");
+
+  // The list goes first (its folder holds the folders of the numbers); it is
+  // filled in once every number has been counted.
+  outputs.set("numbers/index.html", "");
+
+  for (const [i, n] of NUMBER_PAGES.entries()) {
+    input.value = String(n);
+    doc.getElementById("num-form").dispatchEvent(new w.Event("submit", { cancelable: true }));
+    let done = false;
+    for (let waited = 0; waited < 20000 && !done; waited += 20) {
+      await sleep(20);
+      done = results.querySelector(".results-number")?.textContent === String(n) && Boolean(results.querySelector(".profile"));
+    }
+    if (!done) throw new Error(`number ${n}: the classifier did not finish`);
+    const neighbours = [NUMBER_PAGES[i - 1] ?? null, NUMBER_PAGES[i + 1] ?? null];
+    outputs.set(`numbers/${n}/index.html`, numberPage(n, results, neighbours));
+  }
+  outputs.set("numbers/index.html", numbersIndex());
+}
+
 console.warn = originalWarn;
 
 for (const [file, html] of outputs) {
@@ -354,10 +533,15 @@ for (const [file, html] of outputs) {
   fs.writeFileSync(target, html);
 }
 
+// The map of the site for search engines, and robots.txt that points to it.
+for (const [file, content] of Object.entries(siteFiles({ proofs: PROOFS, sets: SETS, numbers: NUMBER_PAGES }))) {
+  fs.writeFileSync(path.join(root, file), content);
+}
+
 fs.writeFileSync(
   path.join(root, MANIFEST),
   `${JSON.stringify({ hash: inputHash(), files: [...outputs.keys()].sort() }, null, 2)}\n`
 );
 
-console.log(`Wrote ${outputs.size} pages (${PROOFS.length} proofs, ${SETS.length} sets); ${katexWarnings.length} KaTeX warnings.`);
+console.log(`Wrote ${outputs.size} pages (${PROOFS.length} proofs, ${SETS.length} sets, ${NUMBER_PAGES.length} numbers and their list), sitemap.xml and robots.txt; ${katexWarnings.length} KaTeX warnings.`);
 process.exit(0);
